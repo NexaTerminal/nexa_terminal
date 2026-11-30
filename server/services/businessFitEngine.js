@@ -27,7 +27,7 @@ const byId = Object.fromEntries(T.CORE.map((q) => [q.id, q]));
 
 /** Does this question apply, given the answers so far? (`showIf`: { qid: [allowed option indexes] }) */
 const applies = (q, answers) => !q.showIf || Object.entries(q.showIf).every(([id, ok]) => {
-  const a = answers[id];
+  const a = answers[id] !== undefined ? answers[id] : answers[`${id}b`]; // either version of that question
   return Array.isArray(a) ? a.some((v) => ok.includes(v)) : ok.includes(a); // multi-select: any selected option
 });
 
@@ -49,14 +49,14 @@ function focusQuestion(id) {
 }
 
 /**
- * Adaptive duel between two business types: id „D:trade:production:12" — the last part says which
- * of the three statements each side shows (1 for trade, 2 for production).
+ * Adaptive duel between two directions, as „a day in the life" scenes (the business is never named):
+ * id „D:fastfood:home_trades:01" — the last part says which scene each side shows.
  */
 function duelQuestion(id) {
   const [, a, b, idx = '00'] = id.split(':');
-  if (!T.MODEL_STATEMENTS[a] || !T.MODEL_STATEMENTS[b] || a === b || !/^[0-2]{2}$/.test(idx)) return null;
-  const st = (m, i) => T.MODEL_STATEMENTS[m][Number(i)];
-  return { id, kind: 'pair', section: 'duel', a: { t: st(a, idx[0]), w: {}, m: { [a]: 1.5 } }, b: { t: st(b, idx[1]), w: {}, m: { [b]: 1.5 } } };
+  const S = T.GROUP_SCENES;
+  if (!S[a] || !S[b] || a === b || !/^[0-1]{2}$/.test(idx)) return null;
+  return { id, kind: 'pair', section: 'duel', a: { t: S[a][Number(idx[0])], w: {}, g: a }, b: { t: S[b][Number(idx[1])], w: {}, g: b } };
 }
 const questionById = (id) => byId[id] || (id.startsWith('D:') ? duelQuestion(id) : id.startsWith('Y:') ? focusQuestion(id) : null);
 
@@ -77,6 +77,8 @@ const aiQuestion = (d) => {
 /** Raw accumulation over whatever has been answered (+ verified AI questions, if any). */
 function accumulate(answers, aiDefs = []) {
   const aiById = Object.fromEntries(aiDefs.map((d) => [d.id, aiQuestion(d)]));
+  const prefRaw = {}; // what the person enjoys (inferred from everyday behaviour)
+  const groupVotes = {}; const groupMax = {}; // „day in the life" duels
   const ideaVotes = {};
   const ideaMax = {};
   const talentRaw = Object.fromEntries(TALENT_KEYS.map((k) => [k, 0]));
@@ -88,6 +90,7 @@ function accumulate(answers, aiDefs = []) {
   const take = (o, mult = 1) => {
     for (const [k, v] of Object.entries(o.w || {})) talentRaw[k] += v * mult;
     for (const [k, v] of Object.entries(o.m || {})) modelRaw[k] += v * mult;
+    for (const [k, v] of Object.entries(o.p || {})) prefRaw[k] = (prefRaw[k] || 0) + v * mult;
   };
 
   for (const [id, a] of Object.entries(answers || {})) {
@@ -95,11 +98,12 @@ function accumulate(answers, aiDefs = []) {
     if (!q || !applies(q, answers)) continue;
     if (q.kind === 'pair') {
       if (!Number.isInteger(a) || a < 0 || a > 4) continue;
-      for (const k of TALENT_KEYS) talentMax[k] += Math.max(q.a.w[k] || 0, q.b.w[k] || 0) * 2;
+      for (const k of TALENT_KEYS) talentMax[k] += Math.max((q.a.w || {})[k] || 0, (q.b.w || {})[k] || 0) * 2;
       const [pa, pb] = [LEFT_PTS[a], RIGHT_PTS[a]];
       take(q.a, pa); take(q.b, pb);
       for (const [sd, p] of [[q.a, pa], [q.b, pb]]) {
         for (const k of sd.ideas || []) { ideaVotes[k] = (ideaVotes[k] || 0) + p; ideaMax[k] = (ideaMax[k] || 0) + 2; }
+        if (sd.g) { groupVotes[sd.g] = (groupVotes[sd.g] || 0) + p; groupMax[sd.g] = (groupMax[sd.g] || 0) + 2; }
       }
       for (const [s, p] of [[q.a, pa], [q.b, pb]]) {
         if (p >= 1) for (const fl of s.f || []) flags.add(fl);
@@ -126,7 +130,12 @@ function accumulate(answers, aiDefs = []) {
     }
   }
   const aiIdea = Object.fromEntries(Object.keys(ideaMax).map((k) => [k, ideaVotes[k] / ideaMax[k]]));
-  return { talentRaw, talentMax, modelRaw, facts, flags, aiIdea };
+  const prefMax = Math.max(0, ...Object.values(prefRaw));
+  const prefs = Object.fromEntries(Object.entries(prefRaw).map(([k, v]) => [k, prefMax ? Math.max(0, v) / prefMax : 0]));
+  // The business-type preference is inferred from interests — never asked directly.
+  for (const [k, v] of Object.entries(prefs)) for (const [m, w] of Object.entries(T.PREF_MODELS[k] || {})) modelRaw[m] += v * w * 2;
+  const groupVote = Object.fromEntries(Object.keys(groupMax).map((g) => [g, groupVotes[g] / groupMax[g]]));
+  return { talentRaw, talentMax, modelRaw, facts, flags, aiIdea, prefs, groupVote };
 }
 
 /**
@@ -342,7 +351,11 @@ function verdictOf(t, readiness, arch, flags, rp) {
  * Concrete businesses for this person, with reasons. Score = business type fit, profession and area
  * match, talents, the person's own pick, profile (founder / solo / …), minus capital and risk gaps.
  */
-function suggestIdeas({ t, facts, models, verdict, rp, aiIdea = {} }, { limit = 5, perModel = 2 } = {}) {
+const RES_LABEL = { space: 'простор', land: 'земја или двор', vehicle: 'возило', tools: 'алат и опрема', property: 'стан или куќа за издавање', computer: 'компјутер', familyBiz: 'семеен бизнис' };
+
+function suggestIdeas({ t, facts, models, verdict, rp, aiIdea = {}, prefs = {}, groupVote = {} }, { limit = 5, perModel = 2 } = {}) {
+  const hasPrefs = Object.keys(prefs).length > 0;
+  const resources = facts.resources || [];
   const profs = facts.profs?.length ? facts.profs : [facts.prof || 'none'];
   const areas = facts.profAreas || (facts.profArea ? [facts.profArea] : []);
   const intents = facts.intents || [];
@@ -381,14 +394,23 @@ function suggestIdeas({ t, facts, models, verdict, rp, aiIdea = {} }, { limit = 
     // unless the person chose that direction themselves (then only a licence still matters).
     const outsider = Object.keys(x.prof).length && !pm ? (x.license ? 0.25 : intent ? 0 : 0.18) : 0;
     const ai = aiIdea[x.key]; // 0..1 from the AI-adapted pairs, if this idea was in them
-    const score = (models[x.model] / 100) * 0.28 + profMatch * 0.3 + talent * 0.14 + path * 0.1 + pick * 0.18
-      + lic - outsider - capGap * 0.05 - riskGap * 0.04 + (ai === undefined ? 0 : (ai - 0.5) * 0.24) + (intent === 1 ? 0.6 : intent ? 0.15 : 0); // what the person named leads
+    // Character: how much the person enjoys what this business is about
+    const prefFit = !hasPrefs || !(x.prefs || []).length ? 0.4 : x.prefs.reduce((a, k) => a + (prefs[k] || 0), 0) / x.prefs.length;
+    const hasRes = (x.res || []).filter((k) => resources.includes(k));
+    const score = (models[x.model] / 100) * 0.2 + profMatch * 0.2 + talent * 0.1 + path * 0.08 + prefFit * 0.4 + pick * 0.18
+      + (hasRes.length ? 0.06 : 0) + lic - outsider - capGap * 0.05 - riskGap * 0.04
+      + (ai === undefined ? 0 : (ai - 0.5) * 0.24) + (intent === 1 ? 0.6 : intent ? 0.15 : 0)
+      + (groupVote[x.group] === undefined ? 0 : (groupVote[x.group] - 0.5) * 0.3); // the „day in the life" duels
 
     // Reasons, strongest first
     const reasons = [];
     if (intent === 1) reasons.push('ова е бизнисот што самите го посочивте');
     else if (intent) reasons.push(`е во насоката што самите ја посочивте („${intents.map((k) => T.INTENTS[k].short).find((sh, i) => T.INTENTS[intents[i]].ideas.includes(x.key))}")`);
     if (pick > 0) reasons.push('самите го избравте овој правец');
+    const liked = (x.prefs || []).filter((k) => (prefs[k] || 0) >= 0.6).map((k) => T.PREFS[k]);
+    if (liked.length) reasons.push(`одговара на она што Ве радува (${liked.join(', ')})`);
+    if (hasRes.length) reasons.push(`веќе имате ${hasRes.map((k) => RES_LABEL[k]).join(' и ')}`);
+    if ((groupVote[x.group] ?? 0) >= 0.7) reasons.push('го избиравте токму ваков работен ден во описите на крајот');
     if (ai !== undefined && ai >= 0.7) reasons.push('го потврдија и Вашите одговори на личните прашања на крајот');
     const areaLabel = matchedArea && T.AREA_LABELS[matchedArea];
     if ((facts.roleLevel ?? 0) >= 3 && ['service', 'hospitality', 'production', 'trade', 'takeover'].includes(x.model)) {
@@ -411,7 +433,7 @@ function suggestIdeas({ t, facts, models, verdict, rp, aiIdea = {} }, { limit = 
     if (capGap) watch.push('бара повеќе почетен капитал отколку што моментално можете да вложите — почнете со помала верзија или партнер');
     if (riskGap) watch.push('ризикот е над Вашиот моментален профил');
     if (x.license && (!pm || facts.profLicense !== 2)) watch.push('потребна е лиценца, дозвола или стручен испит');
-    return { key: x.key, title: x.title, model: x.model, modelLabel: T.MODELS[x.model].label.replace(/\s*\(.*\)\s*/, ''), score,
+    return { key: x.key, title: x.title, group: x.group, capitalLevel: x.capital, model: x.model, modelLabel: T.MODELS[x.model].label.replace(/\s*\(.*\)\s*/, ''), score,
       fit: pct(score / 0.85), why: x.why, first: x.first, reasons: reasons.slice(0, 3), watch,
       capital: ['многу мало', 'мало', 'средно', 'поголемо', 'големо'][x.capital], risk: T.RISK_LEVEL_LABEL[x.risk], profMatch: profMatch + intent };
   }).sort((a, b) => b.score - a.score);
@@ -428,6 +450,40 @@ function suggestIdeas({ t, facts, models, verdict, rp, aiIdea = {} }, { limit = 
     if (best) out[out.length - 1] = best;
   }
   return out.map(({ score, profMatch, ...x }) => x);
+}
+
+/** Short form of an idea title for examples („Бурекчилница или пекара за доручек" → „бурекчилница"). */
+function shortTitle(title) {
+  let t = title.split(' — ')[0].split(' (')[0].split(' или ')[0].trim();
+  if (t.length > 40) { // shorten, but never to a single generic word („агенција")
+    for (const sep of [' и ', ' за ']) { const head = t.split(sep)[0]; if (head !== t && head.split(' ').length >= 2) { t = head; break; } }
+  }
+  return /^[А-ЯЃЅЈЉЊЌЏA-Z]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1);
+}
+
+/**
+ * Directions: ideas grouped („Брза храна и пекара — на пр. бурекчилница, пицерија, скара").
+ * Group fit = its best idea for this person; examples = its best ideas for this person.
+ */
+function suggestGroups(ranked, limit = 6) {
+  const byGroup = {};
+  for (const x of ranked) (byGroup[x.group] ||= []).push(x);
+  return Object.entries(byGroup)
+    .map(([g, list]) => ({ g, list }))
+    .sort((a, b) => b.list[0].fit - a.list[0].fit)
+    .slice(0, limit)
+    .map(({ g, list }) => {
+      const best = list[0];
+      const G = T.GROUPS[g];
+      return {
+        key: g, title: G.title, why: G.why, first: best.first, fit: best.fit,
+        examples: list.slice(0, 4).map((x) => shortTitle(x.title)),
+        ideas: list.slice(0, 5).map((x) => ({ key: x.key, title: x.title, fit: x.fit })),
+        reasons: best.reasons, watch: best.watch,
+        capital: ['многу мало', 'мало', 'средно', 'поголемо', 'големо'][Math.min(...list.slice(0, 4).map((x) => x.capitalLevel))],
+        risk: best.risk,
+      };
+    });
 }
 
 /** The profession the person works in now: the first selected one they have not left. */
@@ -462,28 +518,18 @@ function profileCore(answers, aiDefs = []) {
   return { acc, t, cap };
 }
 
-/** The adaptive part: duels between the four leading business types (6 pairs, all combinations). */
+/** The adaptive part: „day in the life" duels between the three leading directions (3 pairs, no scene repeats). */
 function questionsFor(coreAnswers) {
-  const { acc, t, cap } = profileCore(coreAnswers);
-  const top = Object.entries(modelScores(acc, t, cap, acc.facts)).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k);
-  // Each type meets the other three; it shows a different statement every time (3 per type).
-  const used = Object.fromEntries(top.map((m) => [m, 0]));
+  const top = score(coreAnswers).groups.slice(0, 3).map((g) => g.key);
+  const used = Object.fromEntries(top.map((g) => [g, 0]));
   const questions = [];
   for (let i = 0; i < top.length; i++) {
     for (let j = i + 1; j < top.length; j++) {
       const [a, b] = questions.length % 2 ? [top[j], top[i]] : [top[i], top[j]]; // alternate sides
-      questions.push(duelQuestion(`D:${a}:${b}:${used[a]++ % 3}${used[b]++ % 3}`));
+      questions.push(duelQuestion(`D:${a}:${b}:${used[a]++ % 2}${used[b]++ % 2}`));
     }
   }
-  // Then: which concrete business, within the two leading types
-  const prof = activeProf(acc.facts);
-  const covered = new Set((acc.facts.intentIdeas || []).map((k) => T.IDEAS.find((x) => x.key === k)?.model));
-  const ranked = Object.entries(modelScores(acc, t, cap, acc.facts)).sort((a, b) => b[1] - a[1]).map(([k]) => k);
-  // Already named concrete businesses in the direction follow-ups? Then this question is redundant.
-  const focusCount = (acc.facts.intentIdeas || []).length ? 0 : T.FOCUS_COUNT;
-  const focusModels = [...top, ...ranked].filter((m, i, arr) => arr.indexOf(m) === i && !covered.has(m)).slice(0, focusCount);
-  const focus = focusModels.map((m) => focusQuestion(`Y:${m}:${prof}`));
-  return { models: top, questions: [...questions.slice(0, T.DUEL_COUNT), ...focus] };
+  return { models: top.map((g) => T.GROUPS[g].title), questions: questions.slice(0, T.DUEL_COUNT) };
 }
 
 /** Mid-test „what we see so far" (20-questions feel). */
@@ -522,9 +568,11 @@ function score(answers, { aiDefs = [] } = {}) {
   const verdict = verdictOf(t, readiness, arch, acc.flags, riskProfile);
   const risks = risksOf(t, cap, acc.facts, acc.flags, topModels, riskProfile, exec);
   const weak = weakestTalents(t);
-  const ideas = suggestIdeas({ t, facts: acc.facts, models, verdict, rp: riskProfile, aiIdea: acc.aiIdea });
+  const allIdeas = suggestIdeas({ t, facts: acc.facts, models, verdict, rp: riskProfile, aiIdea: acc.aiIdea, prefs: acc.prefs, groupVote: acc.groupVote }, { limit: 200, perModel: 200 });
+  const groups = suggestGroups(allIdeas, 6);
+  const ideas = allIdeas.slice(0, 10);
   const careers = careerPaths({ facts: acc.facts, verdict });
-  const narrative = buildNarrative({ riskProfile, t, cap, facts: acc.facts, flags: acc.flags, modelRaw: acc.modelRaw, readiness, verdict, ranked, risks, arch, exec, weakKey: weak[0][0], ideas, careers });
+  const narrative = buildNarrative({ riskProfile, t, cap, facts: acc.facts, flags: acc.flags, modelRaw: acc.modelRaw, readiness, verdict, ranked, risks, arch, exec, weakKey: weak[0][0], ideas, groups, careers });
   const ctaKey = readiness.band === 'notnow' ? 'notnow' : readiness.band === 'parallel' ? 'parallel' : arch.key;
 
   return {
@@ -545,7 +593,8 @@ function score(answers, { aiDefs = [] } = {}) {
     // Three business types that fit best (+ the full ranking for the „сите модели" view)
     models: ranked.slice(0, 3).map(([k, v]) => modelOut(k, v, riskProfile)),
     allModels: ranked.map(([k, v]) => modelOut(k, v, riskProfile)),
-    ideas,      // five concrete businesses with reasons
+    groups,     // six directions, each with examples matched to the person
+    ideas,      // the ten best individual businesses
     careers,    // career directions in the profession
     profession: { key: activeProf(acc.facts), label: T.PROFESSIONS[activeProf(acc.facts)].label, all: (acc.facts.profs || [acc.facts.prof || 'none']).map((k) => T.PROFESSIONS[k].label), area: acc.facts.profArea ? T.AREA_LABELS[acc.facts.profArea] : null },
     risks,
@@ -563,7 +612,7 @@ function aiContext(answers) {
   const { acc, t, cap } = profileCore(answers);
   const riskProfile = riskProfileOf(t, acc.facts);
   const models = modelScores(acc, t, cap, acc.facts, riskProfile.level);
-  const ideas = suggestIdeas({ t, facts: acc.facts, models, verdict: r.verdict, rp: riskProfile }, { limit: 8, perModel: 3 });
+  const ideas = suggestIdeas({ t, facts: acc.facts, models, verdict: r.verdict, rp: riskProfile, prefs: acc.prefs }, { limit: 8, perModel: 3 });
   const topKeys = r.strengths.slice(0, 4).map((x) => x.key);
   const relevant = WEAK_CANDIDATES.filter((k) => !topKeys.includes(k)).map((k) => [k, t[k]]);
   const unclear = relevant.sort((x, y) => Math.abs(x[1] - 50) - Math.abs(y[1] - 50)).slice(0, 4).map(([k]) => T.TALENTS[k].label);
@@ -571,6 +620,7 @@ function aiContext(answers) {
     profession: (acc.facts.profs || [acc.facts.prof || 'none']).map((k) => T.PROFESSIONS[k]?.label).filter(Boolean).join(', '),
     role: ['студент/невработен', 'извршна позиција', 'средно раководство', 'највисоко раководство', 'сопственик'][acc.facts.roleLevel ?? 1],
     intents: (acc.facts.intents || []).map((k) => T.INTENTS[k].short),
+    enjoys: Object.entries(acc.prefs).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => T.PREFS[k]),
     intentIdeas: (acc.facts.intentIdeas || []).map((k) => T.IDEAS.find((x) => x.key === k)?.title).filter(Boolean),
     area: r.profession.area,
     where: acc.facts.profWhere || null,

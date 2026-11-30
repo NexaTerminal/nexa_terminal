@@ -106,34 +106,15 @@ const license = (id, prof, text, yes = 'Да', mid = 'Во подготовка 
 // ── Profession follow-ups (only the chosen profession's questions are shown) ─
 const TRACK = [
   // Law — the deepest track
-  where('L1', 'law', 'Во каква улога сте работеле како правник?', [
-    ['Во адвокатска канцеларија', 'private'], ['Во фирма — како правник во компанија', 'inhouse'],
-    ['Кај нотар, извршител или во суд', 'justice'], ['Во државна институција или општина', 'public'],
-    ['Сè уште немам работено во струката', 'none'],
-  ]),
-  license('L2', 'law', 'Имате ли положен правосуден испит?', 'Да', 'Се подготвувам', 'Не', { L1: [0, 1, 2, 3] }),
+  license('L2', 'law', 'Имате ли положен правосуден испит?', 'Да', 'Се подготвувам', 'Не'),
   area('L3', 'law', 'Која област на правото најмногу ја познавате?', [
     ['Трговско право и договори', 'commercial'], ['Работно право', 'labor'], ['Недвижности и имотно право', 'realestate'],
     ['Семејно и наследно право', 'family'], ['Кривично право', 'criminal'],
     ['ИТ, лични податоци и интелектуална сопственост', 'it'], ['Даночно и финансиско право', 'tax'],
   ]),
-  { id: 'L4', kind: 'fact', multi: true, max: 2, showIf: { ...when('law'), L1: [0, 1, 2, 3] }, text: 'Што Ве привлекува во правото? (до 2)', options: [
-    { t: 'Застапување пред суд', set: { profPref: 'court' } },
-    { t: 'Советување, договори и преговори', set: { profPref: 'advisory' } },
-    { t: 'Посредување и мирно решавање спорови', set: { profPref: 'mediation' } },
-    { t: 'Бизнис — правото ми е поддршка, не цел', set: { profPref: 'business' } },
-  ] },
-  { id: 'L5', kind: 'fact', showIf: { ...when('law'), L1: [0] }, text: 'Колку долго работите (или работевте) во адвокатура?', options: [
-    { t: 'Помалку од 2 години (приправник)', set: { profDepth: 1 } }, { t: '2 до 5 години', set: { profDepth: 2 } },
-    { t: 'Повеќе од 5 години', set: { profDepth: 3 } }, { t: 'Имам своја канцеларија', set: { profDepth: 4 } },
-  ] },
 
   // Economics / finance / accounting
-  where('E1', 'econ', 'Каде сте работеле во струката?', [
-    ['Во сметководствено биро', 'bureau'], ['Во финансии на фирма', 'inhouse'], ['Во банка или осигурување', 'bank'],
-    ['Во државна институција', 'public'], ['Сè уште немам работено во струката', 'none'],
-  ]),
-  license('E2', 'econ', 'Имате ли лиценца за сметководител, ревизор или финансиски советник?', 'Да', 'Во подготовка сум', 'Не', { E1: [0, 1, 2, 3] }),
+  license('E2', 'econ', 'Имате ли лиценца за сметководител, ревизор или финансиски советник?', 'Да', 'Во подготовка сум', 'Не'),
   area('E3', 'econ', 'Што најдобро го знаете?', [
     ['Сметководство и даноци', 'tax'], ['Финансиска анализа и планирање', 'finance'], ['Банкарство и кредити', 'bank'],
     ['Продажба и маркетинг', 'sales'], ['ЕУ проекти и грантови', 'grants'], ['Увоз и извоз', 'trade'],
@@ -144,30 +125,18 @@ const TRACK = [
     ['Општа медицина', 'general'], ['Стоматологија', 'dental'], ['Фармација', 'pharmacy'],
     ['Специјалистичка медицина', 'specialist'], ['Естетска медицина', 'aesthetic'],
   ]),
-  where('D2', 'med', 'Каде работите (или работевте)?', [
-    ['Во јавна болница или здравен дом', 'public'], ['Во приватна ординација или клиника', 'private'],
-    ['Во аптека', 'pharmacy'], ['Во фармацевтска компанија', 'industry'], ['Сè уште немам работено во струката', 'none'],
-  ]),
-  license('D3', 'med', 'Имате ли лиценца за самостојна работа?', 'Да', 'Во подготовка сум', 'Не', { D2: [0, 1, 2, 3] }),
+  license('D3', 'med', 'Имате ли лиценца за самостојна работа?', 'Да', 'Во подготовка сум', 'Не'),
 
   // Health care / physiotherapy / psychology
   area('H1', 'health', 'Која е Вашата област?', [
     ['Физиотерапија и рехабилитација', 'physio'], ['Медицинска нега', 'nursing'], ['Психологија и советување', 'psych'],
     ['Нутриционизам', 'nutrition'], ['Логопедија и дефектологија', 'speech'],
   ]),
-  where('H2', 'health', 'Каде работите (или работевте)?', [
-    ['Во јавна установа', 'public'], ['Во приватен центар', 'private'], ['Самостојно, со свои клиенти', 'self'],
-    ['Во странство', 'abroad'], ['Сè уште немам работено во струката', 'none'],
-  ]),
 
   // IT
   area('I1', 'it', 'Што најмногу работите?', [
     ['Веб и мобилни апликации', 'web'], ['Бекенд, системи и облак', 'backend'], ['UI/UX дизајн', 'design'],
     ['Податоци и вештачка интелигенција', 'data'], ['Тестирање и квалитет', 'qa'], ['Мрежи и одржување на ИТ', 'support'],
-  ]),
-  where('I2', 'it', 'За кого работите?', [
-    ['За домашна фирма', 'local'], ['За странска фирма, од дома', 'foreign', { m: { export: 1 } }],
-    ['Фриленс, за повеќе клиенти', 'freelance', { m: { export: 1, time: 1 } }], ['Сè уште учам', 'none'],
   ]),
 
   // Engineering
@@ -194,19 +163,11 @@ const TRACK = [
     ['Странски јазици', 'languages'], ['Математика и природни науки', 'stem'], ['Предучилишно воспитување', 'preschool'],
     ['Обуки за возрасни и компании', 'training'], ['Музика или уметност', 'arts'],
   ]),
-  where('U2', 'edu', 'Каде предавате (или предававте)?', [
-    ['Во јавно училиште', 'public'], ['Во приватно училиште или центар', 'private'], ['Приватни часови', 'self'],
-    ['Онлајн, за странски ученици', 'online', { m: { export: 1 } }], ['Сè уште не предавам', 'none'],
-  ]),
 
   // Hospitality / tourism
   area('O1', 'hosp', 'Каде е Вашето искуство?', [
     ['Кујна и готвење', 'kitchen'], ['Слатки и пекарство', 'pastry'], ['Бар и кафе', 'bar'],
     ['Хотел и рецепција', 'hotel'], ['Туризам и водење тури', 'tourism'], ['Настани и кетеринг', 'events'],
-  ]),
-  where('O2', 'hosp', 'Каде работевте најмногу?', [
-    ['Во ресторан или хотел во Македонија', 'local'], ['Во странство (сезонски или постојано)', 'abroad'],
-    ['Имам свој објект', 'own'], ['Сè уште немам работено во струката', 'none'],
   ]),
 
   // Agriculture / food technology
@@ -214,19 +175,11 @@ const TRACK = [
     ['Поледелство и градинарство', 'crops'], ['Овоштарство и лозарство', 'orchard'], ['Сточарство и ветерина', 'livestock'],
     ['Технологија и преработка на храна', 'foodtech'], ['Пчеларство', 'bees'],
   ]),
-  { id: 'G2', kind: 'fact', showIf: when('agro'), text: 'Имате ли земја, стопанство или простор за производство?', options: [
-    { t: 'Да, сопствени', set: { space: 2 } }, { t: 'Семејни — може да се користат', set: { space: 2, familyBiz: true } },
-    { t: 'Не, би изнајмил/а', set: { space: 1 } }, { t: 'Не', set: { space: 0 } },
-  ] },
 
   // Trade / sales
   area('S1', 'sales', 'Што најмногу сте продавале?', [
     ['Храна и широка потрошувачка', 'fmcg'], ['Техника и електроника', 'tech'], ['Градежни материјали', 'building'],
     ['Облека и обувки', 'fashion'], ['Опрема за фирми (Б2Б)', 'b2b'], ['Онлајн продажба', 'online'],
-  ]),
-  where('S2', 'sales', 'Во каков вид продажба?', [
-    ['Малопродажба (во дуќан)', 'retail'], ['Големопродажба и дистрибуција', 'wholesale'], ['Теренска продажба', 'field'],
-    ['Имам свој дуќан', 'own'], ['Онлајн', 'online'],
   ]),
 
   // Crafts
@@ -247,9 +200,6 @@ const TRACK = [
     ['Меѓународен транспорт', 'intl'], ['Локална достава', 'delivery'], ['Шпедиција и царина', 'customs'],
     ['Магацин и логистика', 'warehouse'], ['Патнички превоз', 'passenger'],
   ]),
-  { id: 'R2T', kind: 'fact', showIf: when('transport'), text: 'Имате ли свое возило или професионална возачка дозвола?', options: [
-    { t: 'Да, и возило и дозвола', set: { vehicle: 2 } }, { t: 'Само професионална дозвола', set: { vehicle: 1 } }, { t: 'Не', set: { vehicle: 0 } },
-  ] },
 
   // Administration / HR
   area('M1A', 'admin', 'Што најмногу работите?', [
@@ -553,6 +503,171 @@ const IDEAS = [
     why: 'Семејниот бизнис има клиенти и име — новата генерација може да го дигитализира и прошири.', first: 'Договорете јасна улога и рок за постепено преземање на одговорностите.' }),
 ];
 
+// ── What people enjoy (character → specific businesses) ─────────────────────
+const PREFS = {
+  food: 'храна и готвење', hands: 'работа со раце', fixing: 'поправки', technical: 'техника', beauty: 'убавина и естетика',
+  kids: 'работа со деца', animals: 'животни', nature: 'природа и растенија', care: 'грижа за другите', creative: 'создавање и дизајн',
+  selling: 'продажба', numbers: 'ред и бројки', digital: 'компјутери и интернет', driving: 'возење и терен', events: 'настани и забава',
+  teaching: 'учење други', people: 'работа со луѓе', outdoor: 'работа на отворено', sport: 'спорт и движење',
+};
+
+// Preferences for the professional ideas above (the local ones carry their own)
+const PREF_TAGS = {
+  solo_lawyer: ['people', 'numbers'], law_firm: ['people'], mediator: ['people', 'care'], company_services: ['numbers'], legal_compliance: ['numbers', 'digital'],
+  accounting_office: ['numbers'], grants_consult: ['numbers'], cfo_service: ['numbers'], foreign_bookkeeping: ['numbers', 'digital'],
+  private_practice: ['care'], dental_office: ['care', 'technical'], pharmacy: ['care', 'selling'], aesthetic_clinic: ['beauty', 'care'], physio_studio: ['care', 'sport'],
+  psych_practice: ['care', 'people'], elder_care: ['care'], it_freelance: ['digital', 'technical'], software_agency: ['digital'], saas_product: ['digital', 'creative'],
+  it_support: ['technical', 'digital', 'fixing'], design_bureau: ['technical', 'numbers'], solar_install: ['technical', 'outdoor'], renovation_company: ['hands', 'fixing'],
+  arch_studio: ['creative'], brand_design: ['creative', 'digital'], marketing_agency: ['digital', 'selling'], content_studio: ['creative', 'digital'], pr_writing: ['creative'],
+  music_school: ['teaching', 'events'], language_school: ['teaching', 'people'], online_courses: ['teaching', 'digital'], tutoring_center: ['teaching', 'kids'],
+  kindergarten: ['kids', 'care'], corporate_training: ['teaching', 'people'], translation: ['numbers'], cafe: ['food', 'people'], restaurant: ['food'],
+  catering: ['food', 'events'], bakery: ['food', 'hands'], guesthouse: ['people', 'care'], tours: ['outdoor', 'people'], food_truck: ['food', 'events'],
+  events_agency: ['events', 'people'], food_processing: ['food', 'hands'], winery: ['food', 'nature'], greenhouse: ['nature', 'hands'], orchard: ['nature', 'outdoor'],
+  honey: ['nature', 'animals'], dairy_farm: ['animals', 'food'], farm_box: ['food', 'driving', 'nature'], online_shop: ['digital', 'selling'],
+  import_distribution: ['selling', 'numbers'], specialty_shop: ['selling', 'people'], building_supplies: ['selling', 'technical'], medical_supplies: ['care', 'selling'],
+  agri_inputs: ['nature', 'selling'], craft_solo: ['hands', 'fixing'], car_service: ['fixing', 'technical'], furniture: ['hands', 'creative'], textile: ['hands', 'creative'],
+  cleaning: ['hands'], beauty_salon: ['beauty', 'people'], fitness_studio: ['sport', 'people'], personal_trainer: ['sport', 'care'], transport_company: ['driving'],
+  courier: ['driving'], freight_forwarding: ['numbers'], hr_agency: ['people'], business_consult: ['numbers', 'people'], virtual_assistant: ['digital', 'numbers'],
+  re_agency: ['selling', 'people'], re_legal: ['numbers'], re_rent: ['numbers'], re_management: ['people', 'numbers'], re_flip: ['hands', 'creative'],
+  franchise: ['numbers', 'selling'], buy_business: ['numbers'], family_succession: ['people'],
+};
+const RES_TAGS = {
+  cafe: ['space'], restaurant: ['space'], bakery: ['space'], beauty_salon: ['space'], specialty_shop: ['space'], car_service: ['space', 'tools'],
+  craft_solo: ['tools', 'vehicle'], renovation_company: ['tools', 'vehicle'], furniture: ['tools', 'space'], transport_company: ['vehicle'], courier: ['vehicle'],
+  guesthouse: ['property'], re_rent: ['property'], re_management: ['property'], greenhouse: ['land'], orchard: ['land'], honey: ['land'], dairy_farm: ['land'],
+  it_freelance: ['computer'], software_agency: ['computer'], saas_product: ['computer'], brand_design: ['computer'], online_courses: ['computer'],
+  virtual_assistant: ['computer'], foreign_bookkeeping: ['computer'], fitness_studio: ['space'], kindergarten: ['space'], food_truck: ['vehicle'],
+  family_succession: ['familyBiz'],
+};
+for (const x of IDEAS) { x.prefs = x.prefs || PREF_TAGS[x.key] || []; x.res = x.res || RES_TAGS[x.key] || []; }
+IDEAS.push(...require('./businessFitIdeasLocal'));
+
+// ── Groups: suggestions are shown as directions („Брза храна и пекара — на пр. бурекчилница, пицерија…") ──
+const GROUPS = {
+  fastfood:     { title: 'Брза храна и пекара', why: 'Храната што се купува секој ден — доручек, брз ручек, достава — има постојани купувачи во секој град.', first: 'Изберете една локација со многу минувачи и тестирајте мало мени пред големо вложување.' },
+  hospitality:  { title: 'Кафе, ресторан или бар', why: 'Угостителството кај нас е дел од секојдневието, но успеваат местата со јасен концепт, добра локација и строга контрола на трошоците.', first: 'Пред закуп, пресметајте колку гости дневно Ви требаат за да ги покриете закупот и платите.' },
+  food_prod:    { title: 'Мало производство на храна', why: 'Домашниот вкус со убаво пакување се продава во деликатесни продавници, на пазари, онлајн и во дијаспората.', first: 'Развијте два-три производи, регистрирајте мал објект и тестирајте на пазар.' },
+  food_service: { title: 'Кетеринг и храна за фирми и настани', why: 'Фирмите и настаните бараат храна без да имаат своја кујна — договорите носат предвидлив приход.', first: 'Понудете пробна недела на три фирми или две агенции за настани.' },
+  crafts:       { title: 'Рачна изработка и мало производство', why: 'Мало вложување, производи со приказна — се продаваат за подарок, во бутици, на саеми и онлајн.', first: 'Направете мала серија, фотографирајте ја убаво и продавајте на еден пазар и онлајн.' },
+  print_brand:  { title: 'Печатење, реклами и брендирање', why: 'Секоја фирма и секој нов локал има потреба од печатени материјали, натписи и брендирани производи.', first: 'Понудете пакет за нови фирми и локали преку сметководители и агенции.' },
+  home_trades:  { title: 'Мајсторски услуги за дом и објекти', why: 'Добрите и точни мајстори се бараат повеќе отколку што ги има — препораките носат листа на чекање.', first: 'Направете страница со фотографии од работите и јасни цени за најчестите услуги.' },
+  cleaning:     { title: 'Чистење и одржување', why: 'Мало вложување и постојана побарувачка — фирмите и зградите бараат редовна и сигурна услуга.', first: 'Склучете еден месечен договор и вработете прв соработник.' },
+  repairs:      { title: 'Сервиси и брзи поправки', why: 'Уредите, возилата и облеката се расипуваат секој ден — брзата и чесна поправка носи редовни клиенти.', first: 'Почнете со најчестите поправки на прометно место или мобилно.' },
+  beauty:       { title: 'Убавина и нега', why: 'Клиентите доаѓаат редовно, секој месец — односот и квалитетот градат лојалност.', first: 'Изнајмете место во постоечки салон и пренесете ги своите клиенти пред свој простор.' },
+  health:       { title: 'Здравство и нега', why: 'Пациентите сè почесто бираат приватна услуга поради брзина и однос — довербата носи постојани клиенти.', first: 'Проверете ги условите за дозвола и почнете во помал или заеднички простор.' },
+  health_shop:  { title: 'Аптека и здравствени производи', why: 'Здравјето е постојана потреба — стручниот совет е предност пред обичниот трговец.', first: 'Анализирајте локации според ординациите и жителите во близина.' },
+  sport:        { title: 'Спорт и рекреација', why: 'Луѓето плаќаат за заедница и резултати — малите студија и тренери со личен пристап имаат лојални членови.', first: 'Почнете со групи во изнајмен простор и месечни членарини.' },
+  kids_edu:     { title: 'Деца и образование', why: 'Родителите вложуваат во децата — сигурноста и квалитетот носат долгорочни клиенти.', first: 'Почнете со мала група во близина на училиште или населба.' },
+  training:     { title: 'Обуки и курсеви за возрасни', why: 'Луѓето и фирмите плаќаат за вештини што брзо се користат — јазици, готвење, дигитални вештини.', first: 'Подгответе една кратка обука и понудете ја на мала група.' },
+  pets:         { title: 'Миленици', why: 'Сопствениците на миленици трошат сè повеќе на нивна нега, храна и чување.', first: 'Почнете со услуга што бара мало вложување и барајте рецензии.' },
+  agro:         { title: 'Мало земјоделство и домашни производи', why: 'Свежото и домашното се бара, а директната продажба носи повисока цена од откупувачот.', first: 'Почнете мало, со договорен купувач, пред да ја зголемите површината.' },
+  local_shop:   { title: 'Локална продавница', why: 'Луѓето пазаруваат блиску до дома — специјализираната понуда и личниот однос ги враќаат.', first: 'Пред закуп, анализирајте што недостасува во населбата и каде минуваат луѓето.' },
+  online_trade: { title: 'Онлајн продажба и трговија', why: 'Онлајн пазарувањето расте, а нишните продавници со добар сервис се натпреваруваат со големите.', first: 'Изберете една ниша и тестирајте ја со мал број производи и мал буџет за реклами.' },
+  transport:    { title: 'Превоз и достава', why: 'Онлајн продажбата, селидбите и туризмот носат постојана потреба од сигурен превоз.', first: 'Почнете со едно возило и договор со редовен клиент.' },
+  events:       { title: 'Настани и забава', why: 'Свадби, родендени, матурски и фирмени настани — секој бара организација, звук, декорација и фотографии.', first: 'Работете неколку настани за портфолио и препораки.' },
+  tourism:      { title: 'Туризам и сместување', why: 'Туризмот расте — гостите бараат уредно сместување и искуства, не само разгледување.', first: 'Тестирајте една сезона со мал капацитет на платформите за резервации.' },
+  realestate:   { title: 'Недвижности и простор', why: 'Купувачите и закупците бараат доверба и проверени документи; просторот носи и стабилен приход.', first: 'Изберете една населба или еден тип простор и станете препознатливи за него.' },
+  professional: { title: 'Стручни и консултантски услуги', why: 'Фирмите и граѓаните плаќаат за знаење што им заштедува време, пари и грешки.', first: 'Направете јасни пакети со фиксна цена и понудете ги на мрежата што ја имате.' },
+  digital:      { title: 'Дигитални услуги и ИТ', why: 'Цени по странски стандард или бројни локални клиенти — со мало вложување, од дома.', first: 'Направете портфолио од три примери и понудете ги на пет клиенти неделно.' },
+  creative:     { title: 'Креативни услуги', why: 'Фотографија, видео, дизајн и текстови — фирмите сè повеќе комуницираат визуелно.', first: 'Изберете ниша и направете три примери бесплатно за портфолио.' },
+  energy:       { title: 'Енергија и рециклажа', why: 'Струјата, греењето и отпадот се сè поважни теми — и за домаќинствата и за фирмите.', first: 'Работете неколку проекти со искусна фирма пред да почнете самостојно.' },
+  takeover:     { title: 'Преземање или франшиза', why: 'Наместо од нула — со клиенти, систем и бренд што веќе постојат.', first: 'Барајте ги вистинските бројки пред да потпишете.' },
+};
+const GROUP_OF = {
+  burek_shop: 'fastfood', pizzeria: 'fastfood', grill: 'fastfood', bakery: 'fastfood', food_truck: 'fastfood', ghost_kitchen: 'fastfood',
+  cafe: 'hospitality', restaurant: 'hospitality', juice_bar: 'hospitality', ice_cream: 'food_prod',
+  cake_home: 'food_prod', food_processing: 'food_prod', pasta_sauces: 'food_prod', chocolate: 'food_prod', coffee_roastery: 'food_prod', winery: 'food_prod',
+  catering: 'food_service', meal_prep: 'food_service', mobile_bar: 'food_service', cooking_classes: 'training',
+  soap_candles: 'crafts', cosmetics_lab: 'crafts', jewelry: 'crafts', ceramics: 'crafts', woodcraft: 'crafts', embroidery: 'crafts', textile: 'crafts', furniture: 'crafts', handmade_online: 'crafts',
+  print_shop: 'print_brand', signage: 'print_brand', print3d: 'print_brand', print_on_demand: 'print_brand',
+  craft_solo: 'home_trades', handyman: 'home_trades', painting_tiles: 'home_trades', ac_service: 'home_trades', security_cams: 'home_trades', renovation_company: 'home_trades',
+  metal_workshop: 'home_trades', pvc_windows: 'home_trades', upholstery: 'repairs',
+  cleaning: 'cleaning', window_cleaning: 'cleaning', gardening: 'cleaning', pest_control: 'cleaning', laundry: 'cleaning',
+  phone_repair: 'repairs', shoe_key: 'repairs', tailor_repair: 'repairs', bike_service: 'repairs', tire_service: 'repairs', car_service: 'repairs', car_wash: 'repairs', it_support: 'repairs',
+  beauty_salon: 'beauty', barber: 'beauty', nail_studio: 'beauty', massage: 'beauty', tattoo: 'beauty', aesthetic_clinic: 'beauty',
+  private_practice: 'health', dental_office: 'health', physio_studio: 'health', psych_practice: 'health', elder_care: 'health',
+  pharmacy: 'health_shop', herbal_shop: 'health_shop', medical_supplies: 'health_shop', optician: 'health_shop',
+  fitness_studio: 'sport', personal_trainer: 'sport', dance_school: 'sport', outdoor_rentals: 'tourism',
+  kids_playroom: 'kids_edu', after_school: 'kids_edu', kindergarten: 'kids_edu', kids_animator: 'kids_edu', tutoring_center: 'kids_edu', language_school: 'kids_edu', music_school: 'kids_edu',
+  online_courses: 'training', corporate_training: 'training',
+  pet_grooming: 'pets', pet_shop: 'pets', pet_sitting: 'pets', dog_training: 'pets', vet_clinic: 'pets',
+  greenhouse: 'agro', orchard: 'agro', honey: 'agro', dairy_farm: 'agro', mushrooms: 'agro', microgreens: 'agro', eggs_poultry: 'agro', lavender_herbs: 'agro',
+  plant_nursery: 'agro', fish_farm: 'agro', farm_box: 'agro', market_stand: 'agro', agri_inputs: 'local_shop',
+  specialty_shop: 'local_shop', kiosk: 'local_shop', bookstore: 'local_shop', toy_shop: 'local_shop', second_hand: 'local_shop', florist: 'local_shop',
+  building_supplies: 'local_shop', vending: 'local_shop', dress_rental: 'events', tool_rental: 'local_shop',
+  online_shop: 'online_trade', import_distribution: 'online_trade',
+  transport_company: 'transport', courier: 'transport', moving: 'transport', taxi_transfer: 'transport', car_rental: 'transport', freight_forwarding: 'transport',
+  events_agency: 'events', event_decor: 'events', dj_sound: 'events', event_photographer: 'events',
+  guesthouse: 'tourism', hostel: 'tourism', camping: 'tourism', tours: 'tourism', travel_agency: 'tourism',
+  re_agency: 'realestate', re_rent: 'realestate', re_management: 'realestate', re_flip: 'realestate', coworking: 'realestate', self_storage: 'realestate', re_legal: 'professional',
+  solo_lawyer: 'professional', law_firm: 'professional', mediator: 'professional', company_services: 'professional', legal_compliance: 'professional',
+  accounting_office: 'professional', grants_consult: 'professional', cfo_service: 'professional', business_consult: 'professional', translation: 'professional',
+  hr_agency: 'professional', design_bureau: 'professional',
+  it_freelance: 'digital', software_agency: 'digital', saas_product: 'digital', web_studio: 'digital', social_media: 'digital', marketing_agency: 'digital',
+  foreign_bookkeeping: 'digital', virtual_assistant: 'digital',
+  brand_design: 'creative', content_studio: 'creative', pr_writing: 'creative', arch_studio: 'creative',
+  solar_install: 'energy', firewood_pellets: 'energy', recycling: 'energy',
+  franchise: 'takeover', buy_business: 'takeover', family_succession: 'takeover',
+};
+for (const x of IDEAS) x.group = GROUP_OF[x.key] || 'professional';
+
+// ── Character questions that lead to specific businesses ────────────────────
+const ACT_KEYS = ['food', 'fixing', 'beauty', 'kids', 'animals', 'nature', 'care', 'creative', 'hands', 'selling', 'numbers', 'digital', 'sport', 'driving', 'events', 'teaching', 'people'];
+const ACT_LABELS = {
+  food: 'Готвење и храна', fixing: 'Поправање и техника', beauty: 'Убавина, мода и стил', kids: 'Работа со деца', animals: 'Животни',
+  nature: 'Растенија, градина и природа', care: 'Грижа за здравјето на луѓето', creative: 'Дизајн, цртање, уметност', hands: 'Изработка на нешто со раце',
+  selling: 'Продавање и пазарење', numbers: 'Бројки, планирање и ред', digital: 'Компјутери и интернет', sport: 'Спорт и движење',
+  driving: 'Возење и патување', events: 'Настани, музика и забава', teaching: 'Учење и предавање', people: 'Разговор и дружење со луѓе',
+};
+const ACTIVITY_QUESTION = {
+  id: 'C1A', kind: 'fact', multi: true, max: 4, section: 'style',
+  text: 'Кои од овие активности најмногу Ве радуваат? (до 4)',
+  options: ACT_KEYS.map((k) => ({ t: ACT_LABELS[k], p: { [k]: 2, ...(k === 'fixing' ? { technical: 1 } : {}), ...(k === 'sport' ? { outdoor: 1 } : {}) } })),
+};
+const RESOURCE_QUESTION = {
+  id: 'C2R', kind: 'fact', multi: true, max: 7, exclusive: [7], section: 'style',
+  text: 'Што веќе имате или лесно би обезбедиле? (изберете сè што важи)',
+  options: [
+    { t: 'Простор — локал, гаража или подрум', set: { resource: 'space' } },
+    { t: 'Земја, двор или стопанство', set: { resource: 'land', space: 2 } },
+    { t: 'Возило — комбе или автомобил', set: { resource: 'vehicle' } },
+    { t: 'Алат или опрема за занает', set: { resource: 'tools' } },
+    { t: 'Стан или куќа што може да се издава', set: { resource: 'property' } },
+    { t: 'Компјутер и стабилен интернет', set: { resource: 'computer' } },
+    { t: 'Семеен бизнис или објект', set: { resource: 'familyBiz', familyBiz: true } },
+    { t: 'Ништо од ова', set: {} },
+  ],
+};
+const sp = (t, p) => ({ t, w: {}, p });
+const spair = (id, a, b) => ({ id, kind: 'pair', section: 'style', a, b });
+const STYLE_PAIRS = [
+  spair('Y01', sp('Ми прија кога на крајот од денот гледам нешто изработено со моите раце.', { hands: 1, fixing: 0.5 }), sp('Ми прија кога на крајот од денот нечиј проблем е решен благодарение на мене.', { people: 1, care: 0.5 })),
+  spair('Y02', sp('Повеќе сакам работа на отворено и во движење.', { outdoor: 1, driving: 0.5 }), sp('Повеќе сакам работа во уреден простор, на едно место.', { numbers: 0.5, beauty: 0.5 })),
+  spair('Y03', sp('Ме радува работа со деца.', { kids: 1, teaching: 0.5 }), sp('Ме радува работа со животни или растенија.', { animals: 0.7, nature: 0.7 })),
+  spair('Y04', sp('Уживам кога нешто убаво изгледа — простор, фризура, производ.', { beauty: 1, creative: 0.5 }), sp('Уживам кога нешто добро работи — машина, систем, уред.', { technical: 1, fixing: 0.5 })),
+  spair('Y05', sp('Ме привлекува храната — вкусови, готвење, гости.', { food: 1 }), sp('Ме привлекува грижата за здравјето и добросостојбата на луѓето.', { care: 1 })),
+  spair('Y06', sp('Ми прија секој ден да имам нови луѓе пред мене.', { people: 1, selling: 0.5 }), sp('Ми прија да работам мирно, со неколку постојани клиенти.', { numbers: 0.5, digital: 0.5 })),
+  spair('Y07', sp('Сакам да создавам нешто ново — дизајн, рецепт, содржина.', { creative: 1 }), sp('Сакам да продавам нешто што веќе се бара на пазарот.', { selling: 1 })),
+  spair('Y08', sp('Не ми пречат вечерите и викендите ако работата е жива и динамична.', { events: 1, food: 0.5 }), sp('Повеќе ми прија работа во работни денови, со предвидливо време.', { numbers: 0.5, teaching: 0.5 })),
+  spair('Y09', sp('Сакам да ги учам другите и да пренесувам знаење.', { teaching: 1 }), sp('Повеќе сакам да изработувам и да продавам отколку да објаснувам.', { hands: 0.5, selling: 0.5 })),
+  spair('Y10', sp('Ме привлекува дигиталниот свет — интернет, мрежи, апликации.', { digital: 1 }), sp('Ме привлекува реалниот свет — локал, работилница, терен.', { hands: 0.5, outdoor: 0.5 })),
+];
+
+// Local ideas join the direction follow-ups
+const EXTRA_INTENT_IDEAS = {
+  food: ['burek_shop', 'pizzeria', 'grill', 'cake_home', 'ice_cream', 'meal_prep', 'ghost_kitchen', 'coffee_roastery'],
+  trade: ['kiosk', 'pet_shop', 'florist', 'toy_shop', 'second_hand', 'bookstore', 'print_on_demand'],
+  services: ['handyman', 'ac_service', 'phone_repair', 'laundry', 'gardening', 'moving', 'car_wash', 'tailor_repair'],
+  production: ['soap_candles', 'jewelry', 'ceramics', 'woodcraft', 'signage', 'print3d', 'metal_workshop', 'pasta_sauces'],
+  tourism: ['hostel', 'camping', 'outdoor_rentals', 'travel_agency'],
+  realestate: ['coworking', 'self_storage'],
+  agro: ['mushrooms', 'microgreens', 'eggs_poultry', 'lavender_herbs', 'plant_nursery', 'market_stand'],
+  wellness: ['barber', 'nail_studio', 'massage', 'tattoo', 'dance_school', 'optician', 'herbal_shop'],
+  education: ['after_school', 'kids_animator', 'kids_playroom', 'cooking_classes'],
+  digital: ['web_studio', 'social_media', 'handmade_online'],
+};
+for (const [k, list] of Object.entries(EXTRA_INTENT_IDEAS)) INTENTS[k].ideas = [...new Set([...INTENTS[k].ideas, ...list])].slice(0, 12);
+
 const INTENT_FOLLOWUPS = buildIntentFollowups(Object.fromEntries(IDEAS.map((x) => [x.key, x.title])));
 
 // Adaptive duel statements: three per type, so a type never repeats a statement.
@@ -568,4 +683,65 @@ const MODEL_STATEMENTS = {
   realestate:  ['Ми се допаѓа идејата да заработувам од станови, куќи и локали.', 'Ме привлекува да бидам посредник при големи купопродажби.', 'Сакам имот што носи приход секој месец.'],
 };
 
-module.exports = { PROFESSIONS, PROF_KEYS, PROF_QUESTION, ROLE_QUESTION, INTENTS, INTENT_KEYS, INTENT_QUESTION, INTENT_FOLLOWUPS, TRACK: TRACK_GATED, AREA_LABELS, REALESTATE_MODEL, IDEAS, MODEL_STATEMENTS };
+module.exports = { PREFS, GROUPS, ACTIVITY_QUESTION, RESOURCE_QUESTION, STYLE_PAIRS, PROFESSIONS, PROF_KEYS, PROF_QUESTION, ROLE_QUESTION, INTENTS, INTENT_KEYS, INTENT_QUESTION, INTENT_FOLLOWUPS, TRACK: TRACK_GATED, AREA_LABELS, REALESTATE_MODEL, IDEAS, MODEL_STATEMENTS };
+
+// ── Indirect evidence (added Nov 30): behaviour reveals interests; no question names a business ──
+const bp = (t, p) => ({ t, w: {}, p });
+const bpair = (id, a, b) => ({ id, kind: 'pair', section: 'style', a, b });
+const BEHAVIOUR_PAIRS = [
+  bpair('B01', bp('Кога се собираме кај некого, обично јас сум во кујната.', { food: 1, events: 0.3 }), bp('Кога се собираме кај некого, обично јас го поправам она што не работи.', { fixing: 1, technical: 0.5 })),
+  bpair('B02', bp('Пријателите ме прашуваат за совет кога купуваат облека или уредуваат дом.', { beauty: 1, creative: 0.5 }), bp('Пријателите ме прашуваат за совет кога купуваат телефон или компјутер.', { digital: 1, technical: 0.5 })),
+  bpair('B03', bp('Децата брзо ме прифаќаат и лесно ги смирувам.', { kids: 1, teaching: 0.3 }), bp('Животните брзо ми веруваат и лесно се снаоѓам со нив.', { animals: 1 })),
+  bpair('B04', bp('Викендот најрадо го поминувам во природа, во градина или на село.', { nature: 1, outdoor: 0.5 }), bp('Викендот најрадо го поминувам меѓу луѓе — на настан, свирка или дружба.', { events: 1, people: 0.5 })),
+  bpair('B05', bp('Кога некој е болен или загрижен, луѓето ми се обраќаат мене.', { care: 1 }), bp('Кога треба нешто да се пресмета или испланира, луѓето ми се обраќаат мене.', { numbers: 1 })),
+  bpair('B06', bp('Лесно продавам нешто што повеќе не ми треба — знам како да го понудам.', { selling: 1 }), bp('Повеќе сакам да изработам нешто, отколку да убедувам некого да го купи.', { hands: 1, creative: 0.3 })),
+  bpair('B07', bp('Во тимот обично јас ги учам новите колеги.', { teaching: 1 }), bp('Во тимот обично јас ги правам работите што бараат прецизни раце.', { hands: 1, fixing: 0.3 })),
+  bpair('B08', bp('Не ми пречи да возам цел ден и постојано да сум на пат.', { driving: 1, outdoor: 0.3 }), bp('Ми прија да имам свое место, каде што луѓето доаѓаат кај мене.', { people: 0.5, beauty: 0.3, food: 0.2 })),
+  bpair('B09', bp('Забележувам ситни детали во изгледот — боја, форма, стил.', { beauty: 0.7, creative: 0.7 }), bp('Забележувам ситни детали во тоа како нешто работи — звук, механизам, грешка.', { technical: 1, fixing: 0.5 })),
+  bpair('B10', bp('Најдобро се одморам со нешто физичко — спорт, прошетка, работа во двор.', { sport: 1, outdoor: 0.5 }), bp('Најдобро се одморам со нешто мирно — читање, цртање, пишување.', { creative: 0.7, teaching: 0.3 })),
+  bpair('B11', bp('Брзо се снаоѓам со нова апликација или програма.', { digital: 1 }), bp('Брзо се снаоѓам со нов алат или машина.', { technical: 0.7, hands: 0.5 })),
+  bpair('B12', bp('Ми прија кога луѓето заминуваат од кај мене посреќни и поубави.', { beauty: 0.7, care: 0.5 }), bp('Ми прија кога луѓето заминуваат од кај мене сити и задоволни.', { food: 1 })),
+];
+
+// „A day in the life" scenes per direction — the adaptive duels at the end (never name the business)
+const GROUP_SCENES = {
+  fastfood:     ['Ми прија ден што почнува рано, со брза работа рака под рака, а до пладне сè е продадено.', 'Ми прија кога истите луѓе секое утро доаѓаат по „своето" и ги знам по име.'],
+  hospitality:  ['Ми прија вечер полна со гости и музика, додека се грижам сè да тече како треба.', 'Ми прија простор што луѓето го бираат за да се сретнат, разговараат и одморат.'],
+  food_prod:    ['Ми прија да усовршувам рецепт додека не стане препознатлив вкус.', 'Ми прија да ги гледам моите производи спакувани и подготвени за испорака.'],
+  food_service: ['Ми прија да подготвам многу порции точно на време за голема група луѓе.', 'Ми прија кога голем ден поминува совршено затоа што сè беше испланирано до детал.'],
+  crafts:       ['Ми прија мирна работилница во која нешто ново настанува од моите раце.', 'Ми прија кога некој избира предмет изработен од мене, токму поради деталите.'],
+  print_brand:  ['Ми прија да гледам како идеја станува натпис или етикета што секој ја забележува.', 'Ми прија техничката страна на изработката — машини, материјали и точни мерки.'],
+  home_trades:  ['Ми прија секој ден да сум на друга адреса и со алат да решам конкретен проблем.', 'Ми прија кога по мојата работа нешто во нечиј дом конечно функционира.'],
+  cleaning:     ['Ми прија кога простор што бил хаос станува уреден и светол.', 'Ми прија рутина со редовни клиенти и јасен распоред по денови.'],
+  repairs:      ['Ми прија кога ми донесуваат нешто расипано, а заминува како ново.', 'Ми прија мала работилница каде луѓето доаѓаат со проблем, а заминуваат со решение.'],
+  beauty:       ['Ми прија да ја видам реакцијата на човек кога ќе се погледне во огледало.', 'Ми прија работа со постојани клиенти кои ми веруваат за својот изглед.'],
+  health:       ['Ми прија кога некој ми верува за своето здравје и заминува полесно.', 'Ми прија работа каде знаењето директно му помага на човекот пред мене.'],
+  health_shop:  ['Ми прија да советувам што точно му треба на некого за да се чувствува подобро.', 'Ми прија уреден простор со производи што ги познавам во детали.'],
+  sport:        ['Ми прија да мотивирам луѓе да издржат уште малку и да ги видам нивните резултати.', 'Ми прија кога работата е движење, а не седење.'],
+  kids_edu:     ['Ми прија кога дете ќе научи нешто ново со моја помош.', 'Ми прија да создадам сигурно место каде родителите мирно ги оставаат децата.'],
+  training:     ['Ми прија да стојам пред група и да пренесувам нешто што добро го знам.', 'Ми прија кога возрасни луѓе по еден ден учење веќе можат нешто ново.'],
+  pets:         ['Ми прија ден поминат меѓу животни и нивните сопственици.', 'Ми прија кога немирно животно ќе се смири кај мене.'],
+  agro:         ['Ми прија да гледам како нешто расте од семе до берба.', 'Ми прија работа на отворено, по ритамот на сезоните.'],
+  local_shop:   ['Ми прија мал простор во населбата каде луѓето застануваат и разговараат.', 'Ми прија да избирам што ќе понудам и да следам што најдобро се продава.'],
+  online_trade: ['Ми прија да следам нарачки, залиха и бројки на екран.', 'Ми прија кога пратка заминува кон купувач во друг град.'],
+  transport:    ['Ми прија денот поминат на пат, од место до место.', 'Ми прија кога нешто стигнува точно навреме затоа што маршрутата беше добро испланирана.'],
+  events:       ['Ми прија возбудата пред голем ден и задоволството кога сè ќе успее.', 'Ми прија работа викенд, меѓу музика, луѓе и славје.'],
+  tourism:      ['Ми прија да угостувам странци и да им ја покажам најубавата страна на местото.', 'Ми прија кога гостите заминуваат и оставаат одлична оценка.'],
+  realestate:   ['Ми прија да ја најдам вистинската локација за некого.', 'Ми прија простор што носи приход додека работам нешто друго.'],
+  professional: ['Ми прија кога мојот совет некому му заштедува пари или проблеми.', 'Ми прија работа со документи, правила и решенија за сложени ситуации.'],
+  digital:      ['Ми прија да работам од било каде, само со лаптоп и интернет.', 'Ми прија кога она што го создавам на екран го користат многу луѓе.'],
+  creative:     ['Ми прија кога мојата идеја станува слика, видео или текст што луѓето го паметат.', 'Ми прија работа во која секој проект е различен.'],
+  energy:       ['Ми прија работа што директно им штеди пари и енергија на луѓето.', 'Ми прија техничка работа на терен — на покриви, во подруми, кај клиентот.'],
+  takeover:     ['Ми прија да преземам нешто што веќе работи и да го направам подобро.', 'Ми прија да имам готов систем, наместо да почнувам од нула.'],
+};
+// Interests → business types (the type preference is inferred, never asked)
+const PREF_MODELS = {
+  food: { hospitality: 1, production: 0.7 }, fixing: { service: 1, production: 0.3 }, technical: { service: 0.7, production: 0.5 },
+  beauty: { service: 1 }, kids: { service: 1 }, animals: { service: 0.7, agro: 0.5 }, nature: { agro: 1, hospitality: 0.3 },
+  care: { service: 1 }, creative: { production: 0.7, time: 0.5 }, hands: { production: 0.8, service: 0.5 }, selling: { trade: 1, realestate: 0.5 },
+  numbers: { time: 0.8, trade: 0.3 }, digital: { export: 1, time: 0.5 }, driving: { service: 0.8 }, events: { hospitality: 1, service: 0.5 },
+  teaching: { service: 0.7, time: 0.5 }, people: { hospitality: 0.6, service: 0.6 }, outdoor: { agro: 0.6, hospitality: 0.4 }, sport: { service: 0.8 },
+};
+module.exports.BEHAVIOUR_PAIRS = BEHAVIOUR_PAIRS;
+module.exports.GROUP_SCENES = GROUP_SCENES;
+module.exports.PREF_MODELS = PREF_MODELS;

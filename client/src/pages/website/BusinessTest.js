@@ -17,11 +17,17 @@ import s from './BusinessTest.module.css';
 
 const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5002/api';
 const API = `${API_BASE}/public/business-test`;
-const SAVE_KEY = 'nexa_business_test_v3'; // bump when questions change, so old progress is not reused
+const SAVE_KEY = 'nexa_business_test_v4'; // bump when questions change, so old progress is not reused
 export const RESULT_KEY = 'nexa_business_test_result_v2';
 
-const SECTION_LABEL = { facts: 'За Вас', pairs: 'Како размислувате', money: 'Пари и ризик', duel: 'Последни прашања', ai: 'Само за Вас' };
-const AI_WAIT_MS = 15000; // at the end, wait this long for the AI questions, then finish without them
+const SECTION_LABEL = { facts: 'За Вас', style: 'Што Ве радува', pairs: 'Како размислувате', money: 'Пари и ризик', duel: 'Последни прашања', ai: 'Само за Вас' };
+const AI_WAIT_MS = 15000;
+// Three playful nudges to keep going (shown once each, above the question, never blocking)
+const NUDGES = [
+  { at: 0.3, text: 'Мислите да застанете тука? Досега дознавме за Вас повеќе отколку што мислите — продолжете уште малку.' },
+  { at: 0.6, text: 'Ќе се откажете сега, без да дознаете кој бизнис навистина Ви одговара? Останаа само неколку минути.' },
+  { at: 0.85, text: 'Скоро сте на крајот. Не ја оставајте проценката недовршена — најинтересниот дел допрва следува.' },
+]; // at the end, wait this long for the AI questions, then finish without them
 // Five steps: strongly A · A · neutral · B · strongly B
 const SCALE = [
   { v: 0, label: 'Многу А', size: 'lg' },
@@ -39,9 +45,37 @@ const store = {
 
 /** Does a question apply, given the answers so far? (profession follow-ups use `showIf`) */
 const applies = (q, answers) => !q.showIf || Object.entries(q.showIf).every(([id, ok]) => {
-  const a = answers[id];
+  const a = answers[id] !== undefined ? answers[id] : answers[`${id}b`]; // either version of that question
   return Array.isArray(a) ? a.some((v) => ok.includes(v)) : ok.includes(a); // multi-select: any selected option
 });
+
+// Small seeded random generator: the same seed gives the same test (for resuming).
+const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const newSeed = () => Math.floor(Math.random() * 2 ** 31);
+
+/**
+ * This person's test: one of the two versions of every question (same scoring, different words),
+ * and the statement pairs in a shuffled order — every run is different, the result comparable.
+ */
+function buildSession(bank, seed) {
+  const rand = rng(seed);
+  const bySlot = {};
+  for (const q of bank) (bySlot[q.slot || q.id] ||= []).push(q);
+  const seen = new Set();
+  const out = [];
+  for (const q of bank) {
+    const slot = q.slot || q.id;
+    if (seen.has(slot)) continue;
+    seen.add(slot);
+    const versions = bySlot[slot];
+    out.push(versions[Math.floor(rand() * versions.length)]);
+  }
+  const idx = out.map((q, i) => (q.section === 'pairs' ? i : -1)).filter((i) => i >= 0);
+  const shuffled = idx.map((i) => out[i]);
+  for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+  idx.forEach((pos, k) => { out[pos] = shuffled[k]; });
+  return out;
+}
 
 async function post(path, body) {
   const res = await fetch(`${API}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -49,6 +83,7 @@ async function post(path, body) {
   if (!res.ok || !data.success) {
     const err = new Error(data.message || 'Грешка. Обидете се повторно.');
     err.missing = data.missing || null; // id of an unanswered question, if that was the problem
+    err.missingSlot = data.missingSlot || null;
     throw err;
   }
   return data.data;
@@ -87,7 +122,9 @@ export default function BusinessTest() {
   const src = useMemo(() => new URLSearchParams(window.location.search).get('src') || '', []);
   const saved = useMemo(() => store.get(SAVE_KEY), []);
   const [phase, setPhase] = useState('intro'); // intro | quiz | check | result
-  const [core, setCore] = useState([]);
+  const [bank, setBank] = useState([]);
+  const [seed, setSeed] = useState(saved?.seed || newSeed());
+  const core = useMemo(() => buildSession(bank, seed), [bank, seed]);
   const [meta, setMeta] = useState({ branchCount: 8, midCheckAt: null });
   const [branch, setBranch] = useState(saved?.branch || []);
   const [answers, setAnswers] = useState(saved?.answers || {});
@@ -125,22 +162,23 @@ export default function BusinessTest() {
 
   useEffect(() => {
     fetch(`${API}/questions`).then((r) => r.json())
-      .then((d) => { setCore(d.data?.questions || []); setMeta({ branchCount: d.data?.branchCount || 8, midCheckAt: d.data?.midCheckAt }); })
+      .then((d) => { setBank(d.data?.questions || []); setMeta({ branchCount: d.data?.branchCount || 8, midCheckAt: d.data?.midCheckAt }); })
       .catch(() => setError('Прашањата не може да се вчитаат. Обидете се повторно.'));
   }, []);
 
   useEffect(() => {
-    if (phase === 'quiz') store.set(SAVE_KEY, { answers, step, branch, midShown, sid, aiQs, aiToken });
-  }, [phase, answers, step, branch, midShown, sid, aiQs, aiToken]);
+    if (phase === 'quiz') store.set(SAVE_KEY, { answers, step, branch, midShown, sid, aiQs, aiToken, seed });
+  }, [phase, answers, step, branch, midShown, sid, aiQs, aiToken, seed]);
 
-  // Ask for the AI questions in the background once the money section starts (enough answers by then).
+  // Ask for the AI questions in the background after the halfway pause (enough answers by then, and
+  // plenty of time for them to arrive before the end).
   useEffect(() => {
-    if (phase !== 'quiz' || cur?.section !== 'money' || aiPromise.current || aiQs.length) return;
+    if (phase !== 'quiz' || !(midShown || cur?.section === 'money') || aiPromise.current || aiQs.length) return;
     const known = Object.fromEntries(core.filter((x) => applies(x, answers) && answers[x.id] !== undefined).map((x) => [x.id, answers[x.id]]));
     aiPromise.current = post('/ai-questions', { answers: known })
       .then((d) => { if (d.questions?.length && d.token) { setAiQs(d.questions); setAiToken(d.token); return d.questions; } return []; })
       .catch(() => []);
-  }, [phase, cur, core, answers, aiQs.length]);
+  }, [phase, cur, core, answers, aiQs.length, midShown]);
 
   useEffect(() => { // restore the pending multi-select when stepping back to it
     if (cur?.multi) setMulti(Array.isArray(answers[cur.id]) ? answers[cur.id] : []);
@@ -149,7 +187,7 @@ export default function BusinessTest() {
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [step, phase]);
 
   const start = (fresh) => {
-    if (fresh) { setAnswers({}); setStep(0); setBranch([]); setMidShown(false); setAiQs([]); setAiToken(null); aiPromise.current = null; store.del(SAVE_KEY); }
+    if (fresh) { setAnswers({}); setStep(0); setBranch([]); setMidShown(false); setAiQs([]); setAiToken(null); aiPromise.current = null; setSeed(newSeed()); store.del(SAVE_KEY); }
     setResult(null); setError(null); setPhase('quiz');
     if (fresh || !sid) post('/start', { src }).then((d) => setSid(d.sid)).catch(() => setSid(null));
   };
@@ -168,14 +206,14 @@ export default function BusinessTest() {
 
   // An unanswered question (e.g. added after the test was started): take the person straight to it.
   function goToMissing(e) {
-    const i = e.missing ? questions.findIndex((x) => x.id === e.missing) : -1;
+    const i = e.missing ? questions.findIndex((x) => x.id === e.missing || (e.missingSlot && x.slot === e.missingSlot)) : -1;
     if (i >= 0) { setStep(i); setPhase('quiz'); }
     setError(e.message);
   }
 
   // `hasBranch` is passed explicitly: changing a core answer invalidates the adaptive questions.
   const advance = async (next, hasBranch) => {
-    if (cur.id === meta.midCheckAt && !midShown) { // halfway „what we see so far"
+    if ((cur.slot || cur.id) === meta.midCheckAt && !midShown) { // halfway „what we see so far"
       setMidShown(true);
       try {
         const preview = await post('/preview', { answers: next });
@@ -263,6 +301,9 @@ export default function BusinessTest() {
 
   const answeredCount = Object.keys(answers).length;
   const progressPct = total ? Math.min(100, Math.round(((position - 1) / total) * 100)) : 0;
+  // The nudge for this point of the test, if any (one question long, once per threshold)
+  const base = visibleCore.length + (branch.length || meta.branchCount); // fixed questions only (AI ones arrive later)
+  const nudge = base > 20 ? NUDGES.find((n) => position === Math.round(base * n.at)) : null;
   const section = cur ? cur.group || SECTION_LABEL[cur.section] || '' : '';
 
   return (
@@ -295,6 +336,7 @@ export default function BusinessTest() {
                   <span className={q.progressLabel}>{section} · {position} од {total}</span>
                   <div className={q.progressTrack}><div className={q.progressFill} style={{ width: `${progressPct}%` }} /></div>
                 </div>
+                {nudge && <div className={s.nudge} role="status">{nudge.text}</div>}
                 <div className={`${q.card} ${s.qCard}`}>
                   {cur.kind === 'pair' ? (
                     <PairQuestion key={cur.id} question={cur} value={answers[cur.id]} onPick={pickPair} busy={busy} />
@@ -339,8 +381,8 @@ export default function BusinessTest() {
                 <div className={s.chips}>{check.preview.talents.map((t) => <span key={t} className={s.chip}>{t}</span>)}</div>
                 <p className={s.checkLead}>
                   {check.models
-                    ? <>Уште неколку кратки прашања меѓу типовите бизнис што најмногу Ви одговараат: <strong>{check.models.slice(0, 2).join(', ')}</strong> и други — и кој конкретен бизнис Ве привлекува. Потоа: целосната проценка.</>
-                    : <>Засега Ве влече кон: <strong>{check.preview.leaning.join(' и ')}</strong>. Продолжете — следуваат уште изјави, а потоа прашања за пари и ризик.</>}
+                    ? <>Уште неколку кратки прашања за тоа каков работен ден Ви прија — потоа следува целосната проценка со насоки за бизнис.</>
+                    : <>Продолжете — следуваат изјави за тоа како размислувате, а потоа пари и ризик. Насоките за бизнис ќе ги видите на крајот.</>}
                 </p>
                 <button type="button" className="nexa-btn nexa-btn-accent nexa-btn-lg" onClick={() => { check.next(); setCheck(null); setPhase('quiz'); }}>
                   Продолжете <Icon name="arrowRight" size={18} />

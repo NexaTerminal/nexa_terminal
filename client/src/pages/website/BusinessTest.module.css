@@ -27,6 +27,12 @@
 
 /* Question shell */
 .quizWide { max-width: 760px !important; }
+.nudge {
+  margin: 0 0 12px; padding: 12px 16px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa;
+  border-left: 4px solid #ea580c; color: #7c2d12; font-size: 15px; font-weight: 600; line-height: 1.45;
+  animation: nudgeIn 0.35s ease-out;
+}
+@keyframes nudgeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .qCard { padding: 28px 28px 24px !important; }
 .qText { font-size: 22px; line-height: 1.35; font-weight: 700; letter-spacing: -0.015em; margin: 0; color: #0f172a; }
 .qHint { font-size: 13.5px; color: #64748b; margin: 6px 0 0; }
@@ -71,6 +77,11 @@
 .ideaTitle h3 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
 .reasons { margin: 12px 0 0; padding-left: 18px; }
 .reasons li { font-size: 14px; line-height: 1.55; color: #0f172a; margin-bottom: 3px; }
+.examples { font-size: 14px !important; color: #1e4db7 !important; font-weight: 600; margin: 8px 0 0 !important; }
+.groupIdeas { margin-top: 12px; }
+.groupIdeas summary { cursor: pointer; font-size: 13.5px; color: #1e4db7; font-weight: 500; }
+.groupIdeas ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.groupIdeas li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 5px 0; border-bottom: 1px solid #f1f5f9; }
 .careerList { margin: 10px 0 0; padding-left: 20px; }
 .careerList li { font-size: 15px; line-height: 1.6; margin-bottom: 4px; font-weight: 600; color: #0f172a; }
 .quizNote { font-size: 12.5px; color: #6b7280; text-align: center; line-height: 1.5; max-width: 640px; margin: 28px auto 0 !important; display: block; }

@@ -202,3 +202,28 @@ That is what earns trust and sharing.
 - COO persona (law + management, „left" law, food → catering/restaurant): ideas catering 100 %, restaurant 100 %; no bar question; careers: operations / HR director. E2E API 39/39, UI 26/26.
 - Phase 2g (Nov 30): for each selected field, first `S_<prof>` „„Област" — каква е Вашата врска?" (work now / worked before / education only / experience without a degree); the field's detail questions only for 0/1/3. Education only or worked before → background (licence ideas excluded, others ×0.6, careers follow the active field). The progress line shows the field's name in its block. E2E API 40/40, UI 26/26.
 - Fix (Nov 30, "stuck on the fears question"): cause — progress saved before the new questions (S_*) → missing answer → `/branch` 400 with no way out. Now: SAVE_KEY v3 (old progress is not reused); the server returns `missing: <id>`; the client jumps to that question with a note; an old single answer to a multi-select question is converted; navigation always goes to the **next unanswered** applicable question (also after „Претходно" and after the checkpoints). E2E: reproduction 5/5, UI 26/26, API 40/40.
+
+## Phase 2h — local businesses, character → business, grouped directions (Nov 30)
+- `data/businessFitIdeasLocal.js`: +87 local, start-from-zero businesses (most without a profession): food (бурекчилница, пицерија, скара, торти, сладолед, meal prep…), small production (сапуни/свеќи, козметика, накит, керамика, натписи, 3Д…), services (бербер, нокти, перална, сервис за телефони, вулканизер, клими, двор, селидби…), pets, kids, events/rentals/transport, shops (оптика, цвеќарница, киоск, second hand…), small-scale farming, digital from home → **165 businesses**.
+- Fewer education questions: removed the "where/in what role" questions (L1, E1, D2, H2, I2, U2, O2, S2), L4, L5, G2, R2T, F14; per field only „врска" + area (+ licence).
+- More character: **C1A „Кои активности Ве радуваат"** (17, up to 4), **C2R „Што веќе имате"** (premises, land, vehicle, tools, an apartment for rent, computer, family business), **10 style pairs Y01–Y10** (hands vs head, outdoors vs indoors, children vs animals, beauty vs technology, food vs care…). Every business has `prefs` and `res`; idea score: preferences 0.32 (strongest after the named direction), resources +0.06, reasons „одговара на она што Ве радува (…)", „веќе имате …".
+- Result as **28 directions (groups)**: top 6 directions „Брза храна и пекара — на пр. бурекчилница, пицерија, скара" with reasons, why, first step, capital/risk and „Конкретни бизниси во оваа насока" (up to 5 with %). The portrait names the direction with examples.
+- E2E: API 42/42, UI 27/27, reproduction of a missing answer 5/5; random 3,000: 217–250 words, 0 errors.
+
+## Phase 2i — no obvious questions: directions are inferred (Nov 30, user: "not 'food?' → food business")
+- Removed all direct "what do you want" questions: W1 direction + W_* follow-ups, C1A activities list, M01–M07 pairs that named business types, the final Y: "which concrete business" (FOCUS_COUNT 0).
+- In their place **12 behaviour pairs B01–B12** (indirect evidence: „Кога се собираме кај некого, обично јас сум во кујната" vs „…го поправам она што не работи"; „Пријателите ме прашуваат за совет кога купуваат облека" vs „…телефон"…). The business-type preference is now **inferred** from interests (PREF_MODELS) + profession + talents.
+- The adaptive part = **3 „a day in the life" duels** between the 3 leading directions (GROUP_SCENES, 2 scenes per direction, no repeats; they describe the work, never name the business) + the AI questions.
+- AI: prompt "НЕ спомнувај бизниси/дејности/професии/објекти — опиши однесување и секојдневие"; the server rejects statements with business nouns (BUSINESS_WORDS).
+- The checkpoints no longer reveal directions (only type, planning style, talents) — directions only in the result.
+- Weights: character 0.40 (was 0.32), profession 0.20 (was 0.24) — character leads.
+- E2E: API 42/42 (incl. "no statement names a business", "3 duels"), UI 27/27, missing answer 5/5; random 3,000: 215–250 words, 0 errors.
+
+## Phase 2j — bank 248 questions, different every time (Nov 30)
+- Every question has **two versions** (`slot`): 63 parallel pairs (`data/businessFitVariants.js`: P01b–P48b, B01b–B12b, R2b/R3b/R5b — same talents/interests/flags, different situations) + a second wording for all 61 other questions (facts, field follow-ups, money). 124 slots × 2 = **248**.
+- The client builds a session per test (seeded random): one version per slot + the statement pairs shuffled; the seed is saved for resuming. The server accepts exactly one answered version per slot; conditions (showIf) count either version. The person still answers ~90.
+- Fixed a bug: F5 („Имате ли вештина…") was in the bank twice.
+- AI prefetch moved to after the halfway checkpoint (more time; the robot used to beat the 15 s wait).
+- E2E: API 44/44, UI 27/27, missing answer 5/5; two fresh tests differ in 53–61 % of the first 45 questions.
+- Nudges (Nov 30): 3 one-question nudges to keep going at 30/60/85 % of the fixed questions (formal Вие, never blocking). UI 28/28.
+- Spam/bot protection (Nov 30): per IP — completed tests 5/day (BUSINESS_TEST_SUBMITS_PER_DAY, friendly message, answers stay saved), AI questions 3/day (BUSINESS_TEST_AI_PER_DAY; over the limit the test continues without AI, no error), /start 20/day (stats only, never blocks), /branch & /preview 60/h; + existing honeypot, server-side validation, daily AI cap, trust proxy. Limits test 4/4, API 44/44.

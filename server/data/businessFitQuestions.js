@@ -53,7 +53,7 @@ const TALENTS = {
   security: { domain: 'uncertainty', label: 'Потреба од сигурност',   desc: 'Цените предвидливост и стабилен приход.' },
 };
 
-const { PROF_QUESTION, ROLE_QUESTION, INTENT_QUESTION, INTENT_FOLLOWUPS, TRACK, MODEL_STATEMENTS } = require('./businessFitCatalog');
+const { PROF_QUESTION, ROLE_QUESTION, TRACK, MODEL_STATEMENTS, RESOURCE_QUESTION, BEHAVIOUR_PAIRS } = require('./businessFitCatalog');
 
 const side = (t, w = {}, extra = {}) => ({ t, w, ...extra });
 const pair = (id, a, b, extra = {}) => ({ id, kind: 'pair', a, b, ...extra });
@@ -68,42 +68,35 @@ const PAIRS = [
   pair('P04', side('Лесно чувствувам што му треба на човекот пред мене, уште пред да го каже.', { empathy: 1 }), side('Брзо пресметувам дали нешто носи заработка.', { money: 1 })),
   pair('P05', side('Најдобро работам кога никој не ми кажува како да ја вршам работата.', { auto: 1 }), side('Најдобро работам во тим во кој одлуките ги носиме заедно.', { team: 1 })),
   pair('P06', side('Кога ќе почнам нешто, го завршувам и кога ќе стане досадно.', { grit: 1 }), side('Постојано смислувам нови начини работите да се прават подобро.', { ideas: 1 })),
-  pair('M01', side('Ме привлекува да создавам производ што се држи в рака.', {}, { m: { production: 2, agro: 0.5 } }), side('Ме привлекува да продавам знаење, совет или услуга.', {}, { m: { time: 2, export: 1 } })),
   pair('P07', side('Сакам да сум меѓу најдобрите во она што го правам — и тоа да се гледа.', { drive: 1 }), side('Ми е важно да имам добри односи со многу луѓе од различни средини.', { network: 1 })),
   pair('P08', side('Природно ги распоредувам задачите кога работиме во група.', { lead: 1 }), side('Пред одлука сакам да ги проверам сите бројки и факти.', { analysis: 1 })),
   pair('P09', side('Кога сè тргнува наопаку одеднаш, останувам смирено и решавам по ред.', { calm: 1 }), side('Кога ќе ветам нешто, го исполнувам по секоја цена.', { resp: 1 })),
   pair('P10', side('Подобро е да пробам и да згрешам, отколку воопшто да не пробам.', { risk: 1, action: 0.5 }), side('Подобро е да почекам и да проверам, отколку да згрешам.', { analysis: 1 })),
   pair('P11', side('Документите, сметките и роковите ми се секогаш уредни.', { order: 1 }), side('Не ми е тешко да побарам пари за својата работа.', { sell: 1 })),
-  pair('M02', side('Ме привлекува работа со гости и клиенти лице в лице.', {}, { m: { hospitality: 2, service: 1 } }), side('Ме привлекува работа на компјутер, со клиенти од далеку.', {}, { m: { export: 2, time: 1 } })),
   pair('P12', side('Повеќе ме радува успехот на тимот отколку личниот.', { team: 1 }), side('Сакам јасно да се види кој придонел најмногу.', { drive: 1 })),
   pair('P13', side('Сакам да навлегувам длабоко во една област, наместо да знам по малку од сè.', { learning: 1 }), side('Ме привлекуваат нови области и лесно преминувам од една на друга.', { ideas: 1 })),
   pair('P14', side('Работата најчесто ја наоѓам преку познаници и препораки.', { network: 1 }), side('Повеќе сакам самостојно да ги барам можностите, без да зависам од други.', { auto: 1 })),
   pair('P15', side('Секој месец знам точно колку трошам и на што.', { money: 1, order: 0.5 }), side('Ми е поважно клиентот да биде задоволен отколку да заработам максимално.', { empathy: 1 })),
   pair('P16', side('Не сакам долги состаноци — подобро да тргнеме и да видиме.', { action: 1 }), side('Сакам сите да се согласат пред да тргнеме.', { team: 1 })),
   pair('P17', side('Сакам работа што ќе ја имам и по десет години.', { security: 1 }), side('Сакам самостојно да одлучувам кога и колку ќе работам.', { auto: 1 })),
-  pair('M03', side('Ме привлекува купување и продавање — пазар, цени, набавки.', {}, { m: { trade: 2, takeover: 1 } }), side('Ме привлекува да организирам луѓе што вршат услуга.', {}, { m: { service: 2 } })),
   pair('P18', side('Можам месеци да работам на нешто без да видам резултат.', { grit: 1 }), side('Неуспехот брзо го оставам зад себе и продолжувам.', { calm: 1 })),
   pair('P19', side('Ми прија кога некој напредува затоа што јас го научив.', { lead: 1 }), side('Ми прија кога самостојно ќе решам тешка стручна задача.', { learning: 1 })),
   pair('P20', side('Чувствувам лична одговорност за сè што ќе тргне наопаку во мојата работа.', { resp: 1 }), side('Лесно одлучувам и кога не ги знам сите информации.', { risk: 1 })),
   pair('P21', side('Ме мотивира кога имам конкуренција.', { drive: 1 }), side('Ме мотивира мирна и предвидлива средина.', { security: 1 })),
   pair('P22', side('Луѓето често ми се доверуваат за своите проблеми.', { empathy: 1 }), side('Сакам секој ден однапред да знам што ме чека.', { order: 1 })),
   pair('P23', side('Лесно започнувам разговор со непознат човек.', { sell: 1 }), side('Повеќе сакам да подготвам добар материјал отколку да убедувам во живо.', { analysis: 1 })),
-  pair('M04', side('Ме привлекуваат земјата, природата и храната.', {}, { m: { agro: 2, production: 1 } }), side('Ме привлекуваат градот, технологијата и брзото темпо.', {}, { m: { export: 1, time: 1, trade: 0.5 } })),
   pair('P24', side('Често гледам можност таму каде што другите гледаат проблем.', { ideas: 1 }), side('Повеќе ми е важно работата да се заврши сигурно, отколку на нов начин.', { resp: 1 })),
   pair('P25', side('Под притисок работам подобро отколку без него.', { calm: 1 }), side('Најдобро работам кога сè е испланирано однапред, без изненадувања.', { order: 1 })),
   pair('P26', side('На секој настан запознавам барем неколку нови луѓе.', { network: 1 }), side('Повеќе сакам да ја завршам својата работа отколку да се дружам.', { grit: 1 })),
   pair('P27', side('Пред да купам нешто поскапо, споредувам цени и пресметувам.', { money: 1 }), side('Кога нешто ми се допаѓа, одлучувам брзо.', { action: 1 })),
   pair('P28', side('Ми пречи кога мора да барам одобрение за секоја поголема одлука.', { auto: 1 }), side('Сакам да имам луѓе со кои ја делам одговорноста.', { lead: 1 })),
   pair('P29', side('Вложувам свои пари во идеја во која верувам.', { risk: 1 }), side('Моите заштеди се за сигурност, не за ризик.', { security: 1 })),
-  pair('M05', side('Ме привлекува да преземам нешто што веќе работи и да го подобрам.', {}, { m: { takeover: 2, trade: 0.5 } }), side('Ме привлекува да почнам нешто сосема ново, од нула.', {}, { m: { production: 0.5, export: 0.5, time: 0.5, service: 0.5 } })),
   pair('P30', side('Пред да понудам услуга, сакам да ја знам совршено.', { learning: 1, analysis: 0.5 }, { fStrong: ['perfection'] }), side('Можам да продадам и нешто што сè уште го усовршувам.', { sell: 1, action: 0.5 })),
   pair('P31', side('Ценам работа со јасен опис, правила и работно време.', { team: 1, security: 0.5 }, { f: ['employeePref'] }), side('Ме мотивира мислата дека она што ќе го изградам ќе го носи моето име.', { drive: 1, auto: 0.5 }, { f: ['founderPref'] })),
   pair('P32', side('Лесно давам задачи на другите и ги проверувам.', { lead: 1 }), side('Повеќе сакам самостојно да ја завршам работата отколку да ја објаснувам на друг.', { grit: 1 }, { f: ['soloHero'] })),
   pair('P33', side('Добро го чувствувам расположението во групата.', { empathy: 1 }), side('Сакам да предлагам идеи што ги менуваат правилата на играта.', { ideas: 1 })),
   pair('P34', side('Не ме вознемирува кога не знам колку ќе заработам следниот месец.', { calm: 1, risk: 0.5 }), side('Ми треба сигурност дека можам да ги покријам сите обврски.', { resp: 1, security: 0.5 }, { fStrong: ['incomeAnxiety'] })),
   pair('P35', side('Кога нешто не оди по план, импровизирам на лице место.', { action: 1 }), side('Кога нешто не оди по план, прво анализирам зошто, па продолжувам.', { analysis: 1 })),
-  pair('M06', side('Сакам клиентите да ми бидат од мојот град.', {}, { m: { service: 1, hospitality: 1, trade: 1 } }), side('Сакам клиентите да ми бидат од цел свет.', {}, { m: { export: 2, production: 0.5 } })),
-  pair('M07', side('Ме привлекуваат недвижности — станови, локали и изнајмување.', {}, { m: { realestate: 2, takeover: 0.5 } }), side('Ме привлекуваат дигитални услуги и производи.', {}, { m: { export: 1, time: 1 } })),
   pair('P36', side('Знам кого да прашам за речиси секој проблем.', { network: 1 }), side('Знам точно колку вреди еден час од моето време.', { money: 1 })),
   pair('P37', side('Користам листи, табели или календар за сè.', { order: 1 }), side('Најдобрите идеи ми доаѓаат кога немам строг распоред.', { ideas: 1 }, { fStrong: ['messy'] })),
   pair('P38', side('Ако другите можат, можам и јас — само подобро.', { drive: 1 }), side('Не ме вознемирува кога другите се подобри од мене.', { calm: 1 })),
@@ -145,8 +138,6 @@ const FACTS = [
   PROF_QUESTION,
   ...TRACK,
   ROLE_QUESTION,
-  INTENT_QUESTION,
-  ...INTENT_FOLLOWUPS,
   { id: 'F3', kind: 'fact', text: 'Колку години вкупно работно искуство имате (вклучително хонорарно и во семеен бизнис)?', options: [
     { t: 'Немам уште', set: { years: 0 } },
     { t: 'Помалку од 2 години', set: { years: 1 } },
@@ -156,13 +147,6 @@ const FACTS = [
   ] },
   { id: 'F4', kind: 'fact', multi: true, text: 'Во кои од овие работи имате реално искуство — на работа, во семеен бизнис или самостојно? (изберете сè што важи)',
     options: [...ROLE_OPTIONS.map((r) => ({ t: r.t, set: { role: r.key } })), { t: 'Ништо од ова, сè уште', set: { role: 'none' } }] },
-  { id: 'F5', kind: 'fact', text: 'Имате ли вештина за која луѓето веќе плаќаат — или би платиле — по час или по услуга?', options: [
-    { t: 'Да — имам лиценца или сертификат и години искуство', set: { depthSkill: 4 }, m: { time: 2 } },
-    { t: 'Да — искусен/а сум, без формален сертификат', set: { depthSkill: 3 }, m: { time: 1 } },
-    { t: 'Делумно — сè уште учам и се усовршувам', set: { depthSkill: 2 } },
-    { t: 'Не баш — повеќе сум „универзалец" што знае по малку од сè', set: { depthSkill: 1 } },
-    { t: 'Не уште', set: { depthSkill: 0 } },
-  ] },
   { id: 'F5', kind: 'fact', text: 'Имате ли вештина за која луѓето веќе плаќаат — или би платиле — по час или по услуга?', options: [
     { t: 'Да — имам лиценца или сертификат и години искуство', set: { depthSkill: 4 }, m: { time: 2 } },
     { t: 'Да — искусен/а сум, без формален сертификат', set: { depthSkill: 3 }, m: { time: 1 } },
@@ -219,14 +203,6 @@ const FACTS = [
     { t: 'Не ми се допаѓа сегашната работа или шефот', set: { motive: 'escape' } },
     { t: 'Немам работа и не гледам друга опција', set: { motive: 'necessity' } },
   ] },
-  { id: 'F14', kind: 'fact', text: 'Во каков тип организација сте работеле најдолго?', options: [
-    { t: 'Во државна институција или јавно претпријатие', set: { employer: 'public' } },
-    { t: 'Во голема фирма (над 250 вработени)', set: { employer: 'large' } },
-    { t: 'Во мала или средна приватна фирма', set: { employer: 'sme' } },
-    { t: 'Во семеен бизнис', set: { employer: 'family' }, w: { network: 1 } },
-    { t: 'За странска фирма или странски клиенти', set: { employer: 'foreign' }, m: { export: 1 } },
-    { t: 'Сè уште немам работено', set: { employer: 'none' } },
-  ] },
   { id: 'F15', kind: 'fact', text: 'Дали некогаш сте воделе луѓе?', options: [
     { t: 'Никогаш', set: { leadExp: 0 } },
     { t: 'Повремено — проекти, смени или замена на шефот', set: { leadExp: 1 }, w: { lead: 1 } },
@@ -279,15 +255,18 @@ const MONEY = [
 
 const withSection = (list, section) => list.map((q) => ({ ...q, section: q.section || section }));
 
-// Order: facts → pairs (talents + business preferences, interleaved) → money & risk.
-const CORE = [
+// Order: facts → what you enjoy (activities, resources, style pairs) → talent pairs → money & risk.
+const { withVariants } = require('./businessFitVariants');
+// Every question has two versions (same scoring, different words); each test picks one per slot.
+const CORE = withVariants([
   ...withSection(FACTS, 'facts'),
+  RESOURCE_QUESTION, ...BEHAVIOUR_PAIRS, // everyday behaviour → interests (no question names a business)
   ...withSection(PAIRS, 'pairs'),
   ...withSection(MONEY, 'money'),
-];
+]);
 
 const MID_CHECK_AT = 'P24'; // „what we see so far" after about half of the pairs
-const DUEL_COUNT = 6;       // adaptive pairs between the four leading business types
-const FOCUS_COUNT = 2;      // „which concrete business" within the two leading types
+const DUEL_COUNT = 3;       // „day in the life" duels between the three leading directions
+const FOCUS_COUNT = 0;      // no direct „which business" questions — directions are inferred
 
 module.exports = { DOMAINS, TALENTS, ROLE_OPTIONS, CORE, MODEL_STATEMENTS, MID_CHECK_AT, DUEL_COUNT, FOCUS_COUNT };

@@ -79,28 +79,31 @@ export default function BusinessTestResult({ share, sid, result: r, apiBase, onR
       {/* 3a. Career directions first when the result leans to a job */}
       {r.careers?.primary && <Careers c={r.careers} />}
 
-      {/* 3b. Concrete businesses with reasons */}
-      {r.ideas?.length > 0 && (
+      {/* 3b. Directions (grouped businesses) with examples matched to the person */}
+      {r.groups?.length > 0 && (
         <section className={s.block}>
-          <h2 className={s.h2}>{r.careers?.primary ? 'Ако сепак сакате бизнис: конкретни предлози' : 'Конкретни предлози за Вас'}</h2>
-          {r.profession?.key !== 'none' && (
-            <p className={s.muted}>Според Вашата струка („{r.profession.label}"{r.profession.area ? `, ${r.profession.area.toLowerCase()}` : ''}), талентите, капиталот и профилот на ризик.</p>
-          )}
+          <h2 className={s.h2}>{r.careers?.primary ? 'Ако сепак сакате бизнис: насоки за Вас' : 'Насоки за бизнис за Вас'}</h2>
+          <p className={s.muted}>Според тоа што Ве радува, Вашите таленти, искуството, капиталот и профилот на ризик.</p>
           <div className={s.ideas}>
-            {r.ideas.map((x, i) => (
-              <article key={x.key} className={`${s.idea} ${i === 0 ? s.ideaTop : ''}`}>
+            {r.groups.map((g, i) => (
+              <article key={g.key} className={`${s.idea} ${i === 0 ? s.ideaTop : ''}`}>
                 <div className={s.ideaHead}>
                   <span className={s.rank}>{i + 1}</span>
-                  <div className={s.ideaTitle}><h3>{x.title}</h3><span className={s.domainTag}>{x.modelLabel}</span></div>
-                  <span className={s.fit}>{x.fit}%</span>
+                  <div className={s.ideaTitle}><h3>{g.title}</h3></div>
+                  <span className={s.fit}>{g.fit}%</span>
                 </div>
-                {x.reasons.length > 0 && (
-                  <ul className={s.reasons}>{x.reasons.map((t) => <li key={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</li>)}</ul>
+                <p className={s.examples}>на пр. {g.examples.join(', ')}</p>
+                {g.reasons.length > 0 && (
+                  <ul className={s.reasons}>{g.reasons.map((t) => <li key={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</li>)}</ul>
                 )}
-                <p>{x.why}</p>
-                {x.watch.length > 0 && <p className={`${s.small} ${s.warnText}`}>Внимание: {x.watch.join('; ')}.</p>}
-                <p className={s.small}><strong>Почетно вложување:</strong> {x.capital} · <strong>Ризик:</strong> {x.risk}</p>
-                <p className={s.tip}><Icon name="check" size={14} /> Прв чекор: {x.first}</p>
+                <p>{g.why}</p>
+                {g.watch.length > 0 && <p className={`${s.small} ${s.warnText}`}>Внимание: {g.watch.join('; ')}.</p>}
+                <p className={s.small}><strong>Почетно вложување:</strong> од {g.capital} · <strong>Ризик:</strong> {g.risk}</p>
+                <p className={s.tip}><Icon name="check" size={14} /> Прв чекор: {g.first}</p>
+                <details className={s.groupIdeas}>
+                  <summary>Конкретни бизниси во оваа насока</summary>
+                  <ul>{g.ideas.map((x) => <li key={x.key}><span>{x.title}</span><strong>{x.fit}%</strong></li>)}</ul>
+                </details>
               </article>
             ))}
           </div>

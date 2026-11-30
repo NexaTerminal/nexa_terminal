@@ -56,7 +56,7 @@ function readinessSentence(readiness) {
 }
 
 function buildNarrative(ctx) {
-  const { t, cap, facts, verdict, ranked, risks, arch, readiness, riskProfile, exec, weakKey, ideas = [], careers } = ctx;
+  const { t, cap, facts, verdict, ranked, risks, arch, readiness, riskProfile, exec, weakKey, ideas = [], groups = [], careers } = ctx;
   const talents = Object.entries(t).sort((a, b) => b[1] - a[1]);
   const [s1, s2, s3] = talents.map(([k]) => k);
   const [m1, m2] = ranked.map(([k]) => k);
@@ -104,11 +104,14 @@ function buildNarrative(ctx) {
     ? `${N.employeeModelIntro} ${plainLabel(m1)} (${fit1}% совпаѓање), почнато мало и покрај работа, бидејќи ${reasons}.`
     : `Од бизнис моделите најмногу Ви одговара ${plainLabel(m1)} (${fit1}% совпаѓање), бидејќи ${reasons}.`, true);
   // Concrete: the best specific business, or — for job-leaning profiles — the best role in the profession
-  const top = ideas[0];
+  const top = groups[0];
+  const examples = top ? ` (на пр. ${top.examples.slice(0, 3).join(', ')})` : '';
   if (careers && careers.primary) {
-    put(4, `Во Вашата струка најмногу Ви одговара улогата: ${lcFirst(careers.roles[0])}.${top ? ` Ако сакате бизнис покрај тоа, најблиску Ви е ${lcFirst(top.title)}.` : ''}`, true);
+    put(4, `Во Вашата струка најмногу Ви одговара улогата: ${lcFirst(careers.roles[0])}.${top ? ` Ако сакате бизнис покрај тоа, најблиску Ви е насоката „${top.title}"${examples}.` : ''}`, true, 0,
+      `Во Вашата струка најмногу Ви одговара улогата: ${lcFirst(careers.roles[0])}.`);
   } else if (top) {
-    put(4, `Конкретно, најмногу Ви одговара ${lcFirst(top.title)}${top.reasons[0] ? ` — ${top.reasons[0]}` : ''}.`, true);
+    put(4, `Конкретно, најмногу Ви одговара насоката „${top.title}"${examples}${top.reasons[0] ? ` — ${top.reasons[0]}` : ''}.`, true, 0,
+      `Конкретно, најмногу Ви одговара насоката „${top.title}"${examples}.`);
   }
   if (riskProfile) put(4, N.modelRiskFit[T.MODEL_RISK[m1] <= riskProfile.level ? 'within' : 'above'], false, T.MODEL_RISK[m1] <= riskProfile.level ? 6 : 1);
   if (m2) put(4, `Втора добра опција е ${plainLabel(m2)} (${ranked[1][1]}%).`, false, 3);

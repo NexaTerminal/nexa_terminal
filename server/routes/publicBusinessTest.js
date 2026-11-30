@@ -9,7 +9,7 @@
 //
 //   GET  /questions   → core questions (49)
 //   POST /start       → { src } → { sid } anonymous usage record (startedAt)
-//   POST /branch      → { answers: core } → 6 adaptive duels + 2 „which concrete business" questions + „what we see so far"
+//   POST /branch      → { answers: core } → 3 „day in the life" duels + „what we see so far"
 //   POST /preview     → { answers } → mid-test guess
 //   POST /submit      → { answers, sid } → { result, share } (marks completedAt; nothing else saved)
 //   POST /ai-questions → { answers } → up to 6 AI-written pairs for this combination + signed token (nothing stored)
@@ -40,9 +40,22 @@ const col = (req) => {
   return c;
 };
 
-const limiter = (max, windowMs = 60 * 60 * 1000) => rateLimit({
-  windowMs, max, standardHeaders: true, legacyHeaders: false,
-  message: { success: false, message: 'Премногу обиди. Обидете се повторно подоцна.' },
+// ── Spam / bot protection (public, no login). Per IP; adjustable via env without code changes. ──
+// Many people share an IP (offices, schools, mobile operators), so the daily caps are not too tight.
+const DAY = 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
+const envInt = (k, d) => Number.parseInt(process.env[k], 10) || d;
+const limiter = (max, windowMs = HOUR, message = 'Премногу обиди. Обидете се повторно подоцна.') => rateLimit({
+  windowMs, max, standardHeaders: true, legacyHeaders: false, message: { success: false, message },
+});
+// Completed tests per IP per day
+const submitLimiter = limiter(envInt('BUSINESS_TEST_SUBMITS_PER_DAY', 5), DAY,
+  'Од оваа мрежа денес се направени повеќе тестови од дозволеното — обидете се повторно утре. Вашите одговори остануваат зачувани.');
+// AI questions per IP per day (the only part with a cost). Over the limit the test simply continues
+// without them — no error for the person.
+const aiLimiter = rateLimit({
+  windowMs: DAY, max: envInt('BUSINESS_TEST_AI_PER_DAY', 3), standardHeaders: true, legacyHeaders: false,
+  handler: (req, res) => res.json({ success: true, data: { questions: [], token: null } }),
 });
 
 // Texts only — never weights, models or flags.
@@ -53,6 +66,7 @@ const publicQuestion = (q) => ({
       ...(q.multi ? { max: q.max || q.options.length, exclusive: q.exclusive || [] } : {}) }),
   ...(q.showIf ? { showIf: q.showIf } : {}), // which earlier answers open this question (no scoring info)
   ...(q.group ? { group: q.group } : {}),
+  ...(q.slot ? { slot: q.slot } : {}), // two versions share a slot; each test shows one
 });
 
 const source = (v) => (typeof v === 'string' ? v.replace(/[^a-z0-9_-]/gi, '').slice(0, 60) : '') || null;
@@ -61,32 +75,38 @@ const source = (v) => (typeof v === 'string' ? v.replace(/[^a-z0-9_-]/gi, '').sl
  * Keep only valid answers for the given questions. Returns null if any is missing/invalid.
  * Single answers are an option index; F4 (multi) is a non-empty array of distinct indexes.
  */
+// Valid answer for this question, or undefined
+function validAnswer(q, a) {
+  if (q.kind === 'pair') return Number.isInteger(a) && a >= 0 && a <= 4 ? a : undefined;
+  const ok = (i) => Number.isInteger(i) && i >= 0 && i < q.options.length;
+  if (q.multi) {
+    if (Number.isInteger(a)) a = [a]; // an answer saved as a single choice before the question became multi-select
+    return Array.isArray(a) && a.length && a.every(ok) ? [...new Set(a)].slice(0, q.max || q.options.length) : undefined;
+  }
+  return ok(a) ? a : undefined;
+}
+const SLOT_VERSIONS = {};
+for (const q of T.CORE) (SLOT_VERSIONS[q.slot] ||= []).push(q);
+
+/** Every applicable question needs exactly one answered version (each test shows one version per slot). */
 function cleanDetailed(answers, questions) {
   if (!answers || typeof answers !== 'object') return { out: null, missing: null };
   const out = {};
+  const taken = new Set();
   for (const q of questions) {
+    if (q.slot && taken.has(q.slot)) continue;
     if (!engine.applies(q, out)) continue; // follow-ups of other professions are ignored
-    let a = answers[q.id];
-    if (q.kind === 'pair') {
-      if (!Number.isInteger(a) || a < 0 || a > 4) return { out: null, missing: q.id };
-      out[q.id] = a;
-      continue;
-    }
-    const ok = (i) => Number.isInteger(i) && i >= 0 && i < q.options.length;
-    if (q.multi) {
-      if (Number.isInteger(a)) a = [a]; // an answer saved as a single choice before the question became multi-select
-      if (!Array.isArray(a) || !a.length || !a.every(ok)) return { out: null, missing: q.id };
-      out[q.id] = [...new Set(a)].slice(0, q.max || q.options.length);
-    } else {
-      if (!ok(a)) return { out: null, missing: q.id };
-      out[q.id] = a;
-    }
+    const v = validAnswer(q, answers[q.id]);
+    if (v !== undefined) { out[q.id] = v; if (q.slot) taken.add(q.slot); continue; }
+    const other = q.slot && (SLOT_VERSIONS[q.slot] || []).find((x) => x.id !== q.id && validAnswer(x, answers[x.id]) !== undefined);
+    if (other) continue; // the other version was answered — taken when we reach it
+    return { out: null, missing: q.id, missingSlot: q.slot || q.id };
   }
   return { out, missing: null };
 }
 const clean = (answers, questions) => cleanDetailed(answers, questions).out;
 // 400 that names the first unanswered question, so the page can take the person straight to it
-const missingReply = (res, missing) => res.status(400).json({ success: false, missing, message: 'Едно прашање остана без одговор — одговорете го за да продолжите.' });
+const missingReply = (res, missing, missingSlot) => res.status(400).json({ success: false, missing, missingSlot, message: 'Едно прашање остана без одговор — одговорете го за да продолжите.' });
 
 // Label lists — their ORDER defines the indexes used in a share code. Append only, never reorder.
 const LISTS = {
@@ -114,7 +134,7 @@ router.get('/questions', (req, res) => {
   res.json({ success: true, data: { questions: T.CORE.map(publicQuestion), branchCount: T.DUEL_COUNT + T.FOCUS_COUNT, midCheckAt: T.MID_CHECK_AT, disclaimer: T.DISCLAIMER } });
 });
 
-router.post('/start', limiter(60), async (req, res) => {
+router.post('/start', limiter(20, DAY), async (req, res) => {
   try {
     const sid = crypto.randomBytes(12).toString('hex');
     await col(req).insertOne({ kind: 'test', sid, source: source(req.body?.src), at: new Date(), completedAt: null, stats: {} });
@@ -124,17 +144,17 @@ router.post('/start', limiter(60), async (req, res) => {
   }
 });
 
-router.post('/branch', (req, res) => {
-  const { out: core, missing } = cleanDetailed(req.body?.answers, T.CORE);
-  if (!core) return missingReply(res, missing);
+router.post('/branch', limiter(60), (req, res) => {
+  const { out: core, missing, missingSlot } = cleanDetailed(req.body?.answers, T.CORE);
+  if (!core) return missingReply(res, missing, missingSlot);
   const { models, questions } = engine.questionsFor(core);
   res.json({
     success: true,
-    data: { models: models.map((m) => T.MODELS[m].label.replace(/\s*\(.*\)\s*/, '')), preview: engine.preview(core), questions: questions.map(publicQuestion) },
+    data: { models, preview: engine.preview(core), questions: questions.map(publicQuestion) }, // models = the leading directions' titles
   });
 });
 
-router.post('/preview', (req, res) => {
+router.post('/preview', limiter(60), (req, res) => {
   const raw = req.body?.answers;
   if (!raw || typeof raw !== 'object') return res.status(400).json({ success: false, message: 'Недостасуваат одговори.' });
   const partial = {}; // partial answers are fine here
@@ -142,7 +162,7 @@ router.post('/preview', (req, res) => {
   res.json({ success: true, data: engine.preview(partial) });
 });
 
-router.post('/ai-questions', limiter(8), async (req, res) => {
+router.post('/ai-questions', aiLimiter, async (req, res) => {
   // Partial answers are fine (facts + statement pairs so far); keep only valid ones.
   const raw = req.body?.answers;
   if (!raw || typeof raw !== 'object') return res.status(400).json({ success: false, message: 'Недостасуваат одговори.' });
@@ -157,12 +177,12 @@ router.post('/ai-questions', limiter(8), async (req, res) => {
   res.json({ success: true, data: { questions: out.questions, token: out.token || null } });
 });
 
-router.post('/submit', limiter(20), async (req, res) => {
+router.post('/submit', submitLimiter, async (req, res) => {
   try {
     const { answers, sid, website, ai: aiToken } = req.body || {};
     if (website) return res.status(400).json({ success: false, message: 'Неважечко барање.' }); // honeypot
-    const { out: core, missing } = cleanDetailed(answers, T.CORE);
-    if (!core) return missingReply(res, missing);
+    const { out: core, missing, missingSlot } = cleanDetailed(answers, T.CORE);
+    if (!core) return missingReply(res, missing, missingSlot);
     // The adaptive questions are recomputed here — the client cannot choose its own branch.
     const { questions } = engine.questionsFor(core);
     const { out: branch, missing: missingB } = cleanDetailed(answers, questions);

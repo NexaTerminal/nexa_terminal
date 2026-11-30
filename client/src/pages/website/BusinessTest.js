@@ -89,13 +89,13 @@ async function post(path, body) {
   return data.data;
 }
 
-function PairQuestion({ question, value, onPick, busy }) {
+function PairQuestion({ question, value, onPick, busy, compact = false }) {
   const [hover, setHover] = useState(null);
   const lean = hover ?? value;
   const side = lean === undefined || lean === null || lean === 2 ? null : lean < 2 ? 'a' : 'b';
   return (
-    <div className={s.pair}>
-      <p className={s.pairAsk}>Што Ве опишува подобро?</p>
+    <div className={`${s.pair} ${compact ? s.pairCompact : ''}`}>
+      {!compact && <p className={s.pairAsk}>Што Ве опишува подобро?</p>}
       <div className={s.statements}>
         <div className={`${s.statement} ${side === 'a' ? s.statementOn : ''}`}><span className={s.badge}>А</span><p>{question.a}</p></div>
         <div className={s.or}>или</div>
@@ -125,10 +125,10 @@ export default function BusinessTest() {
   const [bank, setBank] = useState([]);
   const [seed, setSeed] = useState(saved?.seed || newSeed());
   const core = useMemo(() => buildSession(bank, seed), [bank, seed]);
-  const [meta, setMeta] = useState({ branchCount: 8, midCheckAt: null });
+  const [meta, setMeta] = useState({ branchCount: 3, midCheckAt: null });
   const [branch, setBranch] = useState(saved?.branch || []);
   const [answers, setAnswers] = useState(saved?.answers || {});
-  const [step, setStep] = useState(saved?.step || 0);
+  const [step, setStep] = useState(saved?.step || 0); // index of a question on the current page
   const [multi, setMulti] = useState([]);
   const [check, setCheck] = useState(null);
   const [midShown, setMidShown] = useState(!!saved?.midShown);
@@ -145,24 +145,46 @@ export default function BusinessTest() {
   const questions = useMemo(() => [...core, ...branch, ...aiQs], [core, branch, aiQs]);
   const visibleCore = useMemo(() => core.filter((x) => applies(x, answers)), [core, answers]);
   const total = visibleCore.length + (branch.length || meta.branchCount) + aiQs.length;
-  const cur = questions[step];
-  // Position among the questions this person actually sees
-  const position = step < core.length ? visibleCore.findIndex((x) => x.id === cur?.id) + 1 : visibleCore.length + (step - core.length) + 1;
+
+  // ── Pages: up to 4 statement pairs (3 scenes / AI pairs) or 3 short questions per page.
+  // Long lists, multi-selects and questions that open others always stand alone.
+  const openers = useMemo(() => { const o = new Set(); for (const x of bank) for (const id of Object.keys(x.showIf || {})) o.add(id); return o; }, [bank]);
+  const pages = useMemo(() => {
+    const solo = (x) => x.kind !== 'pair' && (x.multi || x.options.length > 6 || openers.has(x.slot || x.id));
+    const cap = (x) => (x.kind === 'pair' ? (['duel', 'ai'].includes(x.section) ? 3 : 4) : 3);
+    const out = [];
+    let pg = null;
+    questions.forEach((x, i) => {
+      if (i < core.length && !applies(x, answers)) return;
+      const first = pg && questions[pg[0]];
+      const join = first && !solo(x) && !solo(first) && first.section === x.section && first.kind === 'pair' === (x.kind === 'pair')
+        && pg.length < cap(x) && (pg[0] < core.length) === (i < core.length);
+      if (join) pg.push(i); else { pg = [i]; out.push(pg); }
+    });
+    return out;
+  }, [questions, answers, core.length, openers]);
+  const pageIdx = Math.max(0, pages.findIndex((pg) => pg.includes(step)));
+  const page = pages[pageIdx] || [];
+  const pageQs = page.map((i) => questions[i]);
+  const cur = pageQs[0];
+  const lastIdx = page.length ? page[page.length - 1] : step;
+  const grouped = page.length > 1;
+  const posStart = pages.slice(0, pageIdx).reduce((a, pg) => a + pg.length, 0) + 1;
+  const pageDone = pageQs.every((x) => answers[x.id] !== undefined);
+  const snapRef = useRef({}); // answers when the page was opened (to notice changed answers)
+  useEffect(() => { snapRef.current = answers; }, [pageIdx]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Next question in the fixed part that applies and has no answer yet (-1 if none)
   const nextUnanswered = (from, ans) => {
     for (let i = from + 1; i < core.length; i++) if (applies(core[i], ans) && ans[core[i].id] === undefined) return i;
     for (let i = 0; i <= from && i < core.length; i++) if (applies(core[i], ans) && ans[core[i].id] === undefined) return i; // a gap earlier on
     return -1;
   };
-  const prevIndex = (from) => {
-    for (let i = from - 1; i >= 0; i--) if (i >= core.length || applies(core[i], answers)) return i;
-    return 0;
-  };
   const hasSaved = !!(saved?.answers && Object.keys(saved.answers).length);
 
   useEffect(() => {
     fetch(`${API}/questions`).then((r) => r.json())
-      .then((d) => { setBank(d.data?.questions || []); setMeta({ branchCount: d.data?.branchCount || 8, midCheckAt: d.data?.midCheckAt }); })
+      .then((d) => { setBank(d.data?.questions || []); setMeta({ branchCount: d.data?.branchCount || 3, midCheckAt: d.data?.midCheckAt }); })
       .catch(() => setError('Прашањата не може да се вчитаат. Обидете се повторно.'));
   }, []);
 
@@ -184,7 +206,7 @@ export default function BusinessTest() {
     if (cur?.multi) setMulti(Array.isArray(answers[cur.id]) ? answers[cur.id] : []);
   }, [cur, answers]);
 
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [step, phase]);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [pageIdx, phase]);
 
   const start = (fresh) => {
     if (fresh) { setAnswers({}); setStep(0); setBranch([]); setMidShown(false); setAiQs([]); setAiToken(null); aiPromise.current = null; setSeed(newSeed()); store.del(SAVE_KEY); }
@@ -212,28 +234,28 @@ export default function BusinessTest() {
   }
 
   // `hasBranch` is passed explicitly: changing a core answer invalidates the adaptive questions.
-  const advance = async (next, hasBranch) => {
-    if ((cur.slot || cur.id) === meta.midCheckAt && !midShown) { // halfway „what we see so far"
+  const advance = async (next, hasBranch, from, onPage) => {
+    if (onPage.some((x) => (x.slot || x.id) === meta.midCheckAt) && !midShown) { // halfway „what we see so far"
       setMidShown(true);
       try {
         const preview = await post('/preview', { answers: next });
-        const n = nextUnanswered(step, next);
-        setCheck({ preview, next: () => setStep(n !== -1 ? n : step + 1) });
+        const n = nextUnanswered(from, next);
+        setCheck({ preview, next: () => setStep(n !== -1 ? n : from + 1) });
         setPhase('check');
         return;
       } catch (_) { /* the guess is optional */ }
     }
     // Always go to the next UNANSWERED question that applies — never make anyone re-click answered ones.
-    if (step < core.length) {
-      const n = nextUnanswered(step, next);
+    if (from < core.length) {
+      const n = nextUnanswered(from, next);
       if (n !== -1) {
-        if (n < step) setError('Едно прашање остана без одговор — одговорете го за да продолжите.'); // a gap earlier on
+        if (n < from) setError('Едно прашање остана без одговор — одговорете го за да продолжите.'); // a gap earlier on
         setStep(n); return;
       }
     }
     if (hasBranch) {
-      const from = Math.max(step, core.length - 1);
-      const nb = questions.findIndex((x, i) => i > from && next[x.id] === undefined);
+      const after = Math.max(from, core.length - 1);
+      const nb = questions.findIndex((x, i) => i > after && next[x.id] === undefined);
       if (nb !== -1) { setStep(nb); return; }
       // All fixed questions answered: give the AI questions a moment to arrive, then continue or finish.
       if (!aiQs.length && aiPromise.current) {
@@ -243,7 +265,7 @@ export default function BusinessTest() {
         if (extra.length) { setStep(core.length + branch.length); return; }
       }
     }
-    if (!hasBranch) { // end of core → the adaptive duels
+    if (!hasBranch) { // end of core → the „day in the life" duels
       setBusy(true); setError(null);
       try {
         const coreAnswers = Object.fromEntries(core.filter((x) => applies(x, next)).map((x) => [x.id, next[x.id]]));
@@ -258,34 +280,57 @@ export default function BusinessTest() {
     submit(next);
   };
 
-  const commit = useCallback((value) => {
-    setError(null); // a hint belongs to the question it was shown on
-    let next = { ...answers, [cur.id]: value };
+  // Same answer on many pairs in a row → one quiet check (the second click goes on).
+  const run = useRef({ v: null, n: 0 });
+  const warned = useRef(false);
+
+  const commitPage = (nextAnswers) => {
+    setError(null);
+    let next = nextAnswers;
+    for (const x of pageQs) {
+      if (x.kind !== 'pair' || next[x.id] === undefined) continue;
+      run.current = next[x.id] === run.current.v ? { v: run.current.v, n: run.current.n + 1 } : { v: next[x.id], n: 1 };
+    }
+    if (grouped && run.current.n >= 8 && !warned.current) {
+      warned.current = true;
+      setAnswers(next);
+      setError('Сигурни сте? Изјавите се различни — изберете го она што навистина Ве опишува. Ако е така, продолжете.');
+      return;
+    }
     let hasBranch = branch.length > 0;
-    const changedCore = step < core.length && JSON.stringify(answers[cur.id]) !== JSON.stringify(value);
+    const changedCore = page.some((i) => i < core.length && snapRef.current[questions[i].id] !== undefined
+      && JSON.stringify(snapRef.current[questions[i].id]) !== JSON.stringify(next[questions[i].id]));
     if (hasBranch && changedCore) { // re-ask the adaptive part, it may differ now
       next = Object.fromEntries(Object.entries(next).filter(([k]) => !branch.some((b) => b.id === k)));
       setBranch([]); hasBranch = false;
     }
     setAnswers(next);
-    advance(next, hasBranch);
-  }, [answers, cur, branch, step, core.length]); // eslint-disable-line react-hooks/exhaustive-deps
+    advance(next, hasBranch, lastIdx, pageQs);
+  };
 
-  // Pairs: brief highlight, then the next question. Keys 1–5 work too.
-  const lock = useRef(false); // one pick per question, even on a double click
-  const pickPair = useCallback((v) => {
+  const setAnswer = (id, v) => { setError(null); setAnswers((a) => ({ ...a, [id]: v })); };
+
+  // A page with a single pair: brief highlight, then onward (keys 1–5 work too).
+  const lock = useRef(false);
+  const pickPair = useCallback((id, v) => {
     if (busy || lock.current) return;
+    if (grouped) { setAnswer(id, v); return; }
     lock.current = true;
-    setAnswers((a) => ({ ...a, [cur.id]: v }));
-    setTimeout(() => { commit(v); lock.current = false; }, 160);
-  }, [busy, cur, commit]);
+    const next = { ...answers, [id]: v };
+    setAnswers(next);
+    setTimeout(() => { commitPage(next); lock.current = false; }, 160);
+  }, [busy, grouped, answers, page]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (phase !== 'quiz' || cur?.kind !== 'pair') return undefined;
-    const onKey = (e) => { const n = Number(e.key); if (n >= 1 && n <= 5) pickPair(n - 1); };
+    if (phase !== 'quiz' || !pageQs.some((x) => x.kind === 'pair')) return undefined;
+    const onKey = (e) => {
+      const n = Number(e.key);
+      if (n >= 1 && n <= 5) { const target = pageQs.find((x) => x.kind === 'pair' && answers[x.id] === undefined) || pageQs[0]; pickPair(target.id, n - 1); }
+      if (e.key === 'Enter' && grouped && pageDone && !busy) commitPage(answers);
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [phase, cur, pickPair]);
+  }); // re-bound each render on purpose (uses the current page)
 
   // Multi-select: up to `max`; „none"-type options are exclusive. F4 (roles) keeps its last option exclusive.
   const toggleMulti = (i) => {
@@ -299,12 +344,25 @@ export default function BusinessTest() {
     });
   };
 
-  const answeredCount = Object.keys(answers).length;
-  const progressPct = total ? Math.min(100, Math.round(((position - 1) / total) * 100)) : 0;
-  // The nudge for this point of the test, if any (one question long, once per threshold)
-  const base = visibleCore.length + (branch.length || meta.branchCount); // fixed questions only (AI ones arrive later)
-  const nudge = base > 20 ? NUDGES.find((n) => position === Math.round(base * n.at)) : null;
+  const pct = total ? Math.min(99, Math.round(((posStart - 1) / total) * 100)) : 0;
+  // A nudge if one of the thresholds falls on this page (fixed questions only — AI ones arrive later)
+  const base = visibleCore.length + (branch.length || meta.branchCount);
+  const nudge = base > 20 ? NUDGES.find((n) => { const t = Math.round(base * n.at); return t >= posStart && t < posStart + page.length; }) : null;
   const section = cur ? cur.group || SECTION_LABEL[cur.section] || '' : '';
+
+  const renderOptions = (x, solo) => (
+    <div className={`${s.options} ${x.options.length > 8 ? s.optionsGrid : ''} ${solo ? '' : s.optionsCompact}`}>
+      {x.options.map((label, i) => {
+        const on = x.multi ? multi.includes(i) : answers[x.id] === i;
+        return (
+          <button key={i} type="button" className={`${s.option} ${on ? s.optionOn : ''}`} disabled={busy}
+            onClick={() => (x.multi ? toggleMulti(i) : solo ? commitPage({ ...answers, [x.id]: i }) : setAnswer(x.id, i))}>
+            <span className={x.multi ? s.check : s.radio}>{x.multi && on ? '✓' : ''}</span>{label}
+          </button>
+        );
+      })}
+    </div>
+  );
 
   return (
     <PublicLayout>
@@ -333,42 +391,50 @@ export default function BusinessTest() {
             {phase === 'quiz' && cur && (
               <div className={`${q.quiz} ${s.quizWide}`}>
                 <div className={q.progressRow}>
-                  <span className={q.progressLabel}>{section} · {position} од {total}</span>
-                  <div className={q.progressTrack}><div className={q.progressFill} style={{ width: `${progressPct}%` }} /></div>
+                  <span className={q.progressLabel}>{section} · {pct}%</span>
+                  <div className={q.progressTrack}><div className={q.progressFill} style={{ width: `${pct}%` }} /></div>
                 </div>
                 {nudge && <div className={s.nudge} role="status">{nudge.text}</div>}
-                <div className={`${q.card} ${s.qCard}`}>
-                  {cur.kind === 'pair' ? (
-                    <PairQuestion key={cur.id} question={cur} value={answers[cur.id]} onPick={pickPair} busy={busy} />
-                  ) : (
-                    <>
-                      <h2 className={s.qText}>{cur.text}</h2>
-                      {cur.multi && <p className={s.qHint}>{cur.max && cur.max < cur.options.length ? `Изберете до ${cur.max} — сите избрани се земаат предвид.` : 'Изберете сè што важи.'}</p>}
-                      <div className={`${s.options} ${cur.options.length > 8 ? s.optionsGrid : ''}`}>
-                        {cur.options.map((label, i) => {
-                          const on = cur.multi ? multi.includes(i) : answers[cur.id] === i;
-                          return (
-                            <button key={i} type="button" className={`${s.option} ${on ? s.optionOn : ''}`} disabled={busy}
-                              onClick={() => (cur.multi ? toggleMulti(i) : commit(i))}>
-                              <span className={cur.multi ? s.check : s.radio}>{cur.multi && on ? '✓' : ''}</span>{label}
-                            </button>
-                          );
-                        })}
+
+                {!grouped ? (
+                  <div className={`${q.card} ${s.qCard}`}>
+                    {cur.kind === 'pair' ? (
+                      <PairQuestion key={cur.id} question={cur} value={answers[cur.id]} onPick={(v) => pickPair(cur.id, v)} busy={busy} />
+                    ) : (
+                      <>
+                        <h2 className={s.qText}>{cur.text}</h2>
+                        {cur.multi && <p className={s.qHint}>{cur.max && cur.max < cur.options.length ? `Изберете до ${cur.max} — сите избрани се земаат предвид.` : 'Изберете сè што важи.'}</p>}
+                        {renderOptions(cur, true)}
+                        {cur.multi && (
+                          <button type="button" className={`nexa-btn nexa-btn-accent ${s.multiNext}`} onClick={() => commitPage({ ...answers, [cur.id]: multi })} disabled={!multi.length || busy}>
+                            Продолжете <Icon name="arrowRight" size={16} />
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    {cur.kind === 'pair' && <p className={s.pageAsk}>За секој пар: која изјава подобро Ве опишува?</p>}
+                    {pageQs.map((x) => (
+                      <div key={x.id} className={`${q.card} ${s.qCard} ${s.pageItem} ${answers[x.id] !== undefined ? s.pageItemDone : ''}`}>
+                        {x.kind === 'pair'
+                          ? <PairQuestion question={x} value={answers[x.id]} onPick={(v) => pickPair(x.id, v)} busy={busy} compact />
+                          : <><h3 className={s.qTextSmall}>{x.text}</h3>{renderOptions(x, false)}</>}
                       </div>
-                      {cur.multi && (
-                        <button type="button" className={`nexa-btn nexa-btn-accent ${s.multiNext}`} onClick={() => commit(multi)} disabled={!multi.length || busy}>
-                          Продолжете <Icon name="arrowRight" size={16} />
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
+                    ))}
+                    <button type="button" className={`nexa-btn nexa-btn-accent nexa-btn-lg ${s.pageNext}`} onClick={() => commitPage(answers)} disabled={!pageDone || busy}>
+                      {pageDone ? 'Следно' : `Одговорете на сите ${page.length}`} <Icon name="arrowRight" size={18} />
+                    </button>
+                  </>
+                )}
+
                 <div className={s.quizFoot}>
-                  {step > 0 ? <button type="button" className={s.linkBtn} onClick={() => setStep(prevIndex(step))} disabled={busy}>← Претходно</button> : <span />}
+                  {pageIdx > 0 ? <button type="button" className={s.linkBtn} onClick={() => setStep(pages[pageIdx - 1][0])} disabled={busy}>← Претходно</button> : <span />}
                   {cur.section === 'ai' ? <span className={s.keysHint}>Прашања составени според Вашите претходни одговори (AI)</span>
-                    : cur.kind === 'pair' && <span className={s.keysHint}>Совет: користете ги копчињата 1–5</span>}
+                    : cur.kind === 'pair' && <span className={s.keysHint}>Совет: копчињата 1–5 и Enter</span>}
                 </div>
-                {busy && <p className={q.hint}>{step === core.length + branch.length - 1 && !aiQs.length ? 'Подготвуваме неколку прашања само за Вас…' : answeredCount >= total - 1 ? 'Ја подготвуваме Вашата проценка…' : 'Се вчитува…'}</p>}
+                {busy && <p className={q.hint}>{lastIdx === core.length + branch.length - 1 && !aiQs.length ? 'Подготвуваме неколку прашања само за Вас…' : 'Се вчитува…'}</p>}
                 {error && <p className={q.error}>{error}</p>}
               </div>
             )}

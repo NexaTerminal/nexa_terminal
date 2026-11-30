@@ -27,6 +27,21 @@
 
 /* Question shell */
 .quizWide { max-width: 760px !important; }
+/* Pages with several questions */
+.pageAsk { margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: #64748b; text-align: center; }
+.pageItem { padding: 16px 18px 12px !important; margin-bottom: 10px; transition: border-color 0.15s; }
+.pageItemDone { border-color: #c7d6f5 !important; }
+.pageNext { display: flex !important; width: fit-content; margin: 16px auto 0 !important; }
+.qTextSmall { font-size: 17px; line-height: 1.4; font-weight: 700; margin: 0 0 4px; color: #0f172a; }
+.optionsCompact { gap: 6px; margin-top: 10px; }
+.optionsCompact .option { padding: 9px 12px; font-size: 14.5px; }
+.pairCompact .statement { padding: 12px 14px; }
+.pairCompact .statement p { font-size: 15px; margin-top: 6px; }
+.pairCompact .badge { width: 22px; height: 22px; font-size: 12px; }
+.pairCompact .scale { margin: 14px auto 0; }
+.pairCompact .dot_lg .dotMark { width: 32px; height: 32px; }
+.pairCompact .dot_md .dotMark { width: 24px; height: 24px; margin-top: 4px; }
+.pairCompact .dot_sm .dotMark { width: 16px; height: 16px; margin-top: 8px; }
 .nudge {
   margin: 0 0 12px; padding: 12px 16px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa;
   border-left: 4px solid #ea580c; color: #7c2d12; font-size: 15px; font-weight: 600; line-height: 1.45;

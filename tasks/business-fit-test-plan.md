@@ -227,3 +227,4 @@ That is what earns trust and sharing.
 - E2E: API 44/44, UI 27/27, missing answer 5/5; two fresh tests differ in 53–61 % of the first 45 questions.
 - Nudges (Nov 30): 3 one-question nudges to keep going at 30/60/85 % of the fixed questions (formal Вие, never blocking). UI 28/28.
 - Spam/bot protection (Nov 30): per IP — completed tests 5/day (BUSINESS_TEST_SUBMITS_PER_DAY, friendly message, answers stay saved), AI questions 3/day (BUSINESS_TEST_AI_PER_DAY; over the limit the test continues without AI, no error), /start 20/day (stats only, never blocks), /branch & /preview 60/h; + existing honeypot, server-side validation, daily AI cap, trust proxy. Limits test 4/4, API 44/44.
+- Paging (Dec 1): up to 4 statement pairs / 3 scenes or AI pairs / 3 short facts per page; long lists, multi-selects and questions that open others alone; Следно + Enter; progress as a percentage; check after 8 identical answers. UI 30/30 (40 grouped pages, max 4).

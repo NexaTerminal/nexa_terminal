@@ -212,6 +212,8 @@ app.use('/api/public/screening', require('./routes/publicScreening'));
 // Public „Проверен работодавач" badge funnel + verify/asset endpoints (no auth;
 // same public posture as screening, before CSRF).
 app.use('/api/public/employer-badge', require('./routes/publicEmployerBadge'));
+// Public „Каков бизнис ми одговара?" founder self-assessment (/test-biznis; no auth, before CSRF).
+app.use('/api/public/business-test', require('./routes/publicBusinessTest'));
 
 // Public company profile (profiles are always public; no auth, read-only, before CSRF).
 app.use('/api/public/profile', require('./routes/publicProfile'));

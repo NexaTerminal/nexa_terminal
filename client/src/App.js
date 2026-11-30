@@ -11,6 +11,8 @@ import { UNDER_CONSTRUCTION } from './config/construction';
 import UnderConstruction from './pages/website/UnderConstruction';
 import Proverka from './pages/website/Proverka';
 import EmployerBadgeCheck from './pages/website/EmployerBadgeCheck';
+import BusinessTest from './pages/website/BusinessTest';
+import BusinessTestShared from './pages/website/BusinessTestShared';
 import BadgeVerify from './pages/website/BadgeVerify';
 import PublicProfile from './pages/website/PublicProfile';
 import Services from './pages/website/Services';
@@ -285,6 +287,8 @@ function App() {
       <Route path="/join" element={<Join />} />
       <Route path="/proverka" element={<Proverka />} />
       <Route path="/proverka-rabotodavac" element={<EmployerBadgeCheck />} />
+      <Route path="/test-biznis" element={<BusinessTest />} />
+      <Route path="/test-biznis/r/:code" element={<BusinessTestShared />} />
       <Route path="/badge/:token" element={<BadgeVerify />} />
       <Route path="/f/:slug" element={<PublicProfile />} />
       <Route path="/karakter/:token" element={<CharacterAssessment />} />

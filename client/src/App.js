@@ -12,6 +12,8 @@ import UnderConstruction from './pages/website/UnderConstruction';
 import Proverka from './pages/website/Proverka';
 import EmployerBadgeCheck from './pages/website/EmployerBadgeCheck';
 import BusinessTest from './pages/website/BusinessTest';
+import BusinessValuation from './pages/website/BusinessValuation';
+import SalaryCalculator from './pages/website/SalaryCalculator';
 import BusinessTestShared from './pages/website/BusinessTestShared';
 import BadgeVerify from './pages/website/BadgeVerify';
 import PublicProfile from './pages/website/PublicProfile';
@@ -289,6 +291,8 @@ function App() {
       <Route path="/proverka-rabotodavac" element={<EmployerBadgeCheck />} />
       <Route path="/test-biznis" element={<BusinessTest />} />
       <Route path="/test-biznis/r/:code" element={<BusinessTestShared />} />
+      <Route path="/procenka-biznis" element={<BusinessValuation />} />
+      <Route path="/kalkulator-plata" element={<SalaryCalculator />} />
       <Route path="/badge/:token" element={<BadgeVerify />} />
       <Route path="/f/:slug" element={<PublicProfile />} />
       <Route path="/karakter/:token" element={<CharacterAssessment />} />

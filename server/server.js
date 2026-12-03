@@ -214,6 +214,8 @@ app.use('/api/public/screening', require('./routes/publicScreening'));
 app.use('/api/public/employer-badge', require('./routes/publicEmployerBadge'));
 // Public „Каков бизнис ми одговара?" founder self-assessment (/test-biznis; no auth, before CSRF).
 app.use('/api/public/business-test', require('./routes/publicBusinessTest'));
+// Public „Колку вреди мојот бизнис?" indicative valuation (/procenka-biznis; no auth, before CSRF, nothing stored).
+app.use('/api/public/valuation', require('./routes/publicValuation'));
 
 // Public company profile (profiles are always public; no auth, read-only, before CSRF).
 app.use('/api/public/profile', require('./routes/publicProfile'));

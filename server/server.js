@@ -216,6 +216,8 @@ app.use('/api/public/employer-badge', require('./routes/publicEmployerBadge'));
 app.use('/api/public/business-test', require('./routes/publicBusinessTest'));
 // Public „Колку вреди мојот бизнис?" indicative valuation (/procenka-biznis; no auth, before CSRF, nothing stored).
 app.use('/api/public/valuation', require('./routes/publicValuation'));
+// Јавни алатки — anonymous funnel events for /alatki tools (no auth, before CSRF; step names only, no inputs, no IP).
+app.use('/api/public/tool-events', require('./routes/publicToolEvents'));
 
 // Public company profile (profiles are always public; no auth, read-only, before CSRF).
 app.use('/api/public/profile', require('./routes/publicProfile'));

@@ -1,0 +1,79 @@
+/* Public tool pages (/alatki, /alatki/<slug>) — calm, compact, monochrome. */
+.wrap { padding: 28px 0 64px; }
+.container { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+.crumbs { font-size: 12.5px; color: #94a3b8; margin-bottom: 14px; }
+.crumbs a { color: #64748b !important; text-decoration: none !important; }
+.crumbs a:hover { color: #0B1220 !important; }
+.head { margin-bottom: 18px; }
+.h1 { font-size: clamp(26px, 3.6vw, 36px); line-height: 1.15; letter-spacing: -0.02em; font-weight: 800; margin: 0 0 10px; color: #0B1220; }
+.lead { font-size: 16px; line-height: 1.6; color: #475569 !important; margin: 0 0 10px !important; }
+.gate { font-size: 13px; line-height: 1.5; color: #64748b !important; margin: 0 !important; padding-left: 10px; border-left: 2px solid #cbd5e1; }
+
+.signup { margin: 24px 0 8px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px 20px; background: #fff; }
+.signup h2 { font-size: 17px; margin: 0 0 8px; }
+.signup ul { margin: 0 0 14px; padding-left: 18px; font-size: 14px; line-height: 1.6; color: #334155; }
+.cta { display: inline-block; background: #0B1220; color: #fff !important; text-decoration: none !important; font-size: 14px; font-weight: 600; padding: 9px 16px; border-radius: 6px; }
+.cta:hover { background: #1f2937; }
+
+.prose { margin-top: 28px; }
+.prose h2 { font-size: 20px; margin: 0 0 10px; color: #0B1220; }
+.prose p { font-size: 15px; line-height: 1.7; color: #334155; margin: 0 0 10px; }
+.faq { border-top: 1px solid #eef0f3; padding: 10px 0; }
+.faq summary { cursor: pointer; font-weight: 600; font-size: 15px; color: #0B1220; }
+.faq p { margin: 8px 0 0; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.card { display: flex; flex-direction: column; gap: 4px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; background: #fff; text-decoration: none !important; }
+.card:hover { border-color: #0B1220; }
+.card strong { font-size: 15px; color: #0B1220; }
+.card span { font-size: 13px; color: #64748b; line-height: 1.45; }
+
+.tree { columns: 2 320px; column-gap: 28px; margin-top: 8px; }
+.treeCat { break-inside: avoid; margin-bottom: 18px; }
+.treeCat h3 { font-size: 15px; margin: 0 0 6px; color: #0B1220; }
+.treeSub h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; margin: 8px 0 4px; font-weight: 700; }
+.treeSub ul { list-style: none; margin: 0; padding: 0; }
+.treeSub li { font-size: 14px; line-height: 1.5; padding: 2px 0; }
+.treeSub a { color: #334155 !important; text-decoration: none !important; }
+.treeSub a:hover { color: #0B1220 !important; text-decoration: underline !important; }
+
+.note { margin-top: 28px; font-size: 12.5px; color: #94a3b8 !important; }
+
+/* Phase 2 — document previews */
+.wide { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.docList { columns: 2 260px; column-gap: 24px; padding-left: 18px; }
+.docList li { margin: 4px 0; break-inside: avoid; }
+
+/* AI Тим (taste page) */
+.agents { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 12px; }
+.agent, .agentOn { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border-radius: 999px; background: #fff; border: 1px solid #e2e8f0; cursor: pointer; font: inherit; text-align: left; box-shadow: none; transform: none; }
+.agentOn { border-color: #0B1220; background: #f8fafc; }
+.agent:hover, .agentOn:hover { transform: none; box-shadow: none; }
+.agent img, .agentOn img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.agent span, .agentOn span { display: flex; flex-direction: column; line-height: 1.2; }
+.agent strong, .agentOn strong { font-size: 14px; color: #0B1220; }
+.agent em, .agentOn em { font-style: normal; font-size: 12px; color: #64748b; }
+.agentPanel h2 { font-size: 17px; margin: 18px 0 10px; color: #0B1220; }
+.agentBio { font-size: 14.5px; line-height: 1.6; color: #475569; margin: 0; }
+.sample { margin: 0 0 16px; }
+.sampleQ { margin: 0 0 6px auto; max-width: 80%; width: fit-content; background: #0B1220; color: #fff !important; padding: 9px 13px; border-radius: 12px 12px 2px 12px; font-size: 14px; line-height: 1.5; }
+.sampleA { max-width: 88%; background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 14px; border-radius: 12px 12px 12px 2px; }
+.sampleA p { margin: 0 0 8px; font-size: 14px; line-height: 1.6; color: #1e293b; white-space: pre-line; }
+.sampleA p:last-child { margin-bottom: 0; }
+.sampleWho { display: block; font-size: 11.5px; font-weight: 700; color: #64748b; margin-bottom: 4px; }
+.askBox { margin: 22px 0 8px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+.askBox label { font-weight: 700; font-size: 15px; color: #0B1220; }
+.askBox textarea { font: inherit; font-size: 14px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; resize: vertical; }
+.askRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.askRow span { font-size: 12.5px; color: #64748b; }
+.askRow button:disabled { opacity: 0.5; cursor: default; }
+.askRow button { border: none; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; }
+
+/* Groups + peeks */
+.cardMeta { font-size: 12px; color: #94a3b8 !important; margin-top: 2px; }
+.samples { padding-left: 20px; }
+.samples li { margin: 6px 0; line-height: 1.55; color: #1e293b; }
+.small { font-size: 12.5px; color: #64748b !important; }
+.hubGroup { margin-top: 28px; }
+.hubGroup h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.hubGroup h2 a { font-size: 13px; font-weight: 600; }

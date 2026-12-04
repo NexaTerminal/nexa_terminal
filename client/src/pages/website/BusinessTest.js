@@ -7,6 +7,7 @@ import BusinessTestLanding from './BusinessTestLanding';
 import BusinessTestResult from './BusinessTestResult';
 import q from './Proverka.module.css';
 import s from './BusinessTest.module.css';
+import { trackTool } from '../../lib/toolEvents';
 
 /**
  * „Каков бизнис ми одговара?" — public founder self-assessment (no login, everything free).
@@ -122,6 +123,12 @@ export default function BusinessTest() {
   const src = useMemo(() => new URLSearchParams(window.location.search).get('src') || '', []);
   const saved = useMemo(() => store.get(SAVE_KEY), []);
   const [phase, setPhase] = useState('intro'); // intro | quiz | check | result
+  // Јавни алатки funnel (step names only).
+  useEffect(() => { trackTool('test-biznis', 'view'); }, []);
+  useEffect(() => {
+    if (phase === 'quiz') trackTool('test-biznis', 'start');
+    if (phase === 'result') trackTool('test-biznis', 'complete');
+  }, [phase]);
   const [bank, setBank] = useState([]);
   const [seed, setSeed] = useState(saved?.seed || newSeed());
   const core = useMemo(() => buildSession(bank, seed), [bank, seed]);

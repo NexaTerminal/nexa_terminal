@@ -72,3 +72,16 @@
   .inputRow input { font-size: 22px; }
   .big strong { font-size: 17px; }
 }
+
+/* ── Print / continue in Terminal ── */
+.printRow { margin: 14px 0 4px; }
+.printBtn { font: inherit; font-size: 13.5px; font-weight: 600; padding: 8px 14px; border-radius: 8px; background: #0b1220; color: #fff; border: 1px solid #0b1220; cursor: pointer; box-shadow: none !important; transform: none !important; }
+.printBtn:hover { background: #1f2937; }
+.restored { font-size: 13px; line-height: 1.5; padding: 9px 12px; border-radius: 8px; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; margin: 0 0 14px; }
+
+@media print {
+  :global(body *) { visibility: hidden; }
+  .wrap, .wrap * { visibility: visible; }
+  .wrap { position: absolute; left: 0; top: 0; width: 100%; max-width: none; padding: 0; }
+  .printRow, .tabs, .quick, .toggle, .restored { display: none !important; }
+}

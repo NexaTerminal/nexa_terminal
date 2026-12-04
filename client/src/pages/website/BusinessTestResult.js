@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/website/Icon';
 import s from './BusinessTest.module.css';
+import { trackTool } from '../../lib/toolEvents';
 
 /**
  * Full result of „Каков бизнис ми одговара?" — everything free, no login.
@@ -41,6 +42,7 @@ export default function BusinessTestResult({ share, sid, result: r, apiBase, onR
   };
   const signup = () => {
     event(apiBase, sid, 'cta_click');
+    trackTool('test-biznis', 'gate');
     window.location.href = '/login?mode=register&redirect=/terminal';
   };
 

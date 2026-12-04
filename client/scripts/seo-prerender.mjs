@@ -186,8 +186,138 @@ function simpleRoutes(mk) {
   }));
 }
 
+// Јавни алатки (/alatki + calculator pages) — copy from src/data/publicTools.js
+// (plain data, imported as-is) and the document tree from documentCategories.json.
+async function toolRoutes() {
+  const T = await import(dataUrl(await fs.readFile(path.join(SRC, 'data/publicTools.js'), 'utf8')));
+  const cats = JSON.parse(await fs.readFile(path.join(SRC, 'data/documentCategories.json'), 'utf8'));
+  const tree = cats.map((c) => ({
+    title: c.title,
+    docs: (c.subcategories || [{ templates: c.templates || [] }]).flatMap((s) => s.templates || []).filter((d) => !d.comingSoon && d.route),
+  })).filter((c) => c.docs.length);
+  const calcs = T.PUBLIC_TOOLS.filter((t) => t.kind === 'calculator');
+  const others = T.PUBLIC_TOOLS.filter((t) => t.kind === 'existing');
+  const S = await import(dataUrl(await fs.readFile(path.join(SRC, 'data/aiSamples.js'), 'utf8')));
+  const docs = T.listPublicDocs(cats);
+  const D = T.getTool('documents');
+  const AI = T.getTool('ai-tim');
+  const AI_NAMES = { legal: 'Лекс', hr: 'Вера', accounting: 'Дина', insurance: 'Стојан', business: 'Борис' };
+  const docTreeHtml = tree.map((c) => `<h3>${esc(c.title)}</h3><ul>${c.docs.map((d) => `<li><a href="/alatki/dokumenti/${T.docSlug(d.name)}">${esc(d.name)}</a></li>`).join('')}</ul>`).join('');
+  const hubUrl = `${SITE}${T.HUB.path}`;
+  const hub = {
+    path: T.HUB.path, title: T.HUB.title, description: T.HUB.description, priority: '0.8', changefreq: 'weekly',
+    body: `<header><h1>${esc(T.HUB.h1)}</h1><p>${esc(T.HUB.lead)}</p></header>
+<section><h2>Калкулатори</h2><ul>${calcs.map((t) => `<li><a href="${t.path}">${esc(t.h1)}</a> — ${esc(t.hubLine)}</li>`).join('')}</ul></section>
+<section><h2>Проверки и тестови</h2><ul>${others.map((t) => `<li><a href="${t.path}">${esc(t.h1)}</a> — ${esc(t.hubLine)}</li>`).join('')}</ul></section>
+<section><h2>AI Тим</h2><p><a href="${AI.path}">${esc(AI.h1)}</a> — ${esc(AI.hubLine)}</p></section>
+<section><h2>Автоматизирани документи</h2>${docTreeHtml}</section>`,
+    jsonLd: [ORG, webPage(hubUrl, T.HUB.title, T.HUB.description), breadcrumb([['Nexa', '/'], ['Алатки', T.HUB.path]])],
+    md: [`# ${T.HUB.h1}`, `URL: ${hubUrl}`, '', T.HUB.lead, '', '## Калкулатори', ...calcs.map((t) => `- [${t.h1}](${SITE}${t.path}) — ${t.hubLine}`), '',
+      '## Автоматизирани документи', ...tree.flatMap((c) => [`### ${c.title}`, ...c.docs.map((d) => `- ${d.name}`)]), ''].join('\n'),
+  };
+  const pages = calcs.map((t) => {
+    const url = `${SITE}${t.path}`;
+    return {
+      path: t.path, title: t.title, description: t.description, priority: '0.8', changefreq: 'monthly',
+      body: `<header><h1>${esc(t.h1)}</h1><p>${esc(t.lead)}</p></header>
+${t.explanation.map((sec) => `<section><h2>${esc(sec.h)}</h2>${sec.p.map((p) => `<p>${esc(p)}</p>`).join('')}</section>`).join('\n')}
+<section><h2>Најчести прашања</h2>${t.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>
+<p><a href="${T.HUB.path}">Сите бесплатни алатки</a></p>`,
+      jsonLd: [ORG, webPage(url, t.title, t.description),
+        { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.h1, url, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: 'mk', offers: { '@type': 'Offer', price: '0', priceCurrency: 'MKD' }, publisher: { '@id': `${SITE}/#organization` } },
+        breadcrumb([['Nexa', '/'], ['Алатки', T.HUB.path], [t.h1, t.path]]), faqLd(t.faq)],
+      md: [`# ${t.h1}`, `URL: ${url}`, '', t.lead, '', ...t.explanation.flatMap((sec) => [`## ${sec.h}`, ...sec.p, '']),
+        '## Најчести прашања', ...t.faq.flatMap((f) => [`**${f.q}** ${f.a}`, '']), ''].join('\n'),
+    };
+  });
+  const docsIndex = {
+    path: D.path, title: D.title, description: D.description, priority: '0.8', changefreq: 'weekly',
+    body: `<header><h1>${esc(D.h1)}</h1><p>${esc(D.lead)}</p><p>${esc(T.DOC_PAGE.gateLine)}</p></header>\n<section>${docTreeHtml}</section>`,
+    jsonLd: [ORG, webPage(`${SITE}${D.path}`, D.title, D.description), breadcrumb([['Nexa', '/'], ['Алатки', T.HUB.path], ['Документи', D.path]])],
+    md: [`# ${D.h1}`, `URL: ${SITE}${D.path}`, '', D.lead, '', ...docs.map((d) => `- [${d.name}](${SITE}${d.path}) — ${d.categoryTitle}`), ''].join('\n'),
+  };
+  const TC = await import(dataUrl(await fs.readFile(path.join(SRC, 'data/toolContent.js'), 'utf8')));
+  const docPages = docs.map((d) => {
+    const c0 = T.DOC_CONTENT[d.slug] || {};
+    const grp = TC.docGroupContent(d);
+    const c = { ...c0, explanation: [...(c0.explanation || []), ...(grp.explanation || [])], faq: [...(c0.faq || []), ...(grp.faq || []), ...TC.DOC_COMMON_FAQ] };
+    const title = c0.title || `${d.name} — образец · Nexa`;
+    const description = c.description || `${d.name}: пополнете го образецот бесплатно и веднаш погледнете го документот. Преземање во Word (.docx) по бесплатна регистрација.`;
+    const lead = c.lead || (d.interactive ? 'Пополнете ги податоците и веднаш погледнете како изгледа документот. Преземањето во Word (.docx) е бесплатно по регистрација — со податоците на Вашата фирма.' : d.description);
+    const sib = docs.filter((x) => x.categoryId === d.categoryId && x.slug !== d.slug);
+    const url = `${SITE}${d.path}`;
+    return {
+      path: d.path, title, description, priority: c0.title ? '0.7' : '0.5', changefreq: 'monthly',
+      body: `<header><h1>${esc(d.name)}</h1><p>${esc(lead)}</p><p>${esc(d.interactive ? T.DOC_PAGE.gateLine : T.DOC_PAGE.infoOnlyLine)}</p></header>
+${d.interactive && d.description ? `<section><h2>За документот</h2><p>${esc(d.description)}</p></section>` : ''}
+<section><h2>Како функционира</h2><ol>${T.DOC_PAGE.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></section>
+${(c.explanation || []).map((sec) => `<section><h2>${esc(sec.h)}</h2>${sec.p.map((x) => `<p>${esc(x)}</p>`).join('')}</section>`).join('\n')}
+${c.faq ? `<section><h2>Најчести прашања</h2>${c.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>` : ''}
+${sib.length ? `<section><h2>Други документи: ${esc(d.categoryTitle)}</h2><ul>${sib.map((x) => `<li><a href="${x.path}">${esc(x.name)}</a></li>`).join('')}</ul></section>` : ''}
+<p><a href="${D.path}">Сите документи</a></p>`,
+      jsonLd: [ORG, webPage(url, title, description), breadcrumb([['Nexa', '/'], ['Алатки', T.HUB.path], ['Документи', D.path], [d.name, d.path]]), ...(c.faq ? [faqLd(c.faq)] : [])],
+      md: [`# ${d.name}`, `URL: ${url}`, '', lead, '', ...(c.explanation || []).flatMap((sec) => [`## ${sec.h}`, ...sec.p, '']),
+        ...(c.faq ? ['## Најчести прашања', ...c.faq.flatMap((f) => [`**${f.q}** ${f.a}`, ''])] : [])].join('\n'),
+    };
+  });
+  const samples = S.AI_SAMPLE_AGENTS.flatMap((k) => (S.AI_SAMPLES[k] || []).map((x) => ({ ...x, who: AI_NAMES[k] || k })));
+  const aiPage = {
+    path: AI.path, title: AI.title, description: AI.description, priority: '0.7', changefreq: 'monthly',
+    body: `<header><h1>${esc(AI.h1)}</h1><p>${esc(AI.lead)}</p></header>
+<section><h2>Примери разговори</h2>${samples.map((x) => `<h3>${esc(x.q)}</h3><p><strong>${esc(x.who)} · AI:</strong> ${esc(x.a).replace(/\n\n/g, '</p><p>')}</p>`).join('\n')}</section>
+${AI.explanation.map((sec) => `<section><h2>${esc(sec.h)}</h2>${sec.p.map((x) => `<p>${esc(x)}</p>`).join('')}</section>`).join('\n')}
+<section><h2>Најчести прашања</h2>${AI.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>`,
+    jsonLd: [ORG, webPage(`${SITE}${AI.path}`, AI.title, AI.description), breadcrumb([['Nexa', '/'], ['Алатки', T.HUB.path], ['AI Тим', AI.path]]), faqLd(AI.faq)],
+    md: [`# ${AI.h1}`, `URL: ${SITE}${AI.path}`, '', AI.lead, '', '## Примери разговори', ...samples.flatMap((x) => [`**Прашање:** ${x.q}`, '', `**${x.who} · AI:** ${x.a}`, '']), ''].join('\n'),
+  };
+  // Groups + peeks (Усогласеност, Проверки, Курсеви, Во Терминалот, Калкулатори).
+  const C = await import(dataUrl(await fs.readFile(path.join(SRC, 'data/publicCatalog.js'), 'utf8')));
+  const P = (await import(dataUrl(await fs.readFile(path.join(SRC, 'data/peekSamples.js'), 'utf8')))).PEEK_SAMPLES;
+  const PART = { video: 'видео', reading: 'материјал', quiz: 'тест', infographic: 'инфографик', download: 'преземање' };
+  const groupPages = C.GROUPS.filter((g) => g.h1).map((g) => {
+    const items = g.id === 'kalkulatori'
+      ? calcs.map((t) => ({ title: t.h1, line: t.hubLine, href: t.path }))
+      : C.PEEKS.filter((x) => x.group === g.id).map((x) => ({ title: x.title, line: x.line, href: C.peekPath(x) }));
+    return {
+      path: g.path, title: g.title, description: g.description, priority: '0.7', changefreq: 'monthly',
+      body: `<header><h1>${esc(g.h1)}</h1><p>${esc(g.lead)}</p></header>\n<section><ul>${items.map((i) => `<li><a href="${i.href}">${esc(i.title)}</a> — ${esc(i.line)}</li>`).join('')}</ul></section>
+${(TC.GROUP_INTRO[g.id]?.explanation || []).map((sec) => `<section><h2>${esc(sec.h)}</h2>${sec.p.map((x) => `<p>${esc(x)}</p>`).join('')}</section>`).join('\n')}`,
+      jsonLd: [ORG, webPage(`${SITE}${g.path}`, g.title, g.description), breadcrumb([['Nexa', '/'], ['Алатки', T.HUB.path], [g.label, g.path]])],
+      md: [`# ${g.h1}`, `URL: ${SITE}${g.path}`, '', g.lead, '', ...items.map((i) => `- [${i.title}](${SITE}${i.href}) — ${i.line}`), ''].join('\n'),
+    };
+  });
+  const peekPages = C.PEEKS.filter((x) => !x.external).map((x) => {
+    const g = C.GROUPS.find((y) => y.id === x.group);
+    const smp = x.sample ? P[x.sample] : null;
+    const course = x.course ? P.courses[x.course] : null;
+    const gets = x.gets || (x.group === 'usoglasenost' ? C.LHC_DEFAULT_GETS : []);
+    const pc = TC.PEEK_CONTENT[`${x.group}/${x.slug}`] || {};
+    const how = pc.how || TC.GROUP_HOW[x.group] || [];
+    const url = `${SITE}${C.peekPath(x)}`;
+    const title = `${x.title} — ${g.label} · Nexa`;
+    const description = `${x.line} ${smp ? `${smp.count} прашања. ` : ''}Погледнете што содржи; користењето е бесплатно по регистрација.`;
+    return {
+      path: C.peekPath(x), title, description, priority: '0.5', changefreq: 'monthly',
+      body: `<header><h1>${esc(x.title)}</h1><p>${esc(x.line)}</p><p>${esc([x.subtitle, smp && `${smp.count} прашања`, course && `${course.modules.length} модули`].filter(Boolean).join(' · '))}</p></header>
+${pc.about ? `<section><h2>За што служи</h2>${pc.about.map((y) => `<p>${esc(y)}</p>`).join('')}${pc.who ? `<p><strong>Наменета за:</strong> ${esc(pc.who)}</p>` : ''}</section>` : ''}
+${smp?.areas?.length ? `<section><h2>Што проверува</h2>${ul(smp.areas)}</section>` : ''}
+${smp?.samples?.length ? `<section><h2>Пример прашања</h2><ol>${smp.samples.map((q) => `<li>${esc(q)}</li>`).join('')}</ol></section>` : ''}
+${course ? `<section><h2>Содржина на курсот</h2><ol>${course.modules.map((m) => `<li>${esc(m.title)}${m.parts.length ? ` — ${esc([...new Set(m.parts)].map((y) => PART[y] || y).join(', '))}` : ''}</li>`).join('')}</ol></section>` : ''}
+${how.length ? `<section><h2>Како функционира</h2><ol>${how.map((y) => `<li>${esc(y)}</li>`).join('')}</ol></section>` : ''}
+${gets.length ? `<section><h2>Што добивате</h2>${ul(gets)}</section>` : ''}
+${pc.faq ? `<section><h2>Најчести прашања</h2>${pc.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>` : ''}
+<p><a href="${g.path}">${esc(g.label)}</a> · <a href="${T.HUB.path}">Сите алатки</a></p>`,
+      jsonLd: [ORG, webPage(url, title, description), breadcrumb([['Nexa', '/'], ['Алатки', T.HUB.path], [g.label, g.path], [x.title, C.peekPath(x)]]), ...(pc.faq ? [faqLd(pc.faq)] : [])],
+      md: [`# ${x.title}`, `URL: ${url}`, '', x.line, '', ...(pc.about || []), '', ...(smp?.areas?.length ? ['## Што проверува', ...smp.areas.map((a) => `- ${a}`), ''] : []),
+        ...(smp?.samples?.length ? ['## Пример прашања', ...smp.samples.map((q) => `- ${q}`), ''] : []),
+        ...(course ? ['## Содржина', ...course.modules.map((m) => `- ${m.title}`), ''] : [])].join('\n'),
+    };
+  });
+  return [hub, ...pages, docsIndex, ...docPages, aiPage, ...groupPages, ...peekPages];
+}
+
 // ── HTML assembly ──────────────────────────────────────────────────────
-const SITE_NAV = `<nav aria-label="Nexa"><a href="/">Nexa</a> · <a href="/uslugi">Услуги</a> · <a href="/#paketi">Пакети</a> · <a href="/blog">Блог</a> · <a href="/contact">Контакт</a> · <a href="/login?mode=register">Регистрација</a></nav>`;
+const SITE_NAV = `<nav aria-label="Nexa"><a href="/">Nexa</a> · <a href="/uslugi">Услуги</a> · <a href="/alatki">Алатки</a> · <a href="/#paketi">Пакети</a> · <a href="/blog">Блог</a> · <a href="/contact">Контакт</a> · <a href="/login?mode=register">Регистрација</a></nav>`;
 const SITE_FOOT = `<footer><p>NEKSA AMD DOOEL — Бул. Партизански Одреди 102/2-14, Скопје – Карпош · +389 78 534 258 · <a href="mailto:info@nexa.mk">info@nexa.mk</a></p><p><a href="/privacy-policy">Политика за приватност</a> · <a href="/terms-conditions">Услови за користење</a></p></footer>`;
 
 function headTags(r) {
@@ -284,6 +414,7 @@ async function main() {
     hubRoute(services),
     ...services.SERVICES.map(s => serviceRoute(s, services)),
     ...simpleRoutes(mk),
+    ...(await toolRoutes()),
   ];
 
   for (const r of routes) {

@@ -2,6 +2,7 @@ import React from 'react';
 import { useAuth } from '../../../contexts/AuthContext'; // Corrected path
 import styles from '../../../styles/terminal/documents/DocumentGeneration.module.css';
 import moment from 'moment';
+import { useDocumentSurface, SAMPLE_COMPANY } from '../../documents/documentSurface';
 import documentCategories from '../../../data/documentCategories.json';
 
 const formatDate = (dateString) => {
@@ -2739,9 +2740,12 @@ const renderLivePreview = ({ formData, company, documentType }) => {
 
 const DocumentPreview = ({ formData, documentType, currentStep }) => {
   const { currentUser } = useAuth();
-  const company = currentUser?.companyInfo || {};
+  const { surface } = useDocumentSurface();
+  const isPublic = surface === 'public';
+  // Public preview (/alatki/dokumenti): placeholders instead of a company.
+  const company = isPublic ? SAMPLE_COMPANY : (currentUser?.companyInfo || {});
 
-  if (!currentUser) {
+  if (!currentUser && !isPublic) {
     return <div className={styles.previewContainer}><p>Ве молиме најавете се за да ги видите деталите за компанијата.</p></div>;
   }
 

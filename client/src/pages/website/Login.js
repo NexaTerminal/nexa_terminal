@@ -11,6 +11,9 @@ import { validatePassword, validatePasswordMatch, validateUsername } from '../..
 import { isLeadsStorefront, getStorefront } from '../../lib/storefront';
 import Icon from '../../components/website/Icon';
 import SEOHelmet from '../../components/seo/SEOHelmet';
+import { getTool, LOGIN_LINE_DOCUMENTS } from '../../data/publicTools';
+import { GROUPS, LOGIN_LINE_PEEK } from '../../data/publicCatalog';
+import { trackTool } from '../../lib/toolEvents';
 
 // Self-serve signup is OPEN on nexa.mk only: anyone can create a free-forever
 // Basic account (one per email). Pro (leads.nexa.mk) is invite-only regardless
@@ -32,6 +35,12 @@ const Login = () => {
   const { t } = useTranslation();
   // `?mode=register` (e.g. from the homepage plans) opens the signup tab.
   const [isLogin, setIsLogin] = useState(() => new URLSearchParams(window.location.search).get('mode') !== 'register');
+  // Arriving from a public tool (/alatki/...): one line that says what happens after signup.
+  const toolId = new URLSearchParams(window.location.search).get('tool');
+  const toolLine = !isLeadsStorefront() && toolId
+    ? (toolId === 'documents' ? LOGIN_LINE_DOCUMENTS : (getTool(toolId)?.loginLine || (GROUPS.some((g) => g.id === toolId) ? LOGIN_LINE_PEEK : null))) || null
+    : null;
+  useEffect(() => { if (toolLine) trackTool(toolId, 'signup_view'); }, [toolId, toolLine]);
   const isLeadsStore = isLeadsStorefront(); // leads.nexa.mk → lawyer-facing copy
   // Plan is NO LONGER chosen by the user. It is fixed by the storefront:
   // nexa.mk → free Basic (self-serve), leads.nexa.mk → Pro (invite-only, the
@@ -258,6 +267,7 @@ const Login = () => {
           <h1 className={styles.title}>
             {isLogin ? 'Добредојдовте назад' : (canRegister ? 'Создадете профил' : 'Побарај пристап')}
           </h1>
+          {toolLine && <p className={styles.toolLine}>{toolLine}</p>}
           <p className={styles.subtitle}>
             {isLogin
               ? (isLeadsStore

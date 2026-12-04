@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n/i18n';
 import { isLeadsStorefront } from '../../lib/storefront';
 import { useLanguage } from '../../contexts/LanguageContext';
+import ToolStrip from './ToolStrip';
+import { HUB } from '../../data/publicTools';
+import { TOOL_MENU } from '../../lib/toolMenu';
 import styles from './PublicNavbarV2.module.css';
 
 export default function PublicNavbarV2() {
@@ -24,47 +27,24 @@ export default function PublicNavbarV2() {
     { to: '/blog', label: t('nav.blog') },
     { to: '/contact', label: t('nav.contact') }
   ];
-  // „Проверки" — free self-assessment tools (nexa.mk only), shown next to „Услуги".
-  const checks = isLeadsStorefront() ? [] : [
-    { to: '/test-biznis', label: 'Каков бизнис ми одговара?', sub: 'Претприемач или вработен, таленти и насоки за бизнис' },
-    { to: '/procenka-biznis', label: 'Колку вреди мојот бизнис?', sub: 'Индикативна проценка на вредноста во опсег од–до' },
+  // „Алатки" groups (same as the ToolStrip) —
+  // listed in the mobile menu too. Macedonian nexa.mk only.
+  const tools = isLeadsStorefront() ? [] : [
+    ...TOOL_MENU.map((g) => ({ to: g.path, label: isMk ? g.label : g.labelEn })),
+    { to: HUB.path, label: isMk ? 'Сите алатки →' : 'All tools →' },
   ];
-  const [checksOpen, setChecksOpen] = useState(false);
-  const checksRef = useRef(null);
-  useEffect(() => {
-    if (!checksOpen) return undefined;
-    const close = (e) => { if (checksRef.current && !checksRef.current.contains(e.target)) setChecksOpen(false); };
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
-  }, [checksOpen]);
-  const checksMenu = checks.length > 0 && (
-    <div className={styles.dropdown} ref={checksRef}
-      onMouseEnter={() => setChecksOpen(true)} onMouseLeave={() => setChecksOpen(false)}>
-      <button type="button" className={`${styles.navLink} ${styles.dropBtn}`} aria-haspopup="true" aria-expanded={checksOpen}
-        onClick={() => setChecksOpen((v) => !v)}>
-        {isMk ? 'Проверки' : 'Checks'} <span className={styles.caret}>▾</span>
-      </button>
-      {checksOpen && (
-        <div className={styles.dropMenu} role="menu">
-          {checks.map((c) => (c.to
-            ? <Link key={c.label} to={c.to} role="menuitem" className={styles.dropItem} onClick={() => setChecksOpen(false)}><strong>{c.label}</strong><span>{c.sub}</span></Link>
-            : <div key={c.label} className={`${styles.dropItem} ${styles.dropSoon}`}><strong>{c.label}</strong><span>{c.sub}</span></div>))}
-        </div>
-      )}
-    </div>
-  );
 
   return (
+    <>
     <nav className={styles.navbar} aria-label="Primary">
       <div className={styles.inner}>
         <Link to="/" className={styles.logo} aria-label="Nexa">
           <img src="/nexa-logo-navbar.png" alt="Nexa" />
         </Link>
         <div className={styles.nav}>
-          {links.map((l, i) => (
+          {links.map((l) => (
             <span key={l.to} className={styles.navGroup}>
               <Link to={l.to} className={styles.navLink}>{l.label}</Link>
-              {i === 0 && checksMenu}
             </span>
           ))}
         </div>
@@ -96,12 +76,10 @@ export default function PublicNavbarV2() {
         {links.map((l, i) => (
           <span key={l.to}>
             <Link to={l.to} onClick={() => setOpen(false)}>{l.label}</Link>
-            {i === 0 && checks.length > 0 && (
+            {i === 0 && tools.length > 0 && (
               <>
-                <div className={styles.mobileHeading}>{isMk ? 'Проверки' : 'Checks'}</div>
-                {checks.map((c) => (c.to
-                  ? <Link key={c.label} to={c.to} className={styles.mobileSub} onClick={() => setOpen(false)}>{c.label}</Link>
-                  : <div key={c.label} className={`${styles.mobileSub} ${styles.dropSoon}`}>{c.label} · наскоро</div>))}
+                <div className={styles.mobileHeading}>{isMk ? 'Алатки' : 'Tools'}</div>
+                {tools.map((c) => <Link key={c.to} to={c.to} className={styles.mobileSub} onClick={() => setOpen(false)}>{c.label}</Link>)}
               </>
             )}
           </span>
@@ -120,6 +98,9 @@ export default function PublicNavbarV2() {
         </div>
         <Link to="/login" className={styles.loginBtn} onClick={() => setOpen(false)}>{t('nav.terminalLogin')}</Link>
       </div>
+      <ToolStrip variant="desktop" />
     </nav>
+    <ToolStrip variant="mobile" />
+    </>
   );
 }

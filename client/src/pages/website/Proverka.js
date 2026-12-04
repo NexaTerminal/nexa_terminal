@@ -4,6 +4,7 @@ import SEOHelmet from '../../components/seo/SEOHelmet';
 import { NEXA_ORG, webPage, breadcrumbList } from '../../components/seo/schemaGraph';
 import Icon from '../../components/website/Icon';
 import styles from './Proverka.module.css';
+import { trackTool } from '../../lib/toolEvents';
 
 /**
  * „Бесплатна проверка" — public teaser compliance screening (no login).
@@ -25,6 +26,12 @@ const SEVERITY_LABEL = {
 
 export default function Proverka() {
   const [phase, setPhase] = useState('intro'); // intro | quiz | results
+  // Јавни алатки funnel (step names only).
+  useEffect(() => { trackTool('proverka', 'view'); }, []);
+  useEffect(() => {
+    if (phase === 'quiz') trackTool('proverka', 'start');
+    if (phase === 'results') trackTool('proverka', 'complete');
+  }, [phase]);
   const [questions, setQuestions] = useState([]);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -101,6 +108,7 @@ export default function Proverka() {
     const redirect = result
       ? `/terminal?welcome=proverka&result=${result.id}`
       : '/terminal';
+    trackTool('proverka', 'gate');
     window.location.href = `${API_BASE}/auth/google?state=${encodeURIComponent(redirect)}`;
   };
 

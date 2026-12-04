@@ -525,3 +525,7 @@
     transform: none !important;
   }
 }
+
+/* English visitor on a Macedonian-only /alatki page */
+.nexa-mk-only { max-width: 1180px; margin: 12px auto 0; padding: 9px 14px; font-size: 13.5px; color: #334155; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; }
+.nexa-mk-only button { margin-left: 6px; background: none; border: none; padding: 0; font: inherit; font-weight: 600; color: #0B1220; text-decoration: underline; cursor: pointer; box-shadow: none; transform: none; }

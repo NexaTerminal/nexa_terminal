@@ -31,6 +31,13 @@ import ProcurementRegister from './pages/terminal/ProcurementRegister';
 import PenaltyInterestCalculator from './pages/terminal/calculators/PenaltyInterestCalculator';
 import ProfitTaxCalculator from './pages/terminal/calculators/ProfitTaxCalculator';
 import SalaryCalculator from './pages/terminal/calculators/SalaryCalculator';
+import ToolsHub from './pages/website/tools/ToolsHub';
+import DocumentsIndex from './pages/website/tools/DocumentsIndex';
+import PublicDocumentPreview from './pages/website/tools/PublicDocumentPreview';
+import AiTeamPublic from './pages/website/tools/AiTeamPublic';
+import ToolsGroupPage from './pages/website/tools/GroupPage';
+import ToolPeekPage from './pages/website/tools/PeekPage';
+import PublicToolsFunnel from './pages/terminal/admin/PublicToolsFunnel';
 import Accountants from './pages/website/Accountants';
 import ContactPublic from './pages/website/Contact';
 import ForgotPassword from './pages/website/ForgotPassword';
@@ -263,6 +270,7 @@ import AuthCallback from './components/common/AuthCallback';
 import Redeem from './pages/Redeem';
 import Join from './pages/Join';
 import PromoRedeemWatcher from './components/PromoRedeemWatcher';
+import PendingAiQuestion from './components/PendingAiQuestion';
 
 import './styles/global.css';
 
@@ -284,6 +292,7 @@ function App() {
   return (
     <ChatDockProvider>
     <PromoRedeemWatcher />
+    <PendingAiQuestion />
     <Routes>
       {/* Public Routes — de-merge Phase 3: '/' resolves per storefront host. */}
       <Route path="/" element={getStorefront() === 'leads' ? <LeadsHome /> : <Home />} />
@@ -295,8 +304,17 @@ function App() {
       <Route path="/test-biznis" element={<BusinessTest />} />
       <Route path="/test-biznis/r/:code" element={<BusinessTestShared />} />
       <Route path="/procenka-biznis" element={<BusinessValuation />} />
-      {/* Salary calculator moved into the terminal (Калкулатори); old public link redirects. */}
-      <Route path="/kalkulator-plata" element={<Navigate to="/terminal/kalkulatori/plata" replace />} />
+      {/* Јавни алатки (tasks/public-tools-plan.md): same calculators as the Terminal, surface="public". */}
+      <Route path="/alatki" element={<ToolsHub />} />
+      <Route path="/alatki/dokumenti" element={<DocumentsIndex />} />
+      <Route path="/alatki/dokumenti/:slug" element={<PublicDocumentPreview />} />
+      <Route path="/alatki/ai-tim" element={<AiTeamPublic />} />
+      <Route path="/alatki/:group" element={<ToolsGroupPage />} />
+      <Route path="/alatki/:group/:slug" element={<ToolPeekPage />} />
+      <Route path="/alatki/neto-plata" element={<SalaryCalculator surface="public" />} />
+      <Route path="/alatki/kaznena-kamata" element={<PenaltyInterestCalculator surface="public" />} />
+      <Route path="/alatki/danok-na-dobivka" element={<ProfitTaxCalculator surface="public" />} />
+      <Route path="/kalkulator-plata" element={<Navigate to="/alatki/neto-plata" replace />} />
       <Route path="/badge/:token" element={<BadgeVerify />} />
       <Route path="/f/:slug" element={<PublicProfile />} />
       <Route path="/karakter/:token" element={<CharacterAssessment />} />
@@ -532,6 +550,7 @@ function App() {
       <Route path="/terminal/admin/invited-prospects" element={<PrivateRoute><InvitedProspects /></PrivateRoute>} />
       <Route path="/terminal/admin/contact-lists" element={<PrivateRoute><ContactLists /></PrivateRoute>} />
       <Route path="/terminal/admin/proverka-funnel" element={<PrivateRoute><ProverkaFunnel /></PrivateRoute>} />
+      <Route path="/terminal/admin/public-tools" element={<PrivateRoute><PublicToolsFunnel /></PrivateRoute>} />
       <Route path="/terminal/admin/pro-invoices" element={<PrivateRoute><AdminProInvoices /></PrivateRoute>} />
       <Route path="/terminal/team" element={<PrivateRoute><Team /></PrivateRoute>} />
       <Route path="/terminal/provider-profile" element={<PrivateRoute><ProviderProfile /></PrivateRoute>} />

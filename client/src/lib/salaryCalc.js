@@ -5,6 +5,7 @@
  * (gross − contributions − personal exemption). Contribution base capped at 16 × average salary.
  * Every amount is rounded to the denar, item by item, like the payroll forms (МПИН).
  */
+// When these change, check the copy in data/publicTools.js (it avoids yearly numbers on purpose).
 export const PARAMS = {
   period: 'јули – декември 2026',
   avgSalary: 69141,        // average gross salary used for the contribution base cap

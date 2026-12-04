@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import TerminalShell from '../../../components/terminal/TerminalShell';
+import { CalculatorShell, useCalculatorSurface } from './calculatorSurface';
 import { PARAMS, fromGross, fromNet } from '../../../lib/salaryCalc';
 import s from './SalaryCalculator.module.css';
 
@@ -36,12 +36,24 @@ function Pie({ slices, center, sub }) {
   );
 }
 
-export default function SalaryCalculator() {
+export default function SalaryCalculator({ surface = 'terminal' }) {
   const [mode, setMode] = useState('gross'); // 'gross' → I know the gross; 'net' → I know the net
   const [value, setValue] = useState('60000');
   const [view, setView] = useState('all'); // pie: 'all' = whole gross, 'state' = only deductions
   const amount = Number(String(value).replace(/[^\d]/g, '')) || 0;
   const r = useMemo(() => (mode === 'gross' ? fromGross(amount) : fromNet(amount)), [mode, amount]);
+  const ui = useCalculatorSurface({
+    surface,
+    toolId: 'neto-plata',
+    version: 1,
+    getInputs: () => ({ mode, value }),
+    applyInputs: (x) => {
+      if (x.mode === 'gross' || x.mode === 'net') setMode(x.mode);
+      if (typeof x.value === 'string') setValue(x.value.replace(/[^\d]/g, '').slice(0, 9));
+    },
+    // The page opens with an example amount — count 'complete' only once the visitor changed it.
+    hasInput: amount > 0 && (value !== '60000' || mode !== 'gross'),
+  });
   const belowMin = amount > 0 && (mode === 'gross' ? amount < PARAMS.minGross : amount < PARAMS.minNet);
 
   const parts = [
@@ -54,14 +66,17 @@ export default function SalaryCalculator() {
   const per100 = r.gross > 0 ? Math.round((r.net / r.gross) * 100) : 0;
 
   return (
-    <TerminalShell>
+    <CalculatorShell surface={surface} toolId="neto-plata">
       <section className={s.wrap}>
         <div>
-          <header className={s.head}>
-            <span className={s.eyebrow}>Калкулатори · стапки за {PARAMS.period}</span>
-            <h1 className={s.title}>Бруто – нето плата</h1>
-            <p className={s.lead}>Внесете бруто или нето плата и видете ги сите придонеси, данокот и каде оди секој денар.</p>
-          </header>
+          {!ui.isPublic && (
+            <header className={s.head}>
+              <span className={s.eyebrow}>Калкулатори · стапки за {PARAMS.period}</span>
+              <h1 className={s.title}>Бруто – нето плата</h1>
+              <p className={s.lead}>Внесете бруто или нето плата и видете ги сите придонеси, данокот и каде оди секој денар.</p>
+            </header>
+          )}
+          {ui.restored && <p className={s.restored}>Вашата пресметка е вратена од јавната страница — сега можете да ја испечатите или зачувате како PDF.</p>}
 
           <div className={s.layout}>
             <div className={s.card}>
@@ -101,6 +116,9 @@ export default function SalaryCalculator() {
                   <tr className={s.rowNet}><td><i className={s.c_net} />Нето плата</td><td>{pct(r.net, r.gross)}</td><td>{den(r.net)}</td></tr>
                 </tbody>
               </table>
+              <div className={s.printRow}>
+                <button type="button" className={s.printBtn} onClick={ui.onPrint}>{ui.printLabel}</button>
+              </div>
               {r.capped && <p className={s.note}>Придонесите се пресметани на највисоката основица ({den(r.base)} = 16 просечни плати); над неа не се плаќаат придонеси.</p>}
             </div>
 
@@ -133,6 +151,6 @@ export default function SalaryCalculator() {
           </aside>
         </div>
       </section>
-    </TerminalShell>
+    </CalculatorShell>
   );
 }

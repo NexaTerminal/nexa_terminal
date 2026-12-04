@@ -16,6 +16,11 @@ import ProRequestsApiService from '../../services/proRequestsApi';
 import { CURRENT_VERSIONS } from '../../data/featureTerms';
 import { useChatDock } from '../../contexts/ChatDockContext';
 import { getAgent, agentForCategory } from '../../config/aiAgents';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useDocumentSurface, docDraftKey, DOC_DRAFT_VERSION, DOC_DRAFT_MAX_AGE } from './documentSurface';
+import { continueInTerminal, readPending, clearPending, wantsResume } from '../../lib/pendingTool';
+import { trackTool, claimToolEvents } from '../../lib/toolEvents';
+import { DOC_PAGE } from '../../data/publicTools';
 import styles from '../../styles/terminal/documents/DocumentGeneration.module.css';
 
 // Build the shareable preview URL (encodes form data + resolved company party).
@@ -47,8 +52,13 @@ const BaseDocumentPage = ({
   title = "Генерирање на документ",
   description = "Пополнете ги потребните податоци за генерирање на документот"
 }) => {
-  const { currentUser } = useAuth();
-  
+  const { currentUser, token } = useAuth();
+  const { surface, route: publicRoute } = useDocumentSurface();
+  const isPublic = surface === 'public';
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [restored, setRestored] = useState(false);
+
   const {
     // State
     currentStep,
@@ -75,8 +85,48 @@ const BaseDocumentPage = ({
     setShowMissingFieldsModal,
 
     // Steps configuration
-    steps
+    steps,
+    goToStep
   } = useDocumentForm(config);
+
+  // ── Public surface (/alatki/dokumenti) ↔ Terminal hand-off (tasks/public-tools-plan.md) ──
+  // Terminal: `?resume=1` restores a form the visitor filled on the public page.
+  // The draft lived only in this browser; it is removed as soon as it is restored.
+  useEffect(() => {
+    if (isPublic || !wantsResume(location.search)) return;
+    const draft = readPending(docDraftKey(location.pathname), DOC_DRAFT_VERSION);
+    if (draft && draft.formData) {
+      Object.entries(draft.formData).forEach(([k, v]) => handleInputChange(k, v));
+      if (draft.step) goToStep(draft.step);
+      setRestored(true);
+      claimToolEvents('documents', token);
+    }
+    clearPending();
+    navigate(location.pathname, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Public: one 'start' event on the first edit (the step name only — never the values).
+  const firstForm = React.useRef(JSON.stringify(formData));
+  useEffect(() => {
+    if (isPublic && JSON.stringify(formData) !== firstForm.current) trackTool('documents', 'start');
+  }, [isPublic, formData]);
+
+  // Public: „Преземи" keeps the form in this browser (24 h) and continues in the
+  // Terminal — through free signup when logged out. Nothing is sent to the server.
+  const handlePublicDownload = () => {
+    const { acceptTerms, clientId, ...rest } = formData;
+    continueInTerminal({
+      tool: 'documents',
+      key: docDraftKey(publicRoute),
+      version: DOC_DRAFT_VERSION,
+      maxAge: DOC_DRAFT_MAX_AGE,
+      inputs: { formData: rest, step: currentStep },
+      terminalPath: publicRoute,
+      loggedIn: !!currentUser,
+      navigate,
+    });
+  };
 
   // Scroll to top on component mount (fixes mobile auto-scroll issue)
   useEffect(() => {
@@ -173,27 +223,22 @@ const BaseDocumentPage = ({
     return preview;
   }, [formData]);
 
-  return (
-    <div className={`${styles.documentPage} ${styles.focusMode}`}>
-      {/* Focus mode: the top navbar stays fixed; only the left sidebar auto-hides
-          and slides in on left-edge hover, so the editor takes over the screen.
-          The wrapper lets us slide the shared Sidebar without touching its module. */}
-      <Header isTerminal={true} />
-      <div className={styles.dashboardLayout}>
-        <div className={styles.chromeSide}><Sidebar /></div>
-        <main className={styles.dashboardMain}>
-
-          {/* Own-company reminder is a Basic concern; Pro uses the client selector. */}
-          {!isPro && <ProfileReminderBanner currentUser={currentUser} />}
-
+  const split = (
           <div className={styles.splitLayout}>
             {/* Form Section */}
-            <div className={styles.formSection}>
+            <div className={`${styles.formSection} ${isPublic ? styles.publicForm : ''}`}>
+              {restored && (
+                <div className={styles.restoredNotice}>
+                  Внесеното на јавната страница е вратено. Проверете ги податоците (и податоците за фирмата во профилот) и кликнете „Генерирај".
+                </div>
+              )}
+              {isPublic && <p className={styles.publicNote}>{DOC_PAGE.privacyNote}</p>}
+
               {/* Pro: choose the client this document is for, at the top of the form. */}
-              {isPro && <ClientSelector value={formData.clientId} onSelect={onSelectClient} />}
+              {isPro && !isPublic && <ClientSelector value={formData.clientId} onSelect={onSelectClient} />}
 
               {/* Pro: share a public link so a client can fill + generate this document. */}
-              {isPro && <ShareLinkButton config={config} formData={formData} />}
+              {isPro && !isPublic && <ShareLinkButton config={config} formData={formData} />}
 
               {/* Step Progress */}
               <StepProgress steps={steps} currentStep={currentStep} />
@@ -223,8 +268,18 @@ const BaseDocumentPage = ({
                 </div>
               </div>
 
+              {/* Public: the only action is the download, which continues in the Terminal. */}
+              {isLastStep && isPublic && (
+                <div className={styles.publicGate}>
+                  <button type="button" className={`${styles['inline-action-btn']} ${styles['inline-action-primary']}`} onClick={handlePublicDownload}>
+                    {currentUser ? 'Отвори во Терминалот за преземање (.docx)' : 'Преземи (.docx) — бесплатна регистрација'}
+                  </button>
+                  <p>{currentUser ? 'Внесените податоци Ве чекаат во документот во Терминалот.' : 'По регистрацијата (Google или е-пошта) внесените податоци Ве чекаат во Терминалот.'}</p>
+                </div>
+              )}
+
               {/* Terms and Conditions - Only show on last step */}
-              {isLastStep && (
+              {isLastStep && !isPublic && (
                 <>
                   <TermsField
                     value={formData.acceptTerms}
@@ -265,7 +320,7 @@ const BaseDocumentPage = ({
               />
 
               {/* Quiet inline success bar — shows after the document downloads. */}
-              {shareData && shareData.shareUrl && (
+              {!isPublic && shareData && shareData.shareUrl && (
                 <ShareableLinkSection
                   shareUrl={shareData.shareUrl}
                   fileName={shareData.fileName}
@@ -275,7 +330,12 @@ const BaseDocumentPage = ({
             </div>
 
             {/* Preview Section */}
-            <div className={styles.previewSection}>
+            <div className={`${styles.previewSection} ${isPublic ? styles.publicPreview : ''}`}>
+              {isPublic && (
+                <div className={styles.watermark} aria-hidden="true">
+                  {Array.from({ length: 14 }, (_, i) => <span key={i}>{DOC_PAGE.watermark}</span>)}
+                </div>
+              )}
               {customPreviewComponent ? 
                 customPreviewComponent({
                   formData,
@@ -290,6 +350,26 @@ const BaseDocumentPage = ({
               }
             </div>
           </div>
+  );
+
+  if (isPublic) {
+    return <div className={`${styles.documentPage} ${styles.publicSurface}`}>{split}</div>;
+  }
+
+  return (
+    <div className={`${styles.documentPage} ${styles.focusMode}`}>
+      {/* Focus mode: the top navbar stays fixed; only the left sidebar auto-hides
+          and slides in on left-edge hover, so the editor takes over the screen.
+          The wrapper lets us slide the shared Sidebar without touching its module. */}
+      <Header isTerminal={true} />
+      <div className={styles.dashboardLayout}>
+        <div className={styles.chromeSide}><Sidebar /></div>
+        <main className={styles.dashboardMain}>
+
+          {/* Own-company reminder is a Basic concern; Pro uses the client selector. */}
+          {!isPro && <ProfileReminderBanner currentUser={currentUser} />}
+
+          {split}
         </main>
       </div>
 

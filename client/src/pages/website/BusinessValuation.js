@@ -6,6 +6,7 @@ import Icon from '../../components/website/Icon';
 import q from './Proverka.module.css';
 import s from './BusinessTest.module.css';
 import v from './BusinessValuation.module.css';
+import { trackTool } from '../../lib/toolEvents';
 
 /**
  * „Колку вреди мојот бизнис?" — free indicative valuation (no login). Questions in pages
@@ -143,7 +144,7 @@ function Result({ r, onRetake }) {
       <aside className={s.ad}>
         <span className={s.adTag}>Nexa</span>
         <p>Подготвувате продажба, партнер или кредит? Во Nexa ги имате договорите и документите за фирмата, а Борис, нашиот AI бизнис-советник, ќе Ви помогне со планот за раст — бесплатно.</p>
-        <a className={s.adBtn} href="/login?mode=register&redirect=/terminal">Отворете бесплатна сметка →</a>
+        <a className={s.adBtn} href="/login?mode=register&redirect=/terminal" onClick={() => trackTool('procenka-biznis', 'gate')}>Отворете бесплатна сметка →</a>
       </aside>
       <div className={s.footerRow}>
         <button type="button" className={s.linkBtn} onClick={onRetake}>Нова проценка</button>
@@ -158,6 +159,12 @@ export default function BusinessValuation() {
   const src = useMemo(() => new URLSearchParams(window.location.search).get('src') || '', []);
   const saved = useMemo(() => store.get(SAVE_KEY), []);
   const [phase, setPhase] = useState('intro');
+  // Јавни алатки funnel (step names only).
+  useEffect(() => { trackTool('procenka-biznis', 'view'); }, []);
+  useEffect(() => {
+    if (phase === 'quiz') trackTool('procenka-biznis', 'start');
+    if (phase === 'result') trackTool('procenka-biznis', 'complete');
+  }, [phase]);
   const [bank, setBank] = useState([]);
   const [answers, setAnswers] = useState(saved?.answers || {});
   const [step, setStep] = useState(saved?.step || 0);

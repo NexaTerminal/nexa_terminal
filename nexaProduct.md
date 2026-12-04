@@ -417,8 +417,11 @@ stored in MongoDB.** Each result has a step-by-step breakdown that cites the art
   Excel file. A correct calculator that cites the law is a daily reason to open the Terminal, and it
   feeds the AI team (Дина for tax, Лекс for debt collection).
 
-**Бруто – нето плата** — `/terminal/kalkulatori/plata` (moved from the public `/kalkulator-plata`,
-which now redirects here).
+All three are also **public** at `/alatki/*` (same component, `surface="public"`) — see §7
+„Јавни алатки".
+
+**Бруто – нето плата** — `/terminal/kalkulatori/plata`; public at `/alatki/neto-plata`
+(`/kalkulator-plata` redirects there).
 - Gross → net or net → gross. Shows each contribution (28% in total), the personal allowance, 10%
   personal income tax, and a pie chart of where every denar goes. Quick buttons for the minimum and
   average salary; a warning below the minimum wage; the contribution ceiling of 16 average salaries.
@@ -510,15 +513,35 @@ Bilingual MK/EN (formal Вие), language via `?lang=en` or the MK/EN switch.
 | `/f/:slug` | Public company profile |
 | `/test-biznis` | „Каков бизнис ми одговара?" — free founder self-assessment (answers not stored) |
 | `/procenka-biznis` | „Колку вреди мојот бизнис?" — free indicative valuation as a range (nothing stored) |
-| `/kalkulator-plata` | Redirects to the terminal salary calculator (§5.16); no longer public or in the sitemap |
+| `/alatki` | „Бесплатни алатки" hub: calculators, checks, and the whole automated-document tree (each document → free signup → straight into that document) |
+| `/alatki/neto-plata`, `/alatki/kaznena-kamata`, `/alatki/danok-na-dobivka` | Public calculators — full result free; „Печати / PDF" continues in the Terminal after free signup |
+| `/kalkulator-plata` | Redirects to `/alatki/neto-plata` |
+| `/alatki/dokumenti`, `/alatki/dokumenti/<slug>` | Every automated document publicly: fill in + watermarked live preview; .docx download after free signup (form kept in the browser 24 h and restored in the Terminal). Централен регистар packages: info page + signup |
+| `/alatki/<group>` and `/alatki/<group>/<slug>` | Grouped „Алатки" (Калкулатори · Документи · AI Тим · Усогласеност · Проверки · Курсеви · Во Терминалот): a public peek of every Terminal tool — areas, sample questions, course syllabus, what you get; using it needs free signup |
+| `/alatki/ai-tim` | AI Тим taste page: 5 characters, sample conversations written in advance; the visitor's question is asked in the Terminal chat after signup (no AI for anonymous visitors) |
 | `/blog`, `/blog/:id` | Blog (members-only full text) |
 | `/contact`, `/smetkovoditeli`, `/topics`, `/employment`, `/corporate`, `/trademark`, `/residence` | Contact and topic pages |
 | `/privacy-policy`, `/terms-conditions`, `/general-conditions` | Legal |
 | `/pricing` | Redirects to `/#paketi` |
 | anything unknown | 404 page (noindex) |
 
-**Navbar:** Услуги · Проверки (Каков бизнис ми одговара? · Колку вреди мојот бизнис?) · Блог · Контакт ·
-MK/EN · Најава во Терминал. **Footer:** Услуги, Пакети, legal
+**Navbar:** Услуги · Блог · Контакт · MK/EN · Најава во Терминал. Under it, on Macedonian nexa.mk pages,
+the slim **„Бесплатни алатки" strip**: Нето плата · Казнена камата · Данок на добивка · Проверка на
+усогласеност · Каков бизнис ми одговара · Вредност на бизнис · Сите алатки → (sticky on desktop, scrolls
+away on mobile; not on English pages, leads.nexa.mk, /login or respondent pages).
+
+### Јавни алатки — try before signup (Dec 2026)
+
+- **Why:** turn organic visitors into free users, and win search traffic with tool pages.
+- **How:** calculators give the full result without an account; the gated action is „Печати / PDF",
+  which keeps the visitor's inputs **in their own browser only** (nothing is sent to Nexa), sends them
+  through free signup (Google keeps the return link) and reopens the calculation in the Terminal
+  (`?resume=1`). No live AI for non-users (future AI page = pre-written samples only).
+- **Tracking:** anonymous step counts per tool (`public_tool_events`, 180 days, no inputs, no IP);
+  admin page „Јавни алатки — функел".
+- **Code:** `client/src/data/publicTools.js` (single source: strip, hub, pages, login line, prerender),
+  `components/website/ToolStrip.js`, `pages/website/tools/*`, `pages/terminal/calculators/calculatorSurface.js`,
+  `lib/pendingTool.js`, `lib/toolEvents.js`, `server/routes/publicToolEvents.js`. Plan: `tasks/public-tools-plan.md`. **Footer:** Услуги, Пакети, legal
 links, ecosystem sites, company details.
 
 ### SEO & GEO (search engines and AI assistants)
@@ -702,9 +725,16 @@ business Macedonian, not translation; the Terminal interior is Macedonian-only.
 
 1. **Калкулатори** in the terminal (§5.16) — Казнена камата (multi-invoice, payments, NBRM rates in
    code with admin-only placeholders) and Данок на добивка (ЗДД 199/2023, guided). Shipped `6645ddb`.
-2. **Salary calculator moved** from the public `/kalkulator-plata` into the terminal
-   (`/terminal/kalkulatori/plata`); old URL redirects; removed from the navbar „Проверки" menu and the
-   SEO prerender/sitemap.
+2. **Salary calculator moved** into the terminal (`/terminal/kalkulatori/plata`).
+3. **Јавни алатки, Phase 1** — „Бесплатни алатки" strip replaces the „Проверки" dropdown; `/alatki` hub
+   with the document tree; the three calculators public at `/alatki/*` with keep-input-through-signup;
+   anonymous per-tool funnel + admin page; prerendered tool pages with FAQ.
+4. **Јавни алатки, Phase 2** — public preview for all 43 documents (`/alatki/dokumenti/<slug>`),
+   AI Тим taste page with sample conversations and question-after-signup, funnel events for
+   /proverka, /test-biznis, /procenka-biznis; strip adds Документи and AI Тим.
+5. **Јавни алатки, Phase 2b** — the strip becomes the grouped „Алатки" bar with dropdowns; peek pages
+   for all 14 legal checks, HR/operational, marketing, cyber, character and interview tools,
+   contract analysis, the 3 courses and the main Terminal registries.
 
 *End of Part I.*
 

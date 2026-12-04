@@ -100,3 +100,16 @@
   .amountRow { grid-template-columns: 1fr 1fr; }
   .amountRow > :first-child { grid-column: 1 / -1; }
 }
+
+/* ── Result actions, restore banner, print ── */
+.actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.restored { font-size: 13px; line-height: 1.5; padding: 9px 12px; border-radius: 4px; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+/* „Печати / PDF" prints only the calculator (browser → Save as PDF). */
+@media print {
+  :global(body *) { visibility: hidden; }
+  .page, .page * { visibility: visible; }
+  .page { position: absolute; left: 0; top: 0; width: 100%; max-width: none; padding: 0; }
+  .noPrint, .remove, .restored { display: none !important; }
+  .panel { border-color: #ccc; break-inside: avoid; }
+}

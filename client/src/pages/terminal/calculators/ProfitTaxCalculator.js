@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import TerminalShell from '../../../components/terminal/TerminalShell';
+import { CalculatorShell, useCalculatorSurface } from './calculatorSurface';
 import {
   calculateProfitTax,
   PROFIT_TAX_RATE,
@@ -39,7 +39,7 @@ const EMPTY = Object.fromEntries(
   ['income', 'expenses', ...NON_RECOGNISED.map((x) => x.key), ...REDUCTIONS.map((x) => x.key)].map((k) => [k, ''])
 );
 
-export default function ProfitTaxCalculator() {
+export default function ProfitTaxCalculator({ surface = 'terminal' }) {
   const [v, setV] = useState(EMPTY);
   const [copied, setCopied] = useState(false);
   const set = (key) => (e) => setV((cur) => ({ ...cur, [key]: e.target.value }));
@@ -49,6 +49,14 @@ export default function ProfitTaxCalculator() {
     [v]
   );
   const hasInput = r.income > 0 || r.expenses > 0;
+  const ui = useCalculatorSurface({
+    surface,
+    toolId: 'danok-na-dobivka',
+    version: 1,
+    getInputs: () => v,
+    applyInputs: (x) => setV((cur) => ({ ...cur, ...Object.fromEntries(Object.entries(x).filter(([k]) => k in EMPTY)) })),
+    hasInput,
+  });
   const nrByKey = Object.fromEntries(r.nonRecognised.map((x) => [x.key === 'other' ? 'otherNonRecognised' : x.key, x]));
 
   const steps = [
@@ -83,17 +91,20 @@ export default function ProfitTaxCalculator() {
   const unusedReductions = r.reductions.filter((x) => x.claimed > x.used + 0.005);
 
   return (
-    <TerminalShell>
+    <CalculatorShell surface={surface} toolId="danok-na-dobivka">
       <div className={styles.page}>
-        <div>
-          <div className={styles.eyebrow}>Калкулатори</div>
-          <h1 className={styles.title}>Данок на добивка</h1>
-          <p className={styles.lead}>
-            Годишна пресметка на данокот на добивка ({PROFIT_TAX_RATE}%) според Законот за данокот на добивка. Внесете ги
-            приходите и расходите од Билансот на успех и трошоците што законот не ги признава — калкулаторот ги применува
-            правилата за {REPRESENTATION_SHARE}% репрезентација, {DONATIONS_CAP}% донации и {SPONSORSHIP_CAP}% спонзорства.
-          </p>
-        </div>
+        {!ui.isPublic && (
+          <div>
+            <div className={styles.eyebrow}>Калкулатори</div>
+            <h1 className={styles.title}>Данок на добивка</h1>
+            <p className={styles.lead}>
+              Годишна пресметка на данокот на добивка ({PROFIT_TAX_RATE}%) според Законот за данокот на добивка. Внесете ги
+              приходите и расходите од Билансот на успех и трошоците што законот не ги признава — калкулаторот ги применува
+              правилата за {REPRESENTATION_SHARE}% репрезентација, {DONATIONS_CAP}% донации и {SPONSORSHIP_CAP}% спонзорства.
+            </p>
+          </div>
+        )}
+        {ui.restored && <div className={styles.restored}>Вашата пресметка е вратена од јавната страница — сега можете да ја испечатите или зачувате како PDF.</div>}
 
         {/* ── Income statement ── */}
         <section className={styles.panel}>
@@ -148,7 +159,10 @@ export default function ProfitTaxCalculator() {
           <section className={styles.panel}>
             <div className={styles.panelHeadRow}>
               <h2 className={styles.panelHead}>Резултат</h2>
-              <button type="button" className={styles.link} onClick={copySummary}>{copied ? 'Копирано ✓' : 'Копирај пресметка'}</button>
+              <div className={`${styles.actions} ${styles.noPrint}`}>
+                <button type="button" className={styles.link} onClick={copySummary}>{copied ? 'Копирано ✓' : 'Копирај пресметка'}</button>
+                <button type="button" className={styles.btnPrimary} onClick={ui.onPrint}>{ui.printLabel}</button>
+              </div>
             </div>
 
             <div className={styles.stats}>
@@ -214,7 +228,7 @@ export default function ProfitTaxCalculator() {
           лица, технолошки индустриски развојни зони). Пресметката е информативна.
         </p>
       </div>
-    </TerminalShell>
+    </CalculatorShell>
   );
 }
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
-import TerminalShell from '../../../components/terminal/TerminalShell';
+import { CalculatorShell, useCalculatorSurface } from './calculatorSurface';
 import {
   calculatePenaltyInterest,
   resolveSegments,
@@ -65,9 +65,10 @@ function readOverrides() {
   try { return JSON.parse(localStorage.getItem(OVERRIDES_KEY)) || {}; } catch { return {}; }
 }
 
-export default function PenaltyInterestCalculator() {
+export default function PenaltyInterestCalculator({ surface = 'terminal' }) {
   const { currentUser } = useAuth();
-  const isAdmin = currentUser?.role === 'admin';
+  // Rate overrides are a Terminal admin tool — never on the public page.
+  const isAdmin = surface === 'terminal' && currentUser?.role === 'admin';
 
   const [party, setParty] = useState('merchant');
   const [endDate, setEndDate] = useState(todayIso());
@@ -92,6 +93,20 @@ export default function PenaltyInterestCalculator() {
   }), [debts, payments, endDate, party, allocation, effectiveOverrides]);
 
   const hasInput = debts.some((d) => parseAmount(d.amount) > 0 && d.from);
+  const ui = useCalculatorSurface({
+    surface,
+    toolId: 'kaznena-kamata',
+    version: 1,
+    getInputs: () => ({ party, endDate, allocation, debts, payments }),
+    applyInputs: (x) => {
+      if (x.party) setParty(x.party);
+      if (x.endDate) setEndDate(x.endDate);
+      if (x.allocation) setAllocation(x.allocation);
+      if (Array.isArray(x.debts) && x.debts.length) setDebts(x.debts);
+      if (Array.isArray(x.payments)) setPayments(x.payments);
+    },
+    hasInput,
+  });
 
   // ── list editing ──
   const update = (setter) => (id, key, value) =>
@@ -156,16 +171,19 @@ export default function PenaltyInterestCalculator() {
   const t = result.totals;
 
   return (
-    <TerminalShell>
+    <CalculatorShell surface={surface} toolId="kaznena-kamata">
       <div className={styles.page}>
-        <div>
-          <div className={styles.eyebrow}>Калкулатори</div>
-          <h1 className={styles.title}>Казнена камата</h1>
-          <p className={styles.lead}>
-            Законска казнена камата на долг во денари (чл. 266-а, 266-б и 266-в од Законот за облигационите
-            односи), по полугодишните референтни стапки на НБРМ. Внесете ги долговите и уплатите — пресметката е веднаш.
-          </p>
-        </div>
+        {!ui.isPublic && (
+          <div>
+            <div className={styles.eyebrow}>Калкулатори</div>
+            <h1 className={styles.title}>Казнена камата</h1>
+            <p className={styles.lead}>
+              Законска казнена камата на долг во денари (чл. 266-а, 266-б и 266-в од Законот за облигационите
+              односи), по полугодишните референтни стапки на НБРМ. Внесете ги долговите и уплатите — пресметката е веднаш.
+            </p>
+          </div>
+        )}
+        {ui.restored && <div className={styles.restored}>Вашата пресметка е вратена од јавната страница — сега можете да ја испечатите или зачувате како PDF.</div>}
 
         {/* ── Parameters ── */}
         <section className={styles.panel}>
@@ -290,7 +308,10 @@ export default function PenaltyInterestCalculator() {
             <div className={styles.panelHeadRow}>
               <h2 className={styles.panelHead}>Резултат</h2>
               {result.debts && (
-                <button type="button" className={styles.link} onClick={copySummary}>{copied ? 'Копирано ✓' : 'Копирај пресметка'}</button>
+                <div className={`${styles.actions} ${styles.noPrint}`}>
+                  <button type="button" className={styles.link} onClick={copySummary}>{copied ? 'Копирано ✓' : 'Копирај пресметка'}</button>
+                  <button type="button" className={styles.btnPrimary} onClick={ui.onPrint}>{ui.printLabel}</button>
+                </div>
               )}
             </div>
 
@@ -373,7 +394,7 @@ export default function PenaltyInterestCalculator() {
           стапката е EURIBOR + 10 / + 8 п.п. (чл. 266-а ст. 2). Пресметката е информативна.
         </p>
       </div>
-    </TerminalShell>
+    </CalculatorShell>
   );
 }
 

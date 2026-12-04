@@ -1,0 +1,148 @@
+import { useEffect } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import PublicLayout from '../../../components/website/PublicLayout';
+import SEOHelmet from '../../../components/seo/SEOHelmet';
+import { webPage, breadcrumbList, faqPage } from '../../../components/seo/schemaGraph';
+import { useAuth } from '../../../contexts/AuthContext';
+import { HUB } from '../../../data/publicTools';
+import { GROUPS, PEEKS, findPeek, peekPath, LHC_DEFAULT_GETS } from '../../../data/publicCatalog';
+import { PEEK_SAMPLES } from '../../../data/peekSamples';
+import { PEEK_CONTENT, GROUP_HOW } from '../../../data/toolContent';
+import { trackTool } from '../../../lib/toolEvents';
+import styles from './PublicTools.module.css';
+
+const PART = { video: 'видео', reading: 'материјал', quiz: 'тест', infographic: 'инфографик', download: 'преземање' };
+
+/**
+ * /alatki/<group>/<slug> — a „peek" at a Terminal tool: what it is, what it covers
+ * (areas + a few real sample questions, read-only) and what you get. Using it
+ * needs a free account: „Започни" → signup → straight to the tool.
+ */
+export default function PeekPage() {
+  const { group, slug } = useParams();
+  const { currentUser } = useAuth();
+  const p = findPeek(group, slug);
+  useEffect(() => { if (p) trackTool(p.group, 'view', { once: false }); }, [p]);
+  if (!p) return <Navigate to={GROUPS.find((g) => g.id === group)?.path || HUB.path} replace />;
+
+  const g = GROUPS.find((x) => x.id === p.group);
+  const c = PEEK_CONTENT[`${p.group}/${p.slug}`] || {};
+  const how = c.how || GROUP_HOW[p.group] || [];
+  const s = p.sample ? PEEK_SAMPLES[p.sample] : null;
+  const course = p.course ? PEEK_SAMPLES.courses[p.course] : null;
+  const gets = p.gets || (p.group === 'usoglasenost' ? LHC_DEFAULT_GETS : []);
+  const startHref = currentUser ? p.terminalPath : `/login?mode=register&tool=${p.group}&redirect=${encodeURIComponent(p.terminalPath)}`;
+  const title = `${p.title} — ${g.label} · Nexa`;
+  const description = `${p.line} ${s ? `${s.count} прашања. ` : ''}Погледнете што содржи; користењето е бесплатно по регистрација.`;
+  const siblings = PEEKS.filter((x) => x.group === p.group && x !== p).slice(0, 8);
+  const start = (
+    <Link to={startHref} className={styles.cta} onClick={() => trackTool(p.group, 'gate', { once: false })}>
+      {currentUser ? 'Отвори во Терминалот' : (course ? 'Започни го курсот — бесплатна регистрација' : 'Започни — бесплатна регистрација')}
+    </Link>
+  );
+
+  return (
+    <PublicLayout>
+      <SEOHelmet
+        title={title}
+        description={description}
+        canonical={peekPath(p)}
+        locale="mk_MK"
+        jsonLd={[
+          webPage({ url: `https://nexa.mk${peekPath(p)}`, name: title, description }),
+          breadcrumbList([['Nexa', '/'], ['Алатки', HUB.path], [g.label, g.path], [p.title, peekPath(p)]]),
+          ...(c.faq?.length ? [faqPage(c.faq)] : []),
+        ]}
+      />
+      <section className={styles.wrap}>
+        <div className={styles.container}>
+          <nav className={styles.crumbs} aria-label="Патека">
+            <Link to="/">Nexa</Link> / <Link to={HUB.path}>Алатки</Link> / <Link to={g.path}>{g.label}</Link> / <span>{p.title}</span>
+          </nav>
+          <header className={styles.head}>
+            <h1 className={styles.h1}>{p.title}</h1>
+            <p className={styles.lead}>{p.line}</p>
+            <p className={styles.gate}>
+              {[p.subtitle, s && `${s.count} прашања`, s?.poolCount && `од база од ${s.poolCount}`, course && `${course.modules.length} модули`].filter(Boolean).join(' · ')}
+              {' · '}Ова е преглед — за да ја користите алатката, потребна е бесплатна регистрација.
+            </p>
+          </header>
+          {start}
+
+          {c.about?.length > 0 && (
+            <section className={styles.prose}>
+              <h2>За што служи</h2>
+              {c.about.map((x) => <p key={x.slice(0, 40)}>{x}</p>)}
+              {c.who && <p><strong>Наменета за:</strong> {c.who}</p>}
+            </section>
+          )}
+
+          {s?.areas?.length > 0 && (
+            <section className={styles.prose}>
+              <h2>Што проверува</h2>
+              <ul className={styles.docList}>{s.areas.map((a) => <li key={a}>{a}</li>)}</ul>
+            </section>
+          )}
+
+          {s?.samples?.length > 0 && (
+            <section className={styles.prose}>
+              <h2>Пример прашања</h2>
+              <ol className={styles.samples}>{s.samples.map((q) => <li key={q}>{q}</li>)}</ol>
+              <p className={styles.small}>Ова се {s.samples.length} од {s.poolCount || s.count} прашања. Прашањата се прилагодуваат на Вашата фирма во Терминалот.</p>
+            </section>
+          )}
+
+          {course && (
+            <section className={styles.prose}>
+              <h2>Содржина на курсот</h2>
+              <ol className={styles.samples}>
+                {course.modules.map((m) => (
+                  <li key={m.title}>
+                    {m.title}
+                    {m.parts.length > 0 && <span className={styles.small}> — {[...new Set(m.parts)].map((x) => PART[x] || x).join(', ')}</span>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {how.length > 0 && (
+            <section className={styles.prose}>
+              <h2>Како функционира</h2>
+              <ol>{how.map((x) => <li key={x}>{x}</li>)}</ol>
+            </section>
+          )}
+
+          {gets.length > 0 && (
+            <section className={styles.prose}>
+              <h2>Што добивате</h2>
+              <ul>{gets.map((x) => <li key={x}>{x}</li>)}</ul>
+              {start}
+            </section>
+          )}
+
+          {c.faq?.length > 0 && (
+            <section className={styles.prose}>
+              <h2>Најчести прашања</h2>
+              {c.faq.map((f) => (
+                <details key={f.q} className={styles.faq}>
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </section>
+          )}
+
+          {siblings.length > 0 && (
+            <section className={styles.prose}>
+              <h2>Други: {g.label}</h2>
+              <ul className={styles.docList}>{siblings.map((x) => <li key={peekPath(x)}><Link to={peekPath(x)}>{x.title}</Link></li>)}</ul>
+            </section>
+          )}
+
+          <p className={styles.note}>Алатките се информативни и не се правен, даночен или стручен совет за Вашиот конкретен случај.</p>
+        </div>
+      </section>
+    </PublicLayout>
+  );
+}

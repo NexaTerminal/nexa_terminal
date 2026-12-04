@@ -1031,6 +1031,11 @@ function registerRoutes() {
     /^\/newsletter-ads\/.*$/,
     '/admin/newsletter-ads',
     /^\/admin\/newsletter-ads\/.*$/,
+    // Најди странски работници (JWT protected; header auth, not CSRF-exploitable)
+    '/foreign-workers',
+    /^\/foreign-workers\/.*$/,
+    '/admin/foreign-workers',
+    /^\/admin\/foreign-workers\/.*$/,
     // Nexa 3.0 — Inquiry Board (manual model)
     '/inquiries',
     /^\/inquiries\/.*$/,
@@ -1215,6 +1220,18 @@ function registerRoutes() {
     console.log('✅ Inquiry Board routes loaded successfully');
   } catch (error) {
     console.error('❌ Inquiry Board routes error:', error.message);
+  }
+
+  // Најди странски работници — immigration.mk worker registrations, auto-ingested
+  // via Resend inbound (services/foreignWorkerIngestService.js). Open to every
+  // logged-in user (no subscription gate).
+  try {
+    const foreignWorkers = require('./routes/foreignWorkers');
+    app.use('/api/foreign-workers', foreignWorkers);
+    app.use('/api/admin/foreign-workers', foreignWorkers.admin);
+    console.log('✅ Foreign workers routes loaded successfully');
+  } catch (error) {
+    console.error('❌ Foreign workers routes error:', error.message);
   }
 
   // Admin-only on-demand database backup ("fire up backup" -> downloads a .zip).

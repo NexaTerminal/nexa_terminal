@@ -16,6 +16,7 @@ const emailService = require('./emailService');
 const inquiryEmailExtractor = require('./inquiryEmailExtractor');
 const InquiriesService = require('./inquiriesService');
 const inquiryEmails = require('../emails/inquiryEmails');
+const foreignWorkerIngest = require('./foreignWorkerIngestService');
 
 const APP_URL = () => process.env.CLIENT_URL || process.env.APP_URL || 'https://nexa.mk';
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
@@ -86,11 +87,24 @@ async function processReceivedEvent(emailId, db) {
   const res = await resend.emails.receiving.get(emailId);
   const mail = res?.data || res;
   if (!mail) throw new Error('received email not found');
+
+  const from = addrOf(mail.from);
+  const subject = mail.subject || '';
+  // immigration.mk worker/agency registrations → „Најди странски работници"
+  // (structured listing), never the AI inquiry board.
+  if (foreignWorkerIngest.isForeignWorkerMail({ from, subject, kindHeader: headerValue(mail, 'X-Nexa-Kind') })) {
+    return foreignWorkerIngest.ingestMail(db, {
+      messageId: mail.id || emailId,
+      bodyText: mail.text || bodyOf(mail),
+      createdAt: mail.created_at,
+    });
+  }
+
   return processInboundEmail({
     messageId: mail.id || emailId,
-    from: addrOf(mail.from),
+    from,
     replyTo: addrOf(mail.reply_to) || headerValue(mail, 'Reply-To'),
-    subject: mail.subject || '',
+    subject,
     bodyText: bodyOf(mail),
   }, db);
 }
@@ -109,7 +123,7 @@ async function fetchAndProcessRecent(db) {
     return { ok: false, error: e.message };
   }
 
-  const counts = { posted: 0, skipped_sender: 0, no_contact: 0, duplicate: 0, failed: 0 };
+  const counts = { posted: 0, worker_posted: 0, skipped_sender: 0, no_contact: 0, duplicate: 0, failed: 0 };
   for (const item of (Array.isArray(list) ? list : [])) {
     const from = addrOf(item.from);
     if (!cfg.isAllowedSender(from)) { counts.skipped_sender += 1; continue; }

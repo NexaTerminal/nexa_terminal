@@ -74,6 +74,7 @@ import ManageUpdates from './pages/terminal/admin/ManageUpdates';
 import MarketingHub from './pages/terminal/MarketingHub';
 import NewsletterAdBookingsPage from './pages/terminal/admin/NewsletterAdBookings';
 import LeadsPage from './pages/terminal/Leads';
+import ForeignWorkers from './pages/terminal/ForeignWorkers';
 import TopicsQAPage from './pages/terminal/TopicsQA';
 import FairPage from './pages/terminal/Fair';
 import SourcingRequestPage from './pages/terminal/SourcingRequest';
@@ -363,6 +364,8 @@ function App() {
       <Route path="/terminal/contracts/:id" element={<PrivateRoute><VerificationRequired><ContractDetail /></VerificationRequired></PrivateRoute>} />
       <Route path="/terminal/contracts/:id/edit" element={<PrivateRoute><VerificationRequired><ContractForm /></VerificationRequired></PrivateRoute>} />
       {/* Вработени — HR module (employee registry + leave + reminders) */}
+      {/* Најди странски работници — open to every logged-in user (no verification gate) */}
+      <Route path="/terminal/stranski-rabotnici" element={<PrivateRoute><ForeignWorkers /></PrivateRoute>} />
       <Route path="/terminal/employees" element={<PrivateRoute><VerificationRequired><Employees /></VerificationRequired></PrivateRoute>} />
       <Route path="/terminal/employees/new" element={<PrivateRoute><VerificationRequired><EmployeeForm /></VerificationRequired></PrivateRoute>} />
       <Route path="/terminal/employees/:id" element={<PrivateRoute><VerificationRequired><EmployeeDetail /></VerificationRequired></PrivateRoute>} />

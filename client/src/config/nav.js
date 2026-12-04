@@ -56,6 +56,9 @@ const proDocuments = {
 // assessment, and a shortcut into the labour-law document category.
 const employees   = { key: 'employees', icon: 'people', label: 'Вработени', path: '/terminal/employees' };
 const labourDocs  = { key: 'labour-docs', icon: 'doc', label: 'Работни односи', path: '/terminal/documents?cat=labourLaw' };
+// „Најди странски работници" — worker/agency registrations from immigration.mk,
+// auto-published (anonymized); a company requests the contact by email.
+const foreignWorkers = { key: 'foreign-workers', icon: 'globe', label: 'Најди странски работници', path: '/terminal/stranski-rabotnici' };
 
 const contracts = {
   key: 'contracts', icon: 'inbox', label: 'Договори',
@@ -165,7 +168,7 @@ const smbSections = [
   },
   {
     key: 'human-resources', label: 'Човечки ресурси',
-    items: [employees, characterCheck, interviews, labourDocs]
+    items: [employees, foreignWorkers, characterCheck, interviews, labourDocs]
   },
   {
     key: 'procurement', label: 'Набавки',

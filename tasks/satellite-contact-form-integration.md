@@ -91,3 +91,15 @@ it goes **To the visitor**, and does not affect the Nexa integration.
   `skipped_sender`.
 </content>
 </invoke>
+
+---
+
+### Exception: immigration.mk worker registrations (`api/workers.ts`)
+Worker/agency registrations from `/…/work-in-north-macedonia` do **not** go to the inquiry
+board. They are sent From `noreply@immigration.mk` To `leads@duezoru.resend.app` (+ copy to
+info@nexa.mk) with header `X-Nexa-Kind: foreign-worker`, subject `[Workers] …`, and a JSON
+block between `---NEXA-WORKER-JSON---` markers. Nexa routes them in
+`inquiryIngestService.processReceivedEvent` → `foreignWorkerIngestService` → collection
+`foreign_worker_listings`, shown in Terminal → Човечки ресурси → „Најди странски работници"
+(`/terminal/stranski-rabotnici`). A company that requests a contact gets it by email and the
+listing becomes `taken`. Option keys must stay in sync with `server/constants/foreignWorkerEnums.js`.

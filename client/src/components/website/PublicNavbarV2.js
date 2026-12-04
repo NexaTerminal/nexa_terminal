@@ -28,7 +28,6 @@ export default function PublicNavbarV2() {
   const checks = isLeadsStorefront() ? [] : [
     { to: '/test-biznis', label: 'Каков бизнис ми одговара?', sub: 'Претприемач или вработен, таленти и насоки за бизнис' },
     { to: '/procenka-biznis', label: 'Колку вреди мојот бизнис?', sub: 'Индикативна проценка на вредноста во опсег од–до' },
-    { to: '/kalkulator-plata', label: 'Калкулатор бруто – нето плата', sub: 'Придонеси, данок и каде оди секој денар' },
   ];
   const [checksOpen, setChecksOpen] = useState(false);
   const checksRef = useRef(null);

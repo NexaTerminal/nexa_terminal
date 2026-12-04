@@ -13,7 +13,6 @@ import Proverka from './pages/website/Proverka';
 import EmployerBadgeCheck from './pages/website/EmployerBadgeCheck';
 import BusinessTest from './pages/website/BusinessTest';
 import BusinessValuation from './pages/website/BusinessValuation';
-import SalaryCalculator from './pages/website/SalaryCalculator';
 import BusinessTestShared from './pages/website/BusinessTestShared';
 import BadgeVerify from './pages/website/BadgeVerify';
 import PublicProfile from './pages/website/PublicProfile';
@@ -29,6 +28,9 @@ import CharacterAssessments from './pages/terminal/CharacterAssessments';
 import InterviewForm from './pages/website/InterviewForm';
 import Interviews from './pages/terminal/Interviews';
 import ProcurementRegister from './pages/terminal/ProcurementRegister';
+import PenaltyInterestCalculator from './pages/terminal/calculators/PenaltyInterestCalculator';
+import ProfitTaxCalculator from './pages/terminal/calculators/ProfitTaxCalculator';
+import SalaryCalculator from './pages/terminal/calculators/SalaryCalculator';
 import Accountants from './pages/website/Accountants';
 import ContactPublic from './pages/website/Contact';
 import ForgotPassword from './pages/website/ForgotPassword';
@@ -292,7 +294,8 @@ function App() {
       <Route path="/test-biznis" element={<BusinessTest />} />
       <Route path="/test-biznis/r/:code" element={<BusinessTestShared />} />
       <Route path="/procenka-biznis" element={<BusinessValuation />} />
-      <Route path="/kalkulator-plata" element={<SalaryCalculator />} />
+      {/* Salary calculator moved into the terminal (Калкулатори); old public link redirects. */}
+      <Route path="/kalkulator-plata" element={<Navigate to="/terminal/kalkulatori/plata" replace />} />
       <Route path="/badge/:token" element={<BadgeVerify />} />
       <Route path="/f/:slug" element={<PublicProfile />} />
       <Route path="/karakter/:token" element={<CharacterAssessment />} />
@@ -346,6 +349,9 @@ function App() {
       <Route path="/terminal/interviews/scan" element={<PrivateRoute><Interviews type="scan" /></PrivateRoute>} />
       <Route path="/terminal/interviews/exit" element={<PrivateRoute><Interviews type="exit" /></PrivateRoute>} />
       <Route path="/terminal/nabavki" element={<PrivateRoute><ProcurementRegister /></PrivateRoute>} />
+      <Route path="/terminal/kalkulatori/plata" element={<PrivateRoute><SalaryCalculator /></PrivateRoute>} />
+      <Route path="/terminal/kalkulatori/kaznena-kamata" element={<PrivateRoute><PenaltyInterestCalculator /></PrivateRoute>} />
+      <Route path="/terminal/kalkulatori/danok-na-dobivka" element={<PrivateRoute><ProfitTaxCalculator /></PrivateRoute>} />
       <Route path="/terminal/documents" element={<PrivateRoute><VerificationRequired><DocumentGen /></VerificationRequired></PrivateRoute>} />
       {/* Договори — Contract Management System (master-plan Phase 2) */}
       <Route path="/terminal/contracts" element={<PrivateRoute><VerificationRequired><Contracts /></VerificationRequired></PrivateRoute>} />

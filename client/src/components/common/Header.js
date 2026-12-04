@@ -253,6 +253,11 @@ const Header = ({ isTerminal = false }) => {
             { path: '/terminal/contracts',         label: 'Мои договори' },
             { path: '/terminal/contract-analysis', label: 'Анализа на договор' }
           ]},
+        { key: 'calculators', label: 'Калкулатори', children: [
+            { path: '/terminal/kalkulatori/plata', label: 'Бруто – нето плата' },
+            { path: '/terminal/kalkulatori/kaznena-kamata', label: 'Казнена камата' },
+            { path: '/terminal/kalkulatori/danok-na-dobivka', label: 'Данок на добивка' }
+          ]},
         { key: 'legal-ai',   label: 'AI Тим', path: '/terminal/ai-team' },
         { key: 'screening',  label: 'Проверки', children: [
             { path: '/terminal/legal-screening', label: 'Правна' },

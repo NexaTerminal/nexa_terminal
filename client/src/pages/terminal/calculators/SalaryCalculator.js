@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import PublicLayout from '../../components/website/PublicLayout';
-import SEOHelmet from '../../components/seo/SEOHelmet';
-import { PARAMS, fromGross, fromNet } from './salaryCalc';
+import TerminalShell from '../../../components/terminal/TerminalShell';
+import { PARAMS, fromGross, fromNet } from '../../../lib/salaryCalc';
 import s from './SalaryCalculator.module.css';
 
 /**
- * „Бруто – нето плата" calculator (/kalkulator-plata). Calculated in the browser — nothing is sent
+ * „Бруто – нето плата" calculator (/terminal/kalkulatori/plata; was public /kalkulator-plata). Calculated in the browser — nothing is sent
  * or stored. Pie chart shows where every denar of the gross salary goes.
  */
 const COLORS = { net: '#1e4db7', pio: '#f59e0b', health: '#10b981', unemp: '#8b5cf6', injury: '#ec4899', tax: '#64748b' };
@@ -55,18 +54,12 @@ export default function SalaryCalculator() {
   const per100 = r.gross > 0 ? Math.round((r.net / r.gross) * 100) : 0;
 
   return (
-    <PublicLayout>
-      <SEOHelmet
-        title="Калкулатор бруто – нето плата 2026 · Nexa"
-        description="Пресметајте нето од бруто плата (и обратно) со сите придонеси и данок за 2026 во Македонија — со графикон каде оди секој денар од платата."
-        canonical="/kalkulator-plata"
-        locale="mk_MK"
-      />
-      <section className={`nx-section ${s.wrap}`}>
-        <div className="nexa-container">
+    <TerminalShell>
+      <section className={s.wrap}>
+        <div>
           <header className={s.head}>
-            <span className={s.eyebrow}>Бесплатно · без регистрација · стапки за {PARAMS.period}</span>
-            <h1 className={s.title}>Калкулатор бруто – нето плата</h1>
+            <span className={s.eyebrow}>Калкулатори · стапки за {PARAMS.period}</span>
+            <h1 className={s.title}>Бруто – нето плата</h1>
             <p className={s.lead}>Внесете бруто или нето плата и видете ги сите придонеси, данокот и каде оди секој денар.</p>
           </header>
 
@@ -136,10 +129,10 @@ export default function SalaryCalculator() {
 
           <aside className={s.footer}>
             <p>Пресметката е според Законот за придонеси од задолжително социјално осигурување и Законот за данок на личен доход, со стапките што ги објави УЈП за {PARAMS.period} (вкупно 28% придонеси, лично ослободување {den(PARAMS.exemption)}, просечна плата {den(PARAMS.avgSalary)}). Информативно — не е даночен совет. Ништо не се испраќа ниту зачувува.</p>
-            <p>Вработувате? Во Nexa ги имате договорот за вработување и другите документи за вработените. <Link to="/login?mode=register&redirect=/terminal">Отворете бесплатна сметка →</Link></p>
+            <p>Вработувате? Договорот за вработување и другите документи за вработените се во <Link to="/terminal/documents?cat=labourLaw">Работни односи →</Link></p>
           </aside>
         </div>
       </section>
-    </PublicLayout>
+    </TerminalShell>
   );
 }

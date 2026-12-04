@@ -75,6 +75,16 @@ const proConversations = { key: 'pro-conversations', icon: 'inbox', label: 'Ра
 // (remove) an open request from here. Requests auto-publish, so this is for cleanup.
 const adminRequests = { key: 'admin-requests', icon: 'inbox', label: 'Сите барања', path: '/terminal/admin-user/requests', visible: (user) => user?.role === 'admin' };
 
+// Калкулатори — client-side legal/financial calculators (nothing stored).
+const calculators = {
+  key: 'calculators', icon: 'calc', label: 'Калкулатори',
+  children: [
+    { path: '/terminal/kalkulatori/plata', label: 'Бруто – нето плата' },
+    { path: '/terminal/kalkulatori/kaznena-kamata', label: 'Казнена камата' },
+    { path: '/terminal/kalkulatori/danok-na-dobivka', label: 'Данок на добивка' }
+  ]
+};
+
 const screening = {
   key: 'screening', icon: 'check', label: 'Проверки',
   children: [
@@ -151,7 +161,7 @@ const smbSections = [
   },
   {
     key: 'administration', label: 'Администрација',
-    items: [documents, contracts, adminRequests, screening]
+    items: [documents, contracts, calculators, adminRequests, screening]
   },
   {
     key: 'human-resources', label: 'Човечки ресурси',
@@ -184,7 +194,7 @@ const proSections = [
   },
   {
     key: 'pro-tools', label: 'Алатки',
-    items: [proDocuments, contractAnalysis, cases, legalScreening, characterCheck, interviews]
+    items: [proDocuments, contractAnalysis, cases, calculators, legalScreening, characterCheck, interviews]
   },
   {
     key: 'education-sec', label: 'Едукација',

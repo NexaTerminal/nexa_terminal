@@ -5,8 +5,9 @@
 > **Part II** is the go-to-market brief (positioning, funnel, messaging, hard constraints).
 > Where they overlap, Part I is the technical source of truth and Part II is the marketing framing.
 >
-> **Last updated: 2026-11-22 (rev 4).** Rev 4 replaces the Sept 2026 model (public €15/€39
-> prices + 8-day trial), which is **no longer true** — see §2 and §17 for what changed.
+> **Last updated: 2026-12-04 (rev 5).** Rev 5 adds the terminal **Калкулатори** (§5.16) and moves
+> the salary calculator off the public site — see §18. Rev 4 replaced the Sept 2026 model (public
+> €15/€39 prices + 8-day trial), which is **no longer true** — see §2 and §17.
 
 ---
 
@@ -120,7 +121,8 @@ transitively from the parent.
 **SMB (Basic) sidebar:**
 - **Контролна табла**
 - **Администрација** — Документи (Автоматизирани документи · Мои шаблони) · Договори (Мои договори ·
-  Анализа на договор) · Проверки (Правна · HR и Оперативна · Сајбер безбедност)
+  Анализа на договор) · **Калкулатори** (Бруто – нето плата · Казнена камата · Данок на добивка) ·
+  Проверки (Правна · HR и Оперативна · Сајбер безбедност)
 - **Човечки ресурси** — Вработени · Проценка на карактер · Интервјуа (Интервју скен · Излезно интервју) · Работни односи
 - **Набавки** — Барање за понуди · Регистар на набавки
 - **Маркетинг и раст** — Маркетинг проверка · Банер во билтенот (Клиенти and Виртуелен саем: admin only)
@@ -128,8 +130,8 @@ transitively from the parent.
 - **AI Тим**
 
 **Pro (lawyer) sidebar:** Разговори · Случаи · Теми · Блог · Потенцијални клиенти, then **Алатки**
-(Документи incl. Клиентски профили · Анализа на договор · Предмети · Правна проверка · Проценка на
-карактер · Интервјуа), Едукација, AI Тим. The Pro dashboard is the **Case Desk** (`ProHome.js`).
+(Документи incl. Клиентски профили · Анализа на договор · Предмети · Калкулатори · Правна проверка ·
+Проценка на карактер · Интервјуа), Едукација, AI Тим. The Pro dashboard is the **Case Desk** (`ProHome.js`).
 
 **Header (everyone):** Мој профил · Податоци за фирма · Мои податоци · Сметка, plus the notification
 bell. **Corner messaging bar** (bottom-right, all terminal pages): AI characters and Pro conversations
@@ -403,6 +405,69 @@ as docked chat windows.
 Users and subscriptions, Pro cap per city, promo codes, blogs (incl. newsletter unlock links),
 feed posts drafted in a character's voice, inquiries (paste-assist), all Pro requests, Topics
 worklist, newsletter banners, Proverka funnel analytics, chatbot management, per-user activity log.
+On the Казнена камата calculator the admin alone sees inputs for NBRM rates not yet in the code (§5.16).
+
+### 5.16 Калкулатори (calculators)
+
+Under **Администрација** (SMB) and **Алатки** (Pro), at `/terminal/kalkulatori/*`. Logged-in users
+only, Macedonian only. **Everything is calculated in the browser — nothing is sent to the server or
+stored in MongoDB.** Each result has a step-by-step breakdown that cites the article of the law.
+
+- **Why:** owners, accountants and lawyers do these calculations every week, usually in a borrowed
+  Excel file. A correct calculator that cites the law is a daily reason to open the Terminal, and it
+  feeds the AI team (Дина for tax, Лекс for debt collection).
+
+**Бруто – нето плата** — `/terminal/kalkulatori/plata` (moved from the public `/kalkulator-plata`,
+which now redirects here).
+- Gross → net or net → gross. Shows each contribution (28% in total), the personal allowance, 10%
+  personal income tax, and a pie chart of where every denar goes. Quick buttons for the minimum and
+  average salary; a warning below the minimum wage; the contribution ceiling of 16 average salaries.
+- Rates and parameters: `client/src/lib/salaryCalc.js` (`PARAMS`) — update them when УЈП publishes
+  new ones.
+
+**Казнена камата** (statutory penalty interest, чл. 266-а, 266-б, 266-в ЗОО) —
+`/terminal/kalkulatori/kaznena-kamata`. Built from the „Казнени камати со референтни од НБРМ" Excel.
+- **Inputs:** contract type (trader–trader: NBRM reference rate + 10 points; at least one party not a
+  trader, and all other obligations under чл. 266-б: + 8 points); „Пресметај до" date; any number of
+  debts/invoices (description, amount, date interest starts); any number of payments (date, amount,
+  invoice or „автоматски — најстариот долг"). Both lists can be pasted straight from Excel.
+- **Rules:** simple interest, never compounded — amount × rate × days / 36,500 (36,600 in a leap
+  year), split at every half-year, payment and due date. 2020 state-of-emergency decree for
+  03.04–30.06.2020 (+ 5 / + 4 points). Interest stops when unpaid interest reaches the principal
+  (чл. 266-а ст. 8). Days run from the start date and exclude the payment / end day (01.01–01.07 =
+  181 days), so a payment never double-counts a day.
+- **Payments:** toggle between „прво на главнината" (default — the invoice is reduced first) and
+  „прво на каматата" (the legal order: costs → interest → principal). Overpayment is reported.
+- **Output:** totals (principal, paid, interest, unpaid principal, unpaid interest, total to collect),
+  a per-invoice table (period, days, base, reference rate, rate, interest), how each payment was
+  split, and „Копирај пресметка" — a text version for a lawsuit or reminder letter.
+- **Rates:** `client/src/config/penaltyInterestRates.js` — half-year NBRM rates from 2010 to the second
+  half of 2026, then `ref: null` placeholders to 2032. **Every 2 January and 1 July** the admin puts the
+  newly published rate into the next placeholder (by hand, in code, by choice). Until then, the admin
+  alone sees inputs for the missing half-years on the page; those values live only in the admin's
+  browser (`localStorage`). Other users get a clear „стапката уште не е објавена" message instead of
+  a wrong number. Only MKD — foreign-currency debts (EURIBOR, чл. 266-а ст. 2) are not supported.
+- Engine: `client/src/lib/penaltyInterest.js`. Verified to the denar against the Excel.
+
+**Данок на добивка** (corporate profit tax) — `/terminal/kalkulatori/danok-na-dobivka`. Based on the
+Закон за данокот на добивка, consolidated text „Сл. весник на РСМ" 199/2023 (УЈП lists it as the
+current version, in force from 25.09.2023).
+- **Inputs:** total income and expenses from the income statement; the common non-recognised expenses
+  entered at their full booked amount — representation (90% added back, чл. 9 т. 8), donations (only
+  above 5% of income), sponsorships (only above 3%), fines / penalties / penalty interest, personal or
+  unrelated costs, other; optional base reductions — dividends (чл. 18), carried-forward loss
+  (чл. 19), reinvested profit (чл. 28); reductions of the tax itself — fiscal devices (чл. 30), tax
+  paid abroad (чл. 37); advance payments made.
+- **Output:** a step table from income to tax base, tax at 10% (чл. 2), amount to pay or overpaid
+  (чл. 41), next year's monthly advance (1/12, чл. 40), filing and payment deadlines, and „Копирај
+  пресметка". A loss shows the 3-year carry-forward note (УЈП request by 31 March). Small companies:
+  income up to 3M MKD can be exempt (чл. 32); between 3M and 6M it compares 1% of total income with
+  the profit tax (чл. 33–34).
+- Simplified on purpose — it does not cover every line of the ДБ form (transfer pricing, withholding
+  tax for foreign companies, technological-industrial zones). Engine: `client/src/lib/profitTax.js`.
+
+Shared: number input in Macedonian formats (`10.000`, `4.500,50`) via `client/src/lib/moneyInput.js`;
+styles in `client/src/pages/terminal/calculators/Calculator.module.css`.
 
 ---
 
@@ -443,13 +508,17 @@ Bilingual MK/EN (formal Вие), language via `?lang=en` or the MK/EN switch.
 | `/proverka` | Free 15-question compliance check (Google-first, optional email, per-source admin links) |
 | `/proverka-rabotodavac`, `/badge/:token` | Verified-employer funnel and public seal |
 | `/f/:slug` | Public company profile |
+| `/test-biznis` | „Каков бизнис ми одговара?" — free founder self-assessment (answers not stored) |
+| `/procenka-biznis` | „Колку вреди мојот бизнис?" — free indicative valuation as a range (nothing stored) |
+| `/kalkulator-plata` | Redirects to the terminal salary calculator (§5.16); no longer public or in the sitemap |
 | `/blog`, `/blog/:id` | Blog (members-only full text) |
 | `/contact`, `/smetkovoditeli`, `/topics`, `/employment`, `/corporate`, `/trademark`, `/residence` | Contact and topic pages |
 | `/privacy-policy`, `/terms-conditions`, `/general-conditions` | Legal |
 | `/pricing` | Redirects to `/#paketi` |
 | anything unknown | 404 page (noindex) |
 
-**Navbar:** Услуги · Блог · Контакт · MK/EN · Најава во Терминал. **Footer:** Услуги, Пакети, legal
+**Navbar:** Услуги · Проверки (Каков бизнис ми одговара? · Колку вреди мојот бизнис?) · Блог · Контакт ·
+MK/EN · Најава во Терминал. **Footer:** Услуги, Пакети, legal
 links, ecosystem sites, company details.
 
 ### SEO & GEO (search engines and AI assistants)
@@ -583,6 +652,7 @@ bcrypt, Helmet, Joi validation, PII redaction for anything shown to Pros.
 | Home plans / signup | `client/src/components/website/PlansSection.js`, `pages/website/Home.js`, `pages/website/Login.js` |
 | SEO / GEO | `client/scripts/seo-prerender.mjs`, `components/seo/SEOHelmet.js`, `schemaGraph.js`, `public/robots.txt`, `public/llms.txt` |
 | Schedulers | `server/services/*Scheduler.js` |
+| Calculators | `client/src/pages/terminal/calculators/*`, `client/src/lib/{salaryCalc,penaltyInterest,profitTax,moneyInput}.js`, `client/src/config/penaltyInterestRates.js` (NBRM rates — update 2 Jan / 1 Jul) |
 | Routes table | `client/src/App.js`, `server/server.js` |
 
 ---
@@ -627,6 +697,14 @@ business Macedonian, not translation; the Terminal interior is Macedonian-only.
 18. **Company one-page website** — the profile became a shareable mini-site (`/f/:slug`): uploaded cover +
     logo, about, offers, contact form to the company's inbox, share panel with QR code, views/messages
     stats, per-profile SEO and link previews.
+
+## 18. Change log since rev 4 (Nov 22 → Dec 4, 2026)
+
+1. **Калкулатори** in the terminal (§5.16) — Казнена камата (multi-invoice, payments, NBRM rates in
+   code with admin-only placeholders) and Данок на добивка (ЗДД 199/2023, guided). Shipped `6645ddb`.
+2. **Salary calculator moved** from the public `/kalkulator-plata` into the terminal
+   (`/terminal/kalkulatori/plata`); old URL redirects; removed from the navbar „Проверки" menu and the
+   SEO prerender/sitemap.
 
 *End of Part I.*
 
@@ -675,6 +753,8 @@ don't know what they're missing, can't fix it themselves, and have no system to 
 - **Invite a lawyer into the chat** (availability not guaranteed — say so).
 - HR: employee register with leave balances, Big Five assessment, interview scan, exit interview.
 - Contracts register with reminders, contract analysis, procurement register with re-quote reminders.
+- **Calculators:** gross–net salary, statutory penalty interest on unpaid invoices (with partial
+  payments, by NBRM half-year rates) and corporate profit tax — each citing the law.
 - **Business social network:** feed, and a **free one-page website** for the company (`nexa.mk/f/...`) —
   cover photo, logo, services, contact form straight to their inbox, share buttons and a QR code for
   business cards, visitor stats, earned badges, founding-member numbers for the first 100 profiles.
@@ -730,8 +810,8 @@ client profiles for up to 25 companies, and all the SMB tools. Group capped at 2
 
 ## 10. Quick-reference fact sheet
 
-- **Product:** free Terminal for SMBs (documents, checks, 5 AI advisers, HR, contracts, procurement,
-  business social network) + invite-only lawyer network + consulting services.
+- **Product:** free Terminal for SMBs (documents, checks, 6 AI advisers, HR, contracts, procurement,
+  calculators, business social network) + invite-only lawyer network + consulting services.
 - **Plans:** Basic free forever (nexa.mk) · Pro invite-only, 180-day free pilot, cap 20 (leads.nexa.mk).
 - **Revenue now:** consulting („Услуги"). Pro charging after the pilot.
 - **Differentiator:** a real lawyer can join the AI conversation; AI with memory + verified citations.

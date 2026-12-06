@@ -5,7 +5,10 @@
 > **Part II** is the go-to-market brief (positioning, funnel, messaging, hard constraints).
 > Where they overlap, Part I is the technical source of truth and Part II is the marketing framing.
 >
-> **Last updated: 2026-12-04 (rev 5).** Rev 5 adds the terminal **Калкулатори** (§5.16) and moves
+> **Last updated: 2026-12-06 (rev 6).** Rev 6: the public **„Алатки"** layer on nexa.mk is complete and
+> shipped (grouped bar, every document and Terminal tool previewable publicly, longer explanatory copy),
+> the MK/EN switch no longer freezes the site, and HR gains **„Најди странски работници"** — see §19.
+> Rev 5 adds the terminal **Калкулатори** (§5.16) and moves
 > the salary calculator off the public site — see §18. Rev 4 replaced the Sept 2026 model (public
 > €15/€39 prices + 8-day trial), which is **no longer true** — see §2 and §17.
 
@@ -123,7 +126,7 @@ transitively from the parent.
 - **Администрација** — Документи (Автоматизирани документи · Мои шаблони) · Договори (Мои договори ·
   Анализа на договор) · **Калкулатори** (Бруто – нето плата · Казнена камата · Данок на добивка) ·
   Проверки (Правна · HR и Оперативна · Сајбер безбедност)
-- **Човечки ресурси** — Вработени · Проценка на карактер · Интервјуа (Интервју скен · Излезно интервју) · Работни односи
+- **Човечки ресурси** — Вработени · Проценка на карактер · Интервјуа (Интервју скен · Излезно интервју) · Најди странски работници · Работни односи
 - **Набавки** — Барање за понуди · Регистар на набавки
 - **Маркетинг и раст** — Маркетинг проверка · Банер во билтенот (Клиенти and Виртуелен саем: admin only)
 - **Едукација** — Курсеви
@@ -305,6 +308,13 @@ as docked chat windows.
   интервју** (exit interview). Suggested questions tuned to industry and role (editable, text or 1–5
   rating, saveable default template), public answer page, then a transcript + AI summary emailed to
   the owner.
+- **Најди странски работници** (`/terminal/stranski-rabotnici`, open to every logged-in user) — workers,
+  groups and agencies register on immigration.mk („work in North Macedonia"); the registrations arrive by
+  Resend inbound mail and are auto-published as **anonymized listings** (filter: Поединци · Групи ·
+  Агенции). A company requests the contact, receives it by email, and the listing becomes „Преземено"
+  (one company per listing, max 5 requests per day). Admin can hide/reopen and import the last 15 days
+  from the Resend log. Why: Macedonian SMBs face a labour shortage; this turns the immigration.mk
+  satellite into a supply of workers for Nexa users.
 - **Работни односи** — shortcut to the employment documents.
 - Why: HR is where SMBs most often break the law and lose people; these tools are sticky and rare in
   this segment. Вера (AI) is connected to them.
@@ -525,22 +535,42 @@ Bilingual MK/EN (formal Вие), language via `?lang=en` or the MK/EN switch.
 | `/pricing` | Redirects to `/#paketi` |
 | anything unknown | 404 page (noindex) |
 
-**Navbar:** Услуги · Блог · Контакт · MK/EN · Најава во Терминал. Under it, on Macedonian nexa.mk pages,
-the slim **„Бесплатни алатки" strip**: Нето плата · Казнена камата · Данок на добивка · Проверка на
-усогласеност · Каков бизнис ми одговара · Вредност на бизнис · Сите алатки → (sticky on desktop, scrolls
-away on mobile; not on English pages, leads.nexa.mk, /login or respondent pages).
+**Navbar:** Услуги · Блог · Контакт · MK/EN · Најава во Терминал. Under it, the slim **„Алатки" bar**:
+Калкулатори · Документи · AI Тим · Усогласеност · Проверки · Курсеви · Во Терминалот, each with a
+dropdown of its items (desktop: hover/focus; mobile: a scrollable row, and the same groups in the burger
+menu). On English pages the bar shows English labels (Tools · Calculators · Documents · AI Team ·
+Compliance · Checks · Courses · In the Terminal). Not on leads.nexa.mk, /login or respondent pages.
+
+**Language:** MK/EN via the switch or `?lang=`; the Terminal is always Macedonian. The `/alatki` tools are
+Macedonian-only (they follow Macedonian law) — English visitors see a short „available in Macedonian
+only · Switch to Macedonian" note. (Dec 4 fix: clicking EN used to freeze every public page — two
+effects in `LanguageContext.js` fought over `?lang=`.)
 
 ### Јавни алатки — try before signup (Dec 2026)
 
 - **Why:** turn organic visitors into free users, and win search traffic with tool pages.
-- **How:** calculators give the full result without an account; the gated action is „Печати / PDF",
-  which keeps the visitor's inputs **in their own browser only** (nothing is sent to Nexa), sends them
-  through free signup (Google keeps the return link) and reopens the calculation in the Terminal
-  (`?resume=1`). No live AI for non-users (future AI page = pre-written samples only).
+- **What's public (everything in the Terminal, as a preview):**
+  - **Калкулатори** — full result free; „Печати / PDF" after signup.
+  - **Документи** — all 43 automated documents: fill in + watermarked live preview with a sample
+    company; the .docx download needs signup and the filled form reopens in the Terminal.
+  - **AI Тим** — sample conversations written in advance; a visitor's question is asked in the Terminal
+    chat after signup (no live AI for anonymous visitors).
+  - **Усогласеност / Проверки / Курсеви / Во Терминалот** — a „peek" page for every Terminal tool: the
+    areas it covers and real sample questions (from the question banks), course syllabus, how it works,
+    what you get, FAQ; „Започни" → signup → straight to that tool.
+- **Copy:** every tool, document and group page carries explanation, „who it's for", „how it works" and
+  FAQ (`client/src/data/toolContent.js`; labour-law figures checked against the ЗРО text). Tool pages
+  went from ~155 to ~330 words, document pages roughly doubled.
+- **How the gate works:** the visitor's inputs stay **in their own browser only** (nothing personal is
+  sent to Nexa; drafts expire after 24 h for documents/AI, 7 days for calculators), free signup (Google
+  keeps the return link), then the Terminal restores the draft (`?resume=1`).
 - **Tracking:** anonymous step counts per tool (`public_tool_events`, 180 days, no inputs, no IP);
   admin page „Јавни алатки — функел".
-- **Code:** `client/src/data/publicTools.js` (single source: strip, hub, pages, login line, prerender),
-  `components/website/ToolStrip.js`, `pages/website/tools/*`, `pages/terminal/calculators/calculatorSurface.js`,
+- **Code:** `client/src/data/publicTools.js` (calculators, hub, document helpers, login lines),
+  `data/publicCatalog.js` (groups + peek pages), `data/toolContent.js` (page copy), `data/peekSamples.js`
+  (generated by `client/scripts/build-public-peeks.mjs` from the question banks), `data/aiSamples.js`,
+  `lib/toolMenu.js`, `components/documents/documentSurface.js` (public document mode),
+  `components/PendingAiQuestion.js`, `components/website/ToolStrip.js`, `pages/website/tools/*`, `pages/terminal/calculators/calculatorSurface.js`,
   `lib/pendingTool.js`, `lib/toolEvents.js`, `server/routes/publicToolEvents.js`. Plan: `tasks/public-tools-plan.md`. **Footer:** Услуги, Пакети, legal
 links, ecosystem sites, company details.
 
@@ -549,7 +579,7 @@ links, ecosystem sites, company details.
 - **Why:** the site is a React app; without help, crawlers that don't run JavaScript (ChatGPT,
   Claude, Perplexity) saw an empty page, and Google saw a homepage canonical on every URL.
 - **How:** after every build, `client/scripts/seo-prerender.mjs` (plain Node, no headless browser)
-  writes a real HTML file for each of ~20 public pages with its own title, description, canonical,
+  writes a real HTML file for each public page (~20 site pages + 105 `/alatki` pages) with its own title, description, canonical,
   Open Graph image, hreflang (bilingual pages only) and JSON-LD (Organization, WebPage,
   BreadcrumbList, Service, FAQPage, SoftwareApplication), plus the page's full text for crawlers.
   It also generates `sitemap.xml` (with English alternates and images) and **`llms-full.txt`** (full
@@ -645,7 +675,9 @@ bcrypt, Helmet, Joi validation, PII redaction for anything shown to Pros.
 - The public `/contact` form posts to the HMAC-protected lead webhook and likely fails in production
   (the services form uses its own working endpoint).
 - leads.nexa.mk shares the build: crawlers without JavaScript see the nexa.mk homepage text there.
-- Many public pages outside the homepage, services and legal pages are Macedonian-only.
+- Many public pages outside the homepage, services and legal pages are Macedonian-only (the `/alatki`
+  pages say so to English visitors).
+- The public tools are new (Dec 2026): no funnel data yet on which ones convert.
 
 ---
 
@@ -736,6 +768,19 @@ business Macedonian, not translation; the Terminal interior is Macedonian-only.
    for all 14 legal checks, HR/operational, marketing, cyber, character and interview tools,
    contract analysis, the 3 courses and the main Terminal registries.
 
+## 19. Change log since rev 5 (Dec 4 → Dec 6, 2026)
+
+1. **„Најди странски работници"** under Човечки ресурси — anonymized worker/agency listings from
+   immigration.mk, contact on request (§5.9). Shipped `4d8ae0d`.
+2. **Јавни алатки shipped** (Phases 1, 2, 2b) — grouped „Алатки" bar, public calculators, all 43
+   document previews, AI Тим taste page, peek pages for every Terminal tool, funnel tracking (§7).
+3. **More copy on the /alatki pages** — explanation, „who it's for", „how it works" and FAQ everywhere
+   (`toolContent.js`), also in the prerendered HTML with FAQ JSON-LD.
+4. **MK/EN fix** — the EN click no longer freezes the public site; English visitors get English bar
+   labels and a „Macedonian only" note on the tools. Items 2–4 shipped in `bf207ef`.
+5. A black-and-white public theme was tried and **reverted** at the owner's request — the public site
+   keeps the blue brand palette.
+
 *End of Part I.*
 
 ---
@@ -798,7 +843,8 @@ client profiles for up to 25 companies, and all the SMB tools. Group capped at 2
 
 ## 6. Funnel
 
-1. **Acquisition:** `/proverka` free check, topic pages and services pages (now fully readable by Google
+1. **Acquisition:** the public **„Алатки"** (calculators, document previews, peeks of every Terminal
+   tool — 105 indexable pages), `/proverka` free check, topic pages and services pages (now fully readable by Google
    and AI assistants), satellite sites, social posts (real cases, contract-analysis demos), the employer
    badge on job ads (backlinks).
 2. **Activation:** free signup → first document / first check / first AI question / profile.
@@ -840,8 +886,9 @@ client profiles for up to 25 companies, and all the SMB tools. Group capped at 2
 
 ## 10. Quick-reference fact sheet
 
-- **Product:** free Terminal for SMBs (documents, checks, 6 AI advisers, HR, contracts, procurement,
-  calculators, business social network) + invite-only lawyer network + consulting services.
+- **Product:** free Terminal for SMBs (documents, checks, 6 AI advisers, HR incl. foreign workers,
+  contracts, procurement, calculators, business social network); everything previewable publicly at
+  nexa.mk/alatki + invite-only lawyer network + consulting services.
 - **Plans:** Basic free forever (nexa.mk) · Pro invite-only, 180-day free pilot, cap 20 (leads.nexa.mk).
 - **Revenue now:** consulting („Услуги"). Pro charging after the pilot.
 - **Differentiator:** a real lawyer can join the AI conversation; AI with memory + verified citations.

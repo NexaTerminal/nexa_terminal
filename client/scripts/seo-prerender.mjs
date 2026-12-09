@@ -252,6 +252,7 @@ ${t.explanation.map((sec) => `<section><h2>${esc(sec.h)}</h2>${sec.p.map((p) => 
 ${d.interactive && d.description ? `<section><h2>За документот</h2><p>${esc(d.description)}</p></section>` : ''}
 <section><h2>Како функционира</h2><ol>${T.DOC_PAGE.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></section>
 ${(c.explanation || []).map((sec) => `<section><h2>${esc(sec.h)}</h2>${sec.p.map((x) => `<p>${esc(x)}</p>`).join('')}</section>`).join('\n')}
+${TC.DOC_GUIDES?.[d.slug] ? `<section><h2>Водичи</h2><ul>${TC.DOC_GUIDES[d.slug].map((g) => `<li><a href="${g.href}">${esc(g.label)}</a></li>`).join('')}</ul></section>` : ''}
 ${c.faq ? `<section><h2>Најчести прашања</h2>${c.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>` : ''}
 ${sib.length ? `<section><h2>Други документи: ${esc(d.categoryTitle)}</h2><ul>${sib.map((x) => `<li><a href="${x.path}">${esc(x.name)}</a></li>`).join('')}</ul></section>` : ''}
 <p><a href="${D.path}">Сите документи</a></p>`,

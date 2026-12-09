@@ -10,7 +10,7 @@ import documentCategories from '../../../data/documentCategories.json';
 import { trackTool } from '../../../lib/toolEvents';
 import { sweepPending } from '../../../lib/pendingTool';
 import { DOCUMENT_PAGES } from './documentPages';
-import { docGroupContent, DOC_COMMON_FAQ } from '../../../data/toolContent';
+import { docGroupContent, DOC_COMMON_FAQ, DOC_GUIDES } from '../../../data/toolContent';
 import styles from './PublicTools.module.css';
 
 const DOCS = listPublicDocs(documentCategories);
@@ -106,6 +106,13 @@ export default function PublicDocumentPreview() {
               {sec.p.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
             </section>
           ))}
+
+          {DOC_GUIDES[slug] && (
+            <section className={styles.prose}>
+              <h2>Водичи</h2>
+              <ul>{DOC_GUIDES[slug].map((g) => <li key={g.href}><a href={g.href}>{g.label}</a></li>)}</ul>
+            </section>
+          )}
 
           {faq.length > 0 && (
             <section className={styles.prose}>

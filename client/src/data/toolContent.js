@@ -386,6 +386,34 @@ export const DOC_GROUP_CONTENT = {
   },
 };
 
+// ── Guides on company.nexa.mk (Nexa's company-law guide site) per document ─────
+// Shown as „Водичи" on the public document page and in its prerendered HTML.
+const CG = 'https://company.nexa.mk/mk/blog/';
+const G = {
+  register: { label: 'Како да регистрирате фирма во Северна Македонија, чекор по чекор', href: `${CG}how-to-register-company-north-macedonia` },
+  forms: { label: 'ДОО, ДООЕЛ, ПДОО и АД: која правна форма да ја изберете', href: `${CG}company-legal-forms-north-macedonia` },
+  foreigner: { label: 'Отворање компанија во Македонија за странци', href: `${CG}register-company-as-foreigner` },
+  manager: { label: 'Како да го промените управителот на фирма', href: `${CG}change-company-manager-north-macedonia` },
+  share: { label: 'Пренос и продажба на удел во фирма', href: `${CG}transfer-sale-company-share-north-macedonia` },
+  vlog: { label: 'Влог и удел: што е разликата', href: `${CG}vlog-vs-udel-north-macedonia` },
+  gdpr: { label: 'Заштита на личните податоци (ГДПР) за бизнисите', href: `${CG}gdpr-for-businesses-north-macedonia` },
+  dpo: { label: 'Дали Ви треба офицер за заштита на личните податоци?', href: `${CG}data-protection-officer-north-macedonia` },
+  cctv: { label: 'Правила за видеонадзор за бизнисите', href: `${CG}video-surveillance-rules-north-macedonia` },
+  checklist: { label: 'Годишна листа за усогласеност на фирмата', href: `${CG}company-compliance-checklist-north-macedonia` },
+  profitTax: { label: 'Данок на добивка: водич за сопственици', href: `${CG}corporate-profit-tax-north-macedonia` },
+  taxes: { label: 'Даноци за фирмите во Северна Македонија', href: `${CG}company-taxes-north-macedonia` },
+};
+export const DOC_GUIDES = {
+  'osnovanje-na-firma': [G.register, G.forms, G.foreigner],
+  'promeni-vo-firma': [G.manager, G.share, G.vlog],
+  'namaluvanje-na-osnovna-glavnina': [G.vlog, G.share],
+  'politika-za-zashtita-na-lichni-podatoci': [G.gdpr, G.dpo, G.cctv],
+  'soglasnost-za-obrabotka-na-lichni-podatoci': [G.gdpr],
+  'procedura-za-procenka-na-vlijanieto-vrz-zashtitata-na-lichnite-podatoci': [G.gdpr, G.dpo],
+  'odluka-za-usvojuvanje-na-godishnata-smetka': [G.checklist, G.profitTax],
+  'odluka-za-isplata-na-dividenda': [G.profitTax, G.taxes],
+};
+
 /** FAQ shown on every document page, after the document's own and its group's. */
 export const DOC_COMMON_FAQ = [
   { q: 'Во кој формат го добивам документот?', a: 'Во Word (.docx), за да можете да го прегледате и дополните пред потпишување. Преземањето е бесплатно по регистрација.' },

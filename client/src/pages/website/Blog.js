@@ -8,6 +8,10 @@ import { OrganizationSchema } from '../../components/seo/StructuredData';
 import api from '../../services/api';
 import { resolveBlogImage } from '../../utils/blogImage';
 import styles from '../../styles/website/Blog.module.css';
+import { PAGE_CONTENT } from '../../data/pageContent';
+import { ToolBody } from './tools/ToolHero';
+import { PageSections } from './tools/PageSections';
+import pt from './tools/PublicTools.module.css';
 
 // Category translation mapping (English -> Macedonian)
 const CATEGORY_MAP = {
@@ -302,6 +306,14 @@ export default function Blog() {
             </>
           )}
         </main>
+
+        {PAGE_CONTENT['/blog'] && (
+          <section className={pt.wrap}>
+            <div className={pt.container}>
+              <ToolBody><PageSections c={PAGE_CONTENT['/blog']} faqTitle="За блогот" /></ToolBody>
+            </div>
+          </section>
+        )}
 
         <PublicFooterV2 />
       </div>

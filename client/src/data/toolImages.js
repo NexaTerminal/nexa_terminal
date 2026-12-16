@@ -10,7 +10,7 @@
  *  - { local: '/images/x.jpg', alt }            — a photo in client/public/images
  *  - { src, alt, credit, creditUrl }            — Unsplash (hotlinked, credited)
  *
- * Keys: 'hub' · 'group:<groupId>' · 'doccat:<categoryId>' · 'doc:<slug>' · 'peek:<group>/<slug>' · 'tool:<toolId>'.
+ * Keys: 'hub' · 'page:<path>' · 'group:<groupId>' · 'doccat:<categoryId>' · 'doc:<slug>' · 'peek:<group>/<slug>' · 'tool:<toolId>'.
  * A page without its own photo falls back to its section's photo (see toolImage()).
  */
 const L = (file, alt) => ({ local: `/images/${file}`, alt });
@@ -31,6 +31,20 @@ const IMG = {
 export const TOOL_IMAGES = {
   hub: IMG.towers,
   // Groups
+  // Public pages outside /alatki (key = 'page:<path>').
+  'page:/proverka': IMG.binders,
+  'page:/proverka-rabotodavac': IMG.hiring,
+  'page:/procenka-biznis': IMG.towers,
+  'page:/test-biznis': IMG.idea,
+  'page:/contact': IMG.office,
+  'page:/smetkovoditeli': IMG.calculator,
+  'page:/blog': IMG.reading,
+  'page:/topics': IMG.files,
+  'page:/employment': IMG.hiring,
+  'page:/corporate': IMG.towers,
+  'page:/trademark': IMG.idea,
+  'page:/residence': IMG.walking,
+
   'group:kalkulatori': IMG.calculator,
   'group:dokumenti': IMG.files,
   'group:ai-tim': IMG.idea,

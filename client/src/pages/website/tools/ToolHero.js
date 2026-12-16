@@ -97,7 +97,7 @@ export function Faq({ items }) {
  */
 export function ToolBody({ aside, children }) {
   return (
-    <div className={styles.body}>
+    <div className={aside ? styles.body : styles.bodySingle}>
       <div className={styles.bodyMain}>{children}</div>
       {aside && <aside className={styles.aside}>{aside}</aside>}
     </div>

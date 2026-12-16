@@ -8,6 +8,12 @@ import BusinessTestResult from './BusinessTestResult';
 import q from './Proverka.module.css';
 import s from './BusinessTest.module.css';
 import { trackTool } from '../../lib/toolEvents';
+import { PAGE_CONTENT } from '../../data/pageContent';
+import { ToolBody } from './tools/ToolHero';
+import { PageSections, PageAside } from './tools/PageSections';
+import pt from './tools/PublicTools.module.css';
+
+const PC = PAGE_CONTENT['/test-biznis'];
 
 /**
  * „Каков бизнис ми одговара?" — public founder self-assessment (no login, everything free).
@@ -390,6 +396,16 @@ export default function BusinessTest() {
           onOpenLast={() => { setResult(lastResult); setPhase('result'); }}
           error={error}
         />
+      )}
+
+      {phase === 'intro' && PC && (
+        <section className={pt.wrap}>
+          <div className={pt.container}>
+            <ToolBody aside={<PageAside c={PC} />}>
+              <PageSections c={PC} />
+            </ToolBody>
+          </div>
+        </section>
       )}
 
       {phase !== 'intro' && (

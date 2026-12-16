@@ -5,6 +5,14 @@ import { NEXA_ORG, webPage, breadcrumbList } from '../../components/seo/schemaGr
 import Icon from '../../components/website/Icon';
 import styles from './Proverka.module.css';
 import { trackTool } from '../../lib/toolEvents';
+import { PAGE_CONTENT } from '../../data/pageContent';
+import { toolImage } from '../../data/toolImages';
+import ToolHero, { ToolBody, Checks } from './tools/ToolHero';
+import { PageSections, PageAside } from './tools/PageSections';
+import t from './tools/PublicTools.module.css';
+
+const PC = PAGE_CONTENT['/proverka'];
+const IMAGE = toolImage('page:/proverka');
 
 /**
  * „Бесплатна проверка" — public teaser compliance screening (no login).
@@ -127,39 +135,41 @@ export default function Proverka() {
           breadcrumbList([['Nexa', '/'], ['Проверка на усогласеност', '/proverka']])]}
       />
 
+      {phase === 'intro' ? (
+        <section className={t.wrap}>
+          <div className={t.container}>
+            <ToolHero
+              crumbs={[['Nexa', '/'], ['Алатки', '/alatki'], ['Бесплатна проверка']]}
+              eyebrow={PC?.eyebrow || 'Усогласеност'}
+              title="Колку е усогласена Вашата фирма?"
+              lead="15 прашања за работните односи, личните податоци, безбедноста при работа, заштитата од пожари и архивското работење — областите што инспекциите најчесто ги проверуваат. Веднаш добивате резултат и листа што Ви недостасува."
+              meta={['Бесплатно', 'Без најава', '3 минути']}
+              actions={
+                <>
+                  <button type="button" className={t.cta} onClick={() => setPhase('quiz')} disabled={!questions.length}>
+                    {questions.length ? 'Започни ја проверката →' : 'Се вчитува…'}
+                  </button>
+                  {error && <p className={styles.error}>{error}</p>}
+                </>
+              }
+              image={IMAGE}
+            />
+            <ToolBody aside={
+              <PageAside c={PC}>
+                <Checks items={[
+                  'Прашањата се засновани на конкретни членови од македонските закони.',
+                  'Резултатот е анонимен — е-пошта е потребна само ако сакате извештај.',
+                  'За секој недостаток гледате како Nexa го решава.',
+                ]} />
+              </PageAside>
+            }>
+              <PageSections c={PC} />
+            </ToolBody>
+          </div>
+        </section>
+      ) : (
       <section className={`nx-section ${styles.wrap}`}>
         <div className="nexa-container">
-
-          {phase === 'intro' && (
-            <div className={styles.intro}>
-              <span className="nx-pill">
-                <Icon name="shield" size={14} />
-                Бесплатно · без најава · 3 минути
-              </span>
-              <h1 className={styles.title}>Колку е усогласен вашиот бизнис?</h1>
-              <p className={styles.lead}>
-                15 прашања за работните односи, личните податоци, безбедноста при
-                работа, заштитата од пожари и архивското работење — областите што
-                инспекциите најчесто ги проверуваат. Веднаш добивате резултат и
-                листа што ви недостасува.
-              </p>
-              <ul className={styles.introList}>
-                <li>Прашањата се засновани на конкретни членови од македонските закони</li>
-                <li>Резултатот е анонимен — е-пошта е потребна само ако сакате извештај</li>
-                <li>За секој недостаток гледате како Nexa го решава</li>
-              </ul>
-              <button
-                type="button"
-                className="nexa-btn nexa-btn-accent nexa-btn-lg"
-                onClick={() => setPhase('quiz')}
-                disabled={!questions.length}
-              >
-                {questions.length ? 'Започни ја проверката' : 'Се вчитува…'}
-                <Icon name="arrowRight" size={18} />
-              </button>
-              {error && <p className={styles.error}>{error}</p>}
-            </div>
-          )}
 
           {phase === 'quiz' && q && (
             <div className={styles.quiz}>
@@ -267,6 +277,7 @@ export default function Proverka() {
           )}
         </div>
       </section>
+      )}
     </PublicLayout>
   );
 }

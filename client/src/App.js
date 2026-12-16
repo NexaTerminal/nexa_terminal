@@ -48,11 +48,7 @@ import DocumentPreviewPage from './pages/public/DocumentPreviewPage';
 import PublicDocumentPage from './pages/public/PublicDocumentPage';
 import Blog from './pages/website/Blog';
 import BlogPost from './pages/website/BlogPost';
-import TopicsPage from './pages/website/TopicsPage';
-import ResidencePage from './pages/website/ResidencePage';
-import EmploymentPage from './pages/website/EmploymentPage';
-import TrademarkPage from './pages/website/TrademarkPage';
-import CorporatePage from './pages/website/CorporatePage';
+import TopicLanding from './pages/website/tools/TopicLanding';
 import PrivacyPolicy from './pages/website/PrivacyPolicy';
 import TermsAndConditions from './pages/website/TermsAndConditions';
 
@@ -335,11 +331,11 @@ function App() {
       <Route path="/blog/:id" element={<BlogPost />} />
 
       {/* Public SEO Pages */}
-      <Route path="/topics" element={<TopicsPage />} />
-      <Route path="/residence" element={<ResidencePage />} />
-      <Route path="/employment" element={<EmploymentPage />} />
-      <Route path="/trademark" element={<TrademarkPage />} />
-      <Route path="/corporate" element={<CorporatePage />} />
+      <Route path="/topics" element={<TopicLanding />} />
+      <Route path="/residence" element={<TopicLanding />} />
+      <Route path="/employment" element={<TopicLanding />} />
+      <Route path="/trademark" element={<TopicLanding />} />
+      <Route path="/corporate" element={<TopicLanding />} />
 
       {/* Public Legal Pages */}
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />

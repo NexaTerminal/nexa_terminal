@@ -10,6 +10,11 @@ import useScrollReveal from '../../hooks/useScrollReveal';
 import { NEXA_ORG, NEXA_WEBSITE, contactPage } from '../../components/seo/schemaGraph';
 import { getStorefront } from '../../lib/storefront';
 import styles from './Contact.module.css';
+import { PAGE_CONTENT } from '../../data/pageContent';
+import { toolImage } from '../../data/toolImages';
+import ToolHero, { ToolBody } from './tools/ToolHero';
+import { PageSections } from './tools/PageSections';
+import pt from './tools/PublicTools.module.css';
 
 export default function Contact() {
   const { t } = useTranslation('website');
@@ -57,15 +62,15 @@ export default function Contact() {
         jsonLd={[NEXA_ORG, NEXA_WEBSITE, contactPage({ url, language: lang })]}
       />
 
-      <section className={`nx-hero-aurora ${styles.hero}`}>
-        <span className="nx-orb nx-orb-1" aria-hidden></span>
-        <span className="nx-orb nx-orb-2" aria-hidden></span>
-        <div className={`nexa-container ${styles.heroInner}`}>
-          <span className="nx-pill nx-fade-in-up">
-            <Icon name="mail" size={14} />
-            {lang === 'mk' ? 'Контакт' : 'Get in touch'}
-          </span>
-          <h1 className="nx-fade-in-up nx-d-100">{t('contact.title')}</h1>
+      <section className={pt.wrap}>
+        <div className={pt.container}>
+          <ToolHero
+            crumbs={[['Nexa', '/'], [t('contact.title')]]}
+            eyebrow={lang === 'mk' ? 'Контакт' : 'Get in touch'}
+            title={t('contact.title')}
+            lead={lang === 'mk' ? PAGE_CONTENT['/contact']?.lead : null}
+            image={toolImage('page:/contact')}
+          />
         </div>
       </section>
 
@@ -142,6 +147,14 @@ export default function Contact() {
           )}
         </div>
       </section>
+
+      {lang === 'mk' && PAGE_CONTENT['/contact'] && (
+        <section className={pt.wrap}>
+          <div className={pt.container}>
+            <ToolBody><PageSections c={PAGE_CONTENT['/contact']} /></ToolBody>
+          </div>
+        </section>
+      )}
     </PublicLayout>
   );
 }

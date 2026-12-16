@@ -181,3 +181,11 @@
   .aside { position: static; }
   .areaGrid { grid-template-columns: 1fr; }
 }
+.linkCards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+.linkCard { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; font-size: 14.5px; line-height: 1.4; color: #0B1220 !important; text-decoration: none !important; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.linkCard:hover { border-color: #94a3b8; box-shadow: 0 4px 14px rgba(11, 18, 32, 0.06); }
+.linkCard span:last-child { color: #94a3b8; }
+button.cta { border: 0; cursor: pointer; font-family: inherit; }
+.cta:disabled { opacity: .55; cursor: default; }
+.bodySingle { max-width: 760px; }
+.wrap:has(> .container > .hero:only-child) { padding-bottom: 0; }

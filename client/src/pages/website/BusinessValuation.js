@@ -7,6 +7,14 @@ import q from './Proverka.module.css';
 import s from './BusinessTest.module.css';
 import v from './BusinessValuation.module.css';
 import { trackTool } from '../../lib/toolEvents';
+import { PAGE_CONTENT } from '../../data/pageContent';
+import { toolImage } from '../../data/toolImages';
+import ToolHero, { ToolBody, Checks } from './tools/ToolHero';
+import { PageSections, PageAside } from './tools/PageSections';
+import pt from './tools/PublicTools.module.css';
+
+const PC = PAGE_CONTENT['/procenka-biznis'];
+const IMAGE = toolImage('page:/procenka-biznis');
 
 /**
  * „Колку вреди мојот бизнис?" — free indicative valuation (no login). Questions in pages
@@ -248,38 +256,48 @@ export default function BusinessValuation() {
         canonical="/procenka-biznis"
         locale="mk_MK"
       />
+      {phase === 'intro' ? (
+        <section className={pt.wrap}>
+          <div className={pt.container}>
+            <ToolHero
+              crumbs={[['Nexa', '/'], ['Алатки', '/alatki'], ['Проценка на бизнис']]}
+              eyebrow={PC?.eyebrow || 'Проценка'}
+              title="Колку вреди мојот бизнис?"
+              lead="Индикативна проценка во опсег од X до Y €, според методите што ги користат проценителите — пазарни мултипликатори, идни парични текови и нето средства — прилагодени за македонскиот пазар."
+              meta={['Бесплатно', 'Без регистрација', 'Околу 15 минути']}
+              note="Финансиските податоци не се зачувуваат — пресметката се прави и резултатот останува само во Вашиот прелистувач."
+              actions={
+                <>
+                  {saved?.answers && Object.keys(saved.answers).length > 0 ? (
+                    <>
+                      <button type="button" className={pt.cta} disabled={!bank.length} onClick={() => start(false)}>Продолжете каде што застанавте →</button>
+                      <button type="button" className={s.linkBtn} onClick={() => start(true)}>Почнете одново</button>
+                    </>
+                  ) : (
+                    <button type="button" className={pt.cta} disabled={!bank.length} onClick={() => start(true)}>{bank.length ? 'Започнете ја проценката →' : 'Се вчитува…'}</button>
+                  )}
+                  {result && <button type="button" className={s.linkBtn} onClick={() => setPhase('result')}>Мојата последна проценка</button>}
+                  {error && <p className={q.error}>{error}</p>}
+                </>
+              }
+              image={IMAGE}
+            />
+            <ToolBody aside={
+              <PageAside c={PC}>
+                <Checks items={[
+                  'Квалитет на приходот — колку се сигурни продажбите и дали клиентите остануваат без Вас.',
+                  'Отпорност на маржите — добавувачи, трошоци, конкуренција.',
+                  'Што да подобрите — конкретни чекори со проценето влијание во евра.',
+                ]} />
+              </PageAside>
+            }>
+              <PageSections c={PC} />
+            </ToolBody>
+          </div>
+        </section>
+      ) : (
       <section className={`nx-section ${q.wrap}`}>
         <div className="nexa-container">
-          {phase === 'intro' && (
-            <div className={v.intro}>
-              <span className={s.eyebrow}>Бесплатно · без регистрација · околу 15 минути</span>
-              <h1 className={v.title}>Колку вреди мојот бизнис?</h1>
-              <p className={v.lead}>
-                Индикативна проценка во опсег од X до Y €, според методите што ги користат проценителите — пазарни
-                мултипликатори, идни парични текови и нето средства — прилагодени за македонскиот пазар. Дознајте и што
-                ја зголемува, а што ја намалува вредноста.
-              </p>
-              <div className={v.points}>
-                <div><strong>Квалитет на приходот</strong><span>Колку се сигурни продажбите и дали клиентите остануваат без Вас.</span></div>
-                <div><strong>Отпорност на маржите</strong><span>Добавувачи, трошоци, конкуренција — што може да ги скрши.</span></div>
-                <div><strong>Што да подобрите</strong><span>Конкретни чекори со проценето влијание во евра.</span></div>
-              </div>
-              <div className={v.actions}>
-                {saved?.answers && Object.keys(saved.answers).length > 0 ? (
-                  <>
-                    <button type="button" className="nexa-btn nexa-btn-accent nexa-btn-lg" disabled={!bank.length} onClick={() => start(false)}>Продолжете каде што застанавте <Icon name="arrowRight" size={18} /></button>
-                    <button type="button" className={s.linkBtn} onClick={() => start(true)}>Почнете одново</button>
-                  </>
-                ) : (
-                  <button type="button" className="nexa-btn nexa-btn-accent nexa-btn-lg" disabled={!bank.length} onClick={() => start(true)}>{bank.length ? 'Започнете ја проценката' : 'Се вчитува…'} <Icon name="arrowRight" size={18} /></button>
-                )}
-                {result && <button type="button" className={s.linkBtn} onClick={() => setPhase('result')}>Мојата последна проценка</button>}
-              </div>
-              <p className={v.note}>Финансиските податоци не се зачувуваат — пресметката се прави и резултатот останува само во Вашиот прелистувач. Ако не знаете точна бројка, изберете опсег или „Не знам".</p>
-              {error && <p className={q.error}>{error}</p>}
-            </div>
-          )}
-
           {phase === 'quiz' && items.length > 0 && (
             <div className={`${q.quiz} ${s.quizWide}`}>
               <div className={q.progressRow}>
@@ -328,6 +346,7 @@ export default function BusinessValuation() {
           {phase === 'result' && result && <Result r={result} onRetake={() => { store.del(RESULT_KEY); setResult(null); start(true); }} />}
         </div>
       </section>
+      )}
     </PublicLayout>
   );
 }

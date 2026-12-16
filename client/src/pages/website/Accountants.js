@@ -7,6 +7,11 @@ import Icon from '../../components/website/Icon';
 import useScrollReveal from '../../hooks/useScrollReveal';
 import { NEXA_ORG, NEXA_WEBSITE, webPage } from '../../components/seo/schemaGraph';
 import styles from './Accountants.module.css';
+import { PAGE_CONTENT } from '../../data/pageContent';
+import { toolImage } from '../../data/toolImages';
+import ToolHero, { ToolBody } from './tools/ToolHero';
+import { PageSections } from './tools/PageSections';
+import pt from './tools/PublicTools.module.css';
 
 /**
  * /smetkovoditeli — accountant partner landing page (master-plan Phase 8).
@@ -62,30 +67,23 @@ export default function Accountants() {
       />
 
       {/* HERO */}
-      <section className={`${styles.hero} nx-hero-aurora`}>
-        <span className="nx-orb nx-orb-1" aria-hidden></span>
-        <div className={`nexa-container ${styles.heroInner}`}>
-          <span className={`nx-pill ${styles.heroPill} nx-fade-in-up`}>
-            <Icon name="briefcase" size={14} />
-            {isMk ? 'За сметководители и книговодители' : 'For accountants and bookkeepers'}
-          </span>
-          <h1 className="nx-fade-in-up nx-d-100">
-            {isMk ? 'Понудете им Nexa на сите Ваши клиенти — од една сметка.' : 'Offer Nexa to all your clients — from one account.'}
-          </h1>
-          <p className={`${styles.heroSub} nx-fade-in-up nx-d-200`}>
-            {isMk
+      <section className={pt.wrap}>
+        <div className={pt.container}>
+          <ToolHero
+            crumbs={[['Nexa', '/'], [isMk ? 'За сметководители' : 'For accountants']]}
+            eyebrow={isMk ? 'За сметководители и книговодители' : 'For accountants and bookkeepers'}
+            title={isMk ? 'Понудете им Nexa на сите Ваши клиенти — од една сметка.' : 'Offer Nexa to all your clients — from one account.'}
+            lead={isMk
               ? 'Вашата канцеларија веќе е доверлив партнер на многу фирми. Со Nexa Pro ги водите нивните документи, усогласеност и рокови од една контролна табла — до 25 клиентски фирми во рамките на една сметка.'
               : 'Your firm is already the trusted point for dozens of businesses. With Nexa Pro, manage their documents, compliance and deadlines from one dashboard — up to 25 client firms under your subscription.'}
-          </p>
-          <div className={`${styles.heroCtas} nx-fade-in-up nx-d-300`}>
-            <Link to="/login?intent=pro" className="nexa-btn nexa-btn-accent nexa-btn-lg">
-              {isMk ? 'Отворете Pro сметка' : 'Open a Pro account'}
-              <Icon name="arrowRight" size={18} />
-            </Link>
-            <Link to="/contact" className="nexa-btn nexa-btn-secondary nexa-btn-lg">
-              {isMk ? 'Разговарајте со нас' : 'Talk to us'}
-            </Link>
-          </div>
+            actions={
+              <>
+                <Link to="/login?intent=pro" className={pt.cta}>{isMk ? 'Отворете Pro сметка →' : 'Open a Pro account →'}</Link>
+                <Link to="/contact">{isMk ? 'Разговарајте со нас' : 'Talk to us'}</Link>
+              </>
+            }
+            image={toolImage('page:/smetkovoditeli')}
+          />
         </div>
       </section>
 
@@ -153,6 +151,14 @@ export default function Accountants() {
           </div>
         </div>
       </section>
+
+      {isMk && PAGE_CONTENT['/smetkovoditeli'] && (
+        <section className={pt.wrap}>
+          <div className={pt.container}>
+            <ToolBody><PageSections c={PAGE_CONTENT['/smetkovoditeli']} /></ToolBody>
+          </div>
+        </section>
+      )}
     </PublicLayout>
   );
 }

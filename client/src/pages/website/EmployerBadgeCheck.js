@@ -4,6 +4,14 @@ import SEOHelmet from '../../components/seo/SEOHelmet';
 import Icon from '../../components/website/Icon';
 import q from './Proverka.module.css';
 import s from './EmployerBadge.module.css';
+import { PAGE_CONTENT } from '../../data/pageContent';
+import { toolImage } from '../../data/toolImages';
+import ToolHero, { ToolBody, Checks } from './tools/ToolHero';
+import { PageSections, PageAside } from './tools/PageSections';
+import t from './tools/PublicTools.module.css';
+
+const PC = PAGE_CONTENT['/proverka-rabotodavac'];
+const IMAGE = toolImage('page:/proverka-rabotodavac');
 
 /**
  * „Проверен работодавач" — public employer-compliance check (no login). The
@@ -79,41 +87,49 @@ export default function EmployerBadgeCheck() {
         canonical="/proverka-rabotodavac"
         locale="mk_MK"
       />
+      {phase === 'intro' ? (
+        <section className={t.wrap}>
+          <div className={t.container}>
+            <ToolHero
+              crumbs={[['Nexa', '/'], ['Алатки', '/alatki'], ['Проверен работодавач']]}
+              eyebrow={PC?.eyebrow || 'Работни односи'}
+              title="Станете „Проверен работодавач“"
+              lead="Покажете им на кандидатите дека кај Вас работничките права се почитуваат. Одговорете на околу 18 прашања за договори, плати, одмори, безбедност и фер однос и добијте значка со рејтинг (A / A+ / A++) за огласите за работа и Вашата страница."
+              meta={['Бесплатно', 'Без најава', '3 минути']}
+              actions={
+                <div className={s.companyField}>
+                  <input
+                    className={s.companyInput}
+                    type="text"
+                    placeholder="Име на компанијата (за значката, опционално)"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    maxLength={160}
+                  />
+                  <button type="button" className={t.cta} onClick={() => setPhase('quiz')} disabled={!questions.length}>
+                    {questions.length ? 'Започни ја проверката →' : 'Се вчитува…'}
+                  </button>
+                  {error && <p className={q.error}>{error}</p>}
+                </div>
+              }
+              image={IMAGE}
+            />
+            <ToolBody aside={
+              <PageAside c={PC}>
+                <Checks items={[
+                  'Прашањата се засновани на Законот за работните односи.',
+                  'Значката е самопроценка — сигнал на посветеност, не правна заверка.',
+                  'Значката ја добивате бесплатно по регистрација и важи 1 година.',
+                ]} />
+              </PageAside>
+            }>
+              <PageSections c={PC} />
+            </ToolBody>
+          </div>
+        </section>
+      ) : (
       <section className={`nx-section ${q.wrap}`}>
         <div className="nexa-container">
-
-          {phase === 'intro' && (
-            <div className={q.intro}>
-              <span className="nx-pill"><Icon name="shield" size={14} /> Бесплатно · без најава · 3 минути</span>
-              <h1 className={q.title}>Стани „Проверен работодавач“</h1>
-              <p className={q.lead}>
-                Покажете им на кандидатите дека кај вас работничките права се почитуваат.
-                Одговорете на ~18 прашања за договори, плати, одмори, безбедност и фер
-                однос — и добијте Nexa значка со рејтинг (A / A+ / A++) што можете да ја
-                поставите на огласите за работа и на вашата страница.
-              </p>
-              <ul className={q.introList}>
-                <li>Прашањата се засновани на македонскиот Закон за работните односи</li>
-                <li>Значката е самопроценка — сигнал на посветеност, не правна заверка</li>
-                <li>Значката ја добивате бесплатно по регистрација (важи 1 година)</li>
-              </ul>
-              <div className={s.companyField}>
-                <input
-                  className={s.companyInput}
-                  type="text"
-                  placeholder="Име на компанијата (за значката, опционално)"
-                  value={companyName}
-                  onChange={(e) => setCompanyName(e.target.value)}
-                  maxLength={160}
-                />
-              </div>
-              <button type="button" className="nexa-btn nexa-btn-accent nexa-btn-lg" onClick={() => setPhase('quiz')} disabled={!questions.length}>
-                {questions.length ? 'Започни ја проверката' : 'Се вчитува…'}
-                <Icon name="arrowRight" size={18} />
-              </button>
-              {error && <p className={q.error}>{error}</p>}
-            </div>
-          )}
 
           {phase === 'quiz' && cur && (
             <div className={q.quiz}>
@@ -193,6 +209,7 @@ export default function EmployerBadgeCheck() {
           )}
         </div>
       </section>
+      )}
     </PublicLayout>
   );
 }

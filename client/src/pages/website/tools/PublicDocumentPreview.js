@@ -10,7 +10,9 @@ import documentCategories from '../../../data/documentCategories.json';
 import { trackTool } from '../../../lib/toolEvents';
 import { sweepPending } from '../../../lib/pendingTool';
 import { DOCUMENT_PAGES } from './documentPages';
-import { docGroupContent, DOC_COMMON_FAQ, DOC_GUIDES } from '../../../data/toolContent';
+import { docGroupContent, DOC_COMMON_FAQ, DOC_GUIDES, DOC_LEGAL } from '../../../data/toolContent';
+import { toolImage, CONTENT_UPDATED } from '../../../data/toolImages';
+import ToolHero, { Steps, Faq } from './ToolHero';
 import styles from './PublicTools.module.css';
 
 const DOCS = listPublicDocs(documentCategories);
@@ -32,10 +34,13 @@ export default function PublicDocumentPreview() {
   if (!doc) return <Navigate to={DOCS_TOOL.path} replace />;
 
   const Page = doc.interactive ? DOCUMENT_PAGES[doc.route] : null;
-  const content = DOC_CONTENT[slug] || {};
+  const content = DOC_CONTENT[slug] || DOC_LEGAL[slug] || {};
   const group = docGroupContent(doc);
-  const sections = [...(content.explanation || []), ...(group.explanation || [])];
-  const faq = [...(content.faq || []), ...(group.faq || []), ...DOC_COMMON_FAQ];
+  // Own legal explainer when written; the shared group copy only as a fallback (no duplicate text across pages).
+  const sections = content.explanation?.length ? content.explanation : (group.explanation || []);
+  // De-duplicated by question (the document's own FAQ can repeat its group's).
+  const faq = [...(content.faq || []), ...(group.faq || []), ...DOC_COMMON_FAQ]
+    .filter((f, i, all) => all.findIndex((x) => x.q.trim() === f.q.trim()) === i);
   const title = content.title || `${doc.name} — образец · Nexa`;
   const description = content.description
     || `${doc.name}: пополнете го образецот бесплатно и веднаш погледнете го документот. Преземање во Word (.docx) по бесплатна регистрација.`;
@@ -46,6 +51,8 @@ export default function PublicDocumentPreview() {
   const siblings = DOCS.filter((d) => d.categoryId === doc.categoryId && d.slug !== doc.slug);
   const signupHref = currentUser ? doc.route : `/login?mode=register&tool=documents&redirect=${encodeURIComponent(doc.route)}`;
   const url = `https://nexa.mk${doc.path}`;
+  const image = toolImage(`doc:${slug}`, `doccat:${String(doc.categoryId).trim()}`);
+  const hasLegal = sections.length > 0;
 
   return (
     <PublicLayout>
@@ -54,6 +61,7 @@ export default function PublicDocumentPreview() {
         description={description}
         canonical={doc.path}
         locale="mk_MK"
+        {...(image ? { ogImage: image.og, ogImageAlt: image.alt, ogImageWidth: image.ogW, ogImageHeight: image.ogH } : {})}
         jsonLd={[
           webPage({ url, name: title, description }),
           breadcrumbList([['Nexa', '/'], ['Алатки', HUB.path], ['Документи', DOCS_TOOL.path], [doc.name, doc.path]]),
@@ -62,14 +70,16 @@ export default function PublicDocumentPreview() {
       />
       <section className={styles.wrap}>
         <div className={styles.container}>
-          <nav className={styles.crumbs} aria-label="Патека">
-            <Link to="/">Nexa</Link> / <Link to={HUB.path}>Алатки</Link> / <Link to={DOCS_TOOL.path}>Документи</Link> / <span>{doc.name}</span>
-          </nav>
-          <header className={styles.head}>
-            <h1 className={styles.h1}>{doc.name}</h1>
-            <p className={styles.lead}>{lead}</p>
-            <p className={styles.gate}>{Page ? DOC_PAGE.gateLine : DOC_PAGE.infoOnlyLine}</p>
-          </header>
+          <ToolHero
+            crumbs={[['Nexa', '/'], ['Алатки', HUB.path], ['Документи', DOCS_TOOL.path], [doc.name]]}
+            eyebrow={[String(doc.categoryTitle || '').trim(), doc.subTitle].filter(Boolean).join(' · ')}
+            title={doc.name}
+            lead={lead}
+            meta={[Page ? 'Бесплатен преглед' : 'Пакет во Терминалот', 'Word (.docx)', hasLegal && `Ажурирано: ${CONTENT_UPDATED}`]}
+            note={Page ? DOC_PAGE.gateLine : DOC_PAGE.infoOnlyLine}
+            actions={hasLegal ? <a href="#pravno">Што вели законот ↓</a> : null}
+            image={image}
+          />
         </div>
 
         {Page ? (
@@ -87,25 +97,30 @@ export default function PublicDocumentPreview() {
         )}
 
         <div className={styles.container}>
-          <section className={styles.prose}>
-            <h2>Како функционира</h2>
-            <ol>{DOC_PAGE.steps.map((t) => <li key={t}>{t}</li>)}</ol>
-          </section>
+          {hasLegal && (
+            <div className={styles.legal} id="pravno">
+              <p className={styles.sectionLabel}>Правен водич</p>
+              {sections.map((sec) => (
+                <section key={sec.h} className={styles.prose}>
+                  <h2>{sec.h}</h2>
+                  {sec.p.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
+                </section>
+              ))}
+              <p className={styles.updated}>Ажурирано: {CONTENT_UPDATED}. Општа информација, не правен совет за Вашиот конкретен случај.</p>
+            </div>
+          )}
 
-          {Page && doc.description && (
+          {Page && doc.description && !content.explanation && (
             <section className={styles.prose}>
               <h2>За документот</h2>
               <p>{doc.description}</p>
-              {doc.subTitle && <p className={styles.small}>{doc.categoryTitle} · {doc.subTitle}</p>}
             </section>
           )}
 
-          {sections.map((sec) => (
-            <section key={sec.h} className={styles.prose}>
-              <h2>{sec.h}</h2>
-              {sec.p.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
-            </section>
-          ))}
+          <section className={styles.prose}>
+            <h2>Како функционира</h2>
+            <Steps items={DOC_PAGE.steps} />
+          </section>
 
           {DOC_GUIDES[slug] && (
             <section className={styles.prose}>
@@ -117,12 +132,7 @@ export default function PublicDocumentPreview() {
           {faq.length > 0 && (
             <section className={styles.prose}>
               <h2>Најчести прашања</h2>
-              {faq.map((f) => (
-                <details key={f.q} className={styles.faq}>
-                  <summary>{f.q}</summary>
-                  <p>{f.a}</p>
-                </details>
-              ))}
+              <Faq items={faq} />
             </section>
           )}
 

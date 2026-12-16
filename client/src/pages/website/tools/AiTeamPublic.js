@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import PublicLayout from '../../../components/website/PublicLayout';
 import SEOHelmet from '../../../components/seo/SEOHelmet';
 import { webPage, breadcrumbList, faqPage } from '../../../components/seo/schemaGraph';
@@ -9,6 +9,8 @@ import { HUB, getTool } from '../../../data/publicTools';
 import { AI_SAMPLES, AI_SAMPLE_AGENTS } from '../../../data/aiSamples';
 import { continueInTerminal, sweepPending } from '../../../lib/pendingTool';
 import { trackTool } from '../../../lib/toolEvents';
+import { toolImage } from '../../../data/toolImages';
+import ToolHero from './ToolHero';
 import styles from './PublicTools.module.css';
 
 const TOOL = getTool('ai-tim');
@@ -53,6 +55,7 @@ export default function AiTeamPublic() {
     });
   };
 
+  const heroImage = toolImage('group:ai-tim');
   return (
     <PublicLayout>
       <SEOHelmet
@@ -60,6 +63,7 @@ export default function AiTeamPublic() {
         description={TOOL.description}
         canonical={TOOL.path}
         locale="mk_MK"
+        {...(heroImage ? { ogImage: heroImage.og, ogImageAlt: heroImage.alt, ogImageWidth: heroImage.ogW, ogImageHeight: heroImage.ogH } : {})}
         jsonLd={[
           webPage({ url: `https://nexa.mk${TOOL.path}`, name: TOOL.title, description: TOOL.description }),
           breadcrumbList([['Nexa', '/'], ['Алатки', HUB.path], ['AI Тим', TOOL.path]]),
@@ -68,14 +72,14 @@ export default function AiTeamPublic() {
       />
       <section className={styles.wrap}>
         <div className={styles.container}>
-          <nav className={styles.crumbs} aria-label="Патека">
-            <Link to="/">Nexa</Link> / <Link to={HUB.path}>Алатки</Link> / <span>AI Тим</span>
-          </nav>
-          <header className={styles.head}>
-            <h1 className={styles.h1}>{TOOL.h1}</h1>
-            <p className={styles.lead}>{TOOL.lead}</p>
-            <p className={styles.gate}>Примерите се отворени за сите. Прашањата се дел од бесплатната сметка — Вашето прашање го чуваме во овој прелистувач и веднаш го поставуваме по регистрацијата.</p>
-          </header>
+          <ToolHero
+            crumbs={[['Nexa', '/'], ['Алатки', HUB.path], ['AI Тим']]}
+            eyebrow="Алатки"
+            title={TOOL.h1}
+            lead={TOOL.lead}
+            note="Примерите се отворени за сите. Прашањата се дел од бесплатната сметка — Вашето прашање го чуваме во овој прелистувач и веднаш го поставуваме по регистрацијата."
+            image={heroImage}
+          />
 
           <div className={styles.agents}>
             {AGENTS.map((a) => (

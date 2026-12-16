@@ -11,7 +11,7 @@ import { AI_SAMPLE_AGENTS } from '../data/aiSamples';
  */
 const docs = listPublicDocs(documentCategories);
 const docCats = [...new Map(docs.map((d) => [d.categoryId, d])).values()]
-  .map((d) => ({ label: d.categoryTitle, to: `/alatki/dokumenti#${d.categoryId}`, note: `${docs.filter((x) => x.categoryId === d.categoryId).length}` }));
+  .map((d) => ({ label: d.categoryTitle, to: `/alatki/dokumenti#${String(d.categoryId).trim()}`, note: `${docs.filter((x) => x.categoryId === d.categoryId).length}` }));
 
 const itemsFor = (g) => {
   switch (g.id) {

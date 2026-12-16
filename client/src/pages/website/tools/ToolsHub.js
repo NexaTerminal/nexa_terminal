@@ -8,6 +8,8 @@ import { GROUPS, PEEKS } from '../../../data/publicCatalog';
 import documentCategories from '../../../data/documentCategories.json';
 import { docTree } from './DocumentsIndex';
 import { Cards } from './GroupPage';
+import { toolImage } from '../../../data/toolImages';
+import ToolHero from './ToolHero';
 import styles from './PublicTools.module.css';
 
 /**
@@ -52,6 +54,7 @@ export default function ToolsHub() {
     return <Cards items={PEEKS.filter((p) => p.group === g.id)} />;
   };
 
+  const heroImage = toolImage('hub');
   return (
     <PublicLayout>
       <SEOHelmet
@@ -59,6 +62,7 @@ export default function ToolsHub() {
         description={HUB.description}
         canonical={HUB.path}
         locale="mk_MK"
+        {...(heroImage ? { ogImage: heroImage.og, ogImageAlt: heroImage.alt, ogImageWidth: heroImage.ogW, ogImageHeight: heroImage.ogH } : {})}
         jsonLd={[
           webPage({ url: `https://nexa.mk${HUB.path}`, name: HUB.title, description: HUB.description }),
           breadcrumbList([['Nexa', '/'], ['Алатки', HUB.path]]),
@@ -66,10 +70,14 @@ export default function ToolsHub() {
       />
       <section className={styles.wrap}>
         <div className={styles.container}>
-          <header className={styles.head}>
-            <h1 className={styles.h1}>{HUB.h1}</h1>
-            <p className={styles.lead}>{HUB.lead}</p>
-          </header>
+          <ToolHero
+            crumbs={[]}
+            eyebrow="Nexa"
+            title={HUB.h1}
+            lead={HUB.lead}
+            note={null}
+            image={heroImage}
+          />
           {GROUPS.map((g) => (
             <section key={g.id} id={g.id} className={`${styles.prose} ${styles.hubGroup}`}>
               <h2>

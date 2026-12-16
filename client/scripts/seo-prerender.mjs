@@ -205,7 +205,7 @@ async function toolRoutes() {
   const docTreeHtml = tree.map((c) => `<h3>${esc(c.title)}</h3><ul>${c.docs.map((d) => `<li><a href="/alatki/dokumenti/${T.docSlug(d.name)}">${esc(d.name)}</a></li>`).join('')}</ul>`).join('');
   const hubUrl = `${SITE}${T.HUB.path}`;
   const hub = {
-    path: T.HUB.path, title: T.HUB.title, description: T.HUB.description, priority: '0.8', changefreq: 'weekly',
+    path: T.HUB.path, title: T.HUB.title, description: T.HUB.description, priority: '0.8', changefreq: 'weekly', img: ['hub'],
     body: `<header><h1>${esc(T.HUB.h1)}</h1><p>${esc(T.HUB.lead)}</p></header>
 <section><h2>Калкулатори</h2><ul>${calcs.map((t) => `<li><a href="${t.path}">${esc(t.h1)}</a> — ${esc(t.hubLine)}</li>`).join('')}</ul></section>
 <section><h2>Проверки и тестови</h2><ul>${others.map((t) => `<li><a href="${t.path}">${esc(t.h1)}</a> — ${esc(t.hubLine)}</li>`).join('')}</ul></section>
@@ -215,10 +215,16 @@ async function toolRoutes() {
     md: [`# ${T.HUB.h1}`, `URL: ${hubUrl}`, '', T.HUB.lead, '', '## Калкулатори', ...calcs.map((t) => `- [${t.h1}](${SITE}${t.path}) — ${t.hubLine}`), '',
       '## Автоматизирани документи', ...tree.flatMap((c) => [`### ${c.title}`, ...c.docs.map((d) => `- ${d.name}`)]), ''].join('\n'),
   };
-  const pages = calcs.map((t) => {
+  const TCc = await import(dataUrl(await fs.readFile(path.join(SRC, 'data/toolContent.js'), 'utf8')));
+  const pages = calcs.map((t0) => {
+    // Calculator legal basis (CALC_ABOUT) first, same as PublicToolPage.
+    const L = TCc.CALC_ABOUT?.[t0.id];
+    const t = { ...t0,
+      explanation: [...(L?.about?.length ? [{ h: 'Правна основа на пресметката', p: L.about }] : []), ...(t0.explanation || [])],
+      faq: [...(L?.faq || []), ...(t0.faq || []).filter((f) => !L?.faq?.some((x) => x.q === f.q))] };
     const url = `${SITE}${t.path}`;
     return {
-      path: t.path, title: t.title, description: t.description, priority: '0.8', changefreq: 'monthly',
+      path: t.path, title: t.title, description: t.description, priority: '0.8', changefreq: 'monthly', img: [`tool:${t.id}`, 'group:kalkulatori'],
       body: `<header><h1>${esc(t.h1)}</h1><p>${esc(t.lead)}</p></header>
 ${t.explanation.map((sec) => `<section><h2>${esc(sec.h)}</h2>${sec.p.map((p) => `<p>${esc(p)}</p>`).join('')}</section>`).join('\n')}
 <section><h2>Најчести прашања</h2>${t.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>
@@ -231,25 +237,26 @@ ${t.explanation.map((sec) => `<section><h2>${esc(sec.h)}</h2>${sec.p.map((p) => 
     };
   });
   const docsIndex = {
-    path: D.path, title: D.title, description: D.description, priority: '0.8', changefreq: 'weekly',
+    path: D.path, title: D.title, description: D.description, priority: '0.8', changefreq: 'weekly', img: ['group:dokumenti'],
     body: `<header><h1>${esc(D.h1)}</h1><p>${esc(D.lead)}</p><p>${esc(T.DOC_PAGE.gateLine)}</p></header>\n<section>${docTreeHtml}</section>`,
     jsonLd: [ORG, webPage(`${SITE}${D.path}`, D.title, D.description), breadcrumb([['Nexa', '/'], ['Алатки', T.HUB.path], ['Документи', D.path]])],
     md: [`# ${D.h1}`, `URL: ${SITE}${D.path}`, '', D.lead, '', ...docs.map((d) => `- [${d.name}](${SITE}${d.path}) — ${d.categoryTitle}`), ''].join('\n'),
   };
   const TC = await import(dataUrl(await fs.readFile(path.join(SRC, 'data/toolContent.js'), 'utf8')));
   const docPages = docs.map((d) => {
-    const c0 = T.DOC_CONTENT[d.slug] || {};
+    const c0 = T.DOC_CONTENT[d.slug] || TC.DOC_LEGAL?.[d.slug] || {};
     const grp = TC.docGroupContent(d);
-    const c = { ...c0, explanation: [...(c0.explanation || []), ...(grp.explanation || [])], faq: [...(c0.faq || []), ...(grp.faq || []), ...TC.DOC_COMMON_FAQ] };
+    // Same rule as PublicDocumentPreview: own legal explainer, else the shared group copy.
+    const c = { ...c0, explanation: c0.explanation?.length ? c0.explanation : (grp.explanation || []), faq: [...(c0.faq || []), ...(grp.faq || []), ...TC.DOC_COMMON_FAQ].filter((f, i, all) => all.findIndex((x) => x.q.trim() === f.q.trim()) === i) };
     const title = c0.title || `${d.name} — образец · Nexa`;
     const description = c.description || `${d.name}: пополнете го образецот бесплатно и веднаш погледнете го документот. Преземање во Word (.docx) по бесплатна регистрација.`;
     const lead = c.lead || (d.interactive ? 'Пополнете ги податоците и веднаш погледнете како изгледа документот. Преземањето во Word (.docx) е бесплатно по регистрација — со податоците на Вашата фирма.' : d.description);
     const sib = docs.filter((x) => x.categoryId === d.categoryId && x.slug !== d.slug);
     const url = `${SITE}${d.path}`;
     return {
-      path: d.path, title, description, priority: c0.title ? '0.7' : '0.5', changefreq: 'monthly',
+      path: d.path, title, description, priority: c0.title ? '0.7' : '0.5', changefreq: 'monthly', img: [`doc:${d.slug}`, `doccat:${String(d.categoryId).trim()}`],
       body: `<header><h1>${esc(d.name)}</h1><p>${esc(lead)}</p><p>${esc(d.interactive ? T.DOC_PAGE.gateLine : T.DOC_PAGE.infoOnlyLine)}</p></header>
-${d.interactive && d.description ? `<section><h2>За документот</h2><p>${esc(d.description)}</p></section>` : ''}
+${d.interactive && d.description && !c0.explanation ? `<section><h2>За документот</h2><p>${esc(d.description)}</p></section>` : ''}
 <section><h2>Како функционира</h2><ol>${T.DOC_PAGE.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></section>
 ${(c.explanation || []).map((sec) => `<section><h2>${esc(sec.h)}</h2>${sec.p.map((x) => `<p>${esc(x)}</p>`).join('')}</section>`).join('\n')}
 ${TC.DOC_GUIDES?.[d.slug] ? `<section><h2>Водичи</h2><ul>${TC.DOC_GUIDES[d.slug].map((g) => `<li><a href="${g.href}">${esc(g.label)}</a></li>`).join('')}</ul></section>` : ''}
@@ -263,7 +270,7 @@ ${sib.length ? `<section><h2>Други документи: ${esc(d.categoryTitl
   });
   const samples = S.AI_SAMPLE_AGENTS.flatMap((k) => (S.AI_SAMPLES[k] || []).map((x) => ({ ...x, who: AI_NAMES[k] || k })));
   const aiPage = {
-    path: AI.path, title: AI.title, description: AI.description, priority: '0.7', changefreq: 'monthly',
+    path: AI.path, title: AI.title, description: AI.description, priority: '0.7', changefreq: 'monthly', img: ['group:ai-tim'],
     body: `<header><h1>${esc(AI.h1)}</h1><p>${esc(AI.lead)}</p></header>
 <section><h2>Примери разговори</h2>${samples.map((x) => `<h3>${esc(x.q)}</h3><p><strong>${esc(x.who)} · AI:</strong> ${esc(x.a).replace(/\n\n/g, '</p><p>')}</p>`).join('\n')}</section>
 ${AI.explanation.map((sec) => `<section><h2>${esc(sec.h)}</h2>${sec.p.map((x) => `<p>${esc(x)}</p>`).join('')}</section>`).join('\n')}
@@ -280,7 +287,7 @@ ${AI.explanation.map((sec) => `<section><h2>${esc(sec.h)}</h2>${sec.p.map((x) =>
       ? calcs.map((t) => ({ title: t.h1, line: t.hubLine, href: t.path }))
       : C.PEEKS.filter((x) => x.group === g.id).map((x) => ({ title: x.title, line: x.line, href: C.peekPath(x) }));
     return {
-      path: g.path, title: g.title, description: g.description, priority: '0.7', changefreq: 'monthly',
+      path: g.path, title: g.title, description: g.description, priority: '0.7', changefreq: 'monthly', img: [`group:${g.id}`],
       body: `<header><h1>${esc(g.h1)}</h1><p>${esc(g.lead)}</p></header>\n<section><ul>${items.map((i) => `<li><a href="${i.href}">${esc(i.title)}</a> — ${esc(i.line)}</li>`).join('')}</ul></section>
 ${(TC.GROUP_INTRO[g.id]?.explanation || []).map((sec) => `<section><h2>${esc(sec.h)}</h2>${sec.p.map((x) => `<p>${esc(x)}</p>`).join('')}</section>`).join('\n')}`,
       jsonLd: [ORG, webPage(`${SITE}${g.path}`, g.title, g.description), breadcrumb([['Nexa', '/'], ['Алатки', T.HUB.path], [g.label, g.path]])],
@@ -298,7 +305,7 @@ ${(TC.GROUP_INTRO[g.id]?.explanation || []).map((sec) => `<section><h2>${esc(sec
     const title = `${x.title} — ${g.label} · Nexa`;
     const description = `${x.line} ${smp ? `${smp.count} прашања. ` : ''}Погледнете што содржи; користењето е бесплатно по регистрација.`;
     return {
-      path: C.peekPath(x), title, description, priority: '0.5', changefreq: 'monthly',
+      path: C.peekPath(x), title, description, priority: '0.5', changefreq: 'monthly', img: [`peek:${x.group}/${x.slug}`, `group:${x.group}`],
       body: `<header><h1>${esc(x.title)}</h1><p>${esc(x.line)}</p><p>${esc([x.subtitle, smp && `${smp.count} прашања`, course && `${course.modules.length} модули`].filter(Boolean).join(' · '))}</p></header>
 ${pc.about ? `<section><h2>За што служи</h2>${pc.about.map((y) => `<p>${esc(y)}</p>`).join('')}${pc.who ? `<p><strong>Наменета за:</strong> ${esc(pc.who)}</p>` : ''}</section>` : ''}
 ${smp?.areas?.length ? `<section><h2>Што проверува</h2>${ul(smp.areas)}</section>` : ''}
@@ -314,7 +321,20 @@ ${pc.faq ? `<section><h2>Најчести прашања</h2>${pc.faq.map((f) =>
         ...(course ? ['## Содржина', ...course.modules.map((m) => `- ${m.title}`), ''] : [])].join('\n'),
     };
   });
-  return [hub, ...pages, docsIndex, ...docPages, aiPage, ...groupPages, ...peekPages];
+  // Page photo (src/data/toolImages.js): og:image + a <figure> after the header.
+  const IMG = await import(dataUrl(await fs.readFile(path.join(SRC, 'data/toolImages.js'), 'utf8')));
+  const all = [hub, ...pages, docsIndex, ...docPages, aiPage, ...groupPages, ...peekPages];
+  for (const r of all) {
+    const im = r.img && IMG.toolImage(...r.img);
+    delete r.img;
+    if (!im) continue;
+    const abs = (u) => (u.startsWith('/') ? `${SITE}${u}` : u);
+    r.og = { url: abs(im.og), w: im.ogW, h: im.ogH, alt: im.alt };
+    const cap = im.credit ? `<figcaption>Фото: ${esc(im.credit)} / Unsplash</figcaption>` : '';
+    const fig = `<figure><img src="${im.hero}" alt="${esc(im.alt)}" width="${im.ogW === 1200 ? 960 : 640}" height="${im.ogW === 1200 ? 720 : 427}">${cap}</figure>`;
+    r.body = r.body.replace('</header>', `</header>\n${fig}`);
+  }
+  return all;
 }
 
 // ── HTML assembly ──────────────────────────────────────────────────────

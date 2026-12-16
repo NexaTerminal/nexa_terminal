@@ -8,6 +8,8 @@ import { GROUPS, PEEKS, peekPath } from '../../../data/publicCatalog';
 import { GROUP_INTRO } from '../../../data/toolContent';
 import { PEEK_SAMPLES } from '../../../data/peekSamples';
 import { trackTool } from '../../../lib/toolEvents';
+import { toolImage } from '../../../data/toolImages';
+import ToolHero from './ToolHero';
 import styles from './PublicTools.module.css';
 
 /** Section headings inside the Усогласеност group (by slug prefix of the peek). */
@@ -24,15 +26,19 @@ const count = (p) => {
   return s ? `${s.count} прашања` : null;
 };
 
+/** Card thumbnail: the item's own page photo, if it has one. */
+const thumb = (p) => (p.slug ? toolImage(`peek:${p.group}/${p.slug}`) : (p.imageKey ? toolImage(p.imageKey) : null));
+
 export function Cards({ items }) {
   return (
     <div className={styles.cards}>
       {items.map((p) => (
         <Link key={peekPath(p)} to={peekPath(p)} className={styles.card}>
+          {thumb(p) && <img className={styles.cardImg} src={thumb(p).thumb} alt="" loading="lazy" decoding="async" width="480" height="270" referrerPolicy="no-referrer" />}
           <strong>{p.title}</strong>
           <span>{p.line}</span>
           <small className={styles.cardMeta}>
-            {[p.subtitle, count(p)].filter(Boolean).join(' · ')}
+            {[p.subtitle, count(p) && !String(p.subtitle).includes(count(p)) ? count(p) : null].filter(Boolean).join(' · ')}
             {p.external ? '' : ' · по регистрација'}
           </small>
         </Link>
@@ -50,8 +56,9 @@ export default function GroupPage({ groupId: fixed }) {
   if (!g) return <Navigate to={HUB.path} replace />;
 
   const items = g.id === 'kalkulatori'
-    ? PUBLIC_TOOLS.filter((t) => t.kind === 'calculator').map((t) => ({ title: t.h1, line: t.hubLine, external: t.path, subtitle: 'Без регистрација' }))
+    ? PUBLIC_TOOLS.filter((t) => t.kind === 'calculator').map((t) => ({ title: t.h1, line: t.hubLine, external: t.path, subtitle: 'Без регистрација', imageKey: `tool:${t.id}` }))
     : PEEKS.filter((p) => p.group === g.id);
+  const image = toolImage(`group:${g.id}`);
   const sections = g.id === 'usoglasenost'
     ? LHC_SECTIONS.map(([h, f]) => [h, items.filter(f)]).filter(([, list]) => list.length)
     : [[null, items]];
@@ -63,20 +70,19 @@ export default function GroupPage({ groupId: fixed }) {
         description={g.description}
         canonical={g.path}
         locale="mk_MK"
+        {...(image ? { ogImage: image.og, ogImageAlt: image.alt, ogImageWidth: image.ogW, ogImageHeight: image.ogH } : {})}
         jsonLd={[webPage({ url: `https://nexa.mk${g.path}`, name: g.title, description: g.description }), breadcrumbList([['Nexa', '/'], ['Алатки', HUB.path], [g.label, g.path]])]}
       />
       <section className={styles.wrap}>
         <div className={styles.container}>
-          <nav className={styles.crumbs} aria-label="Патека">
-            <Link to="/">Nexa</Link> / <Link to={HUB.path}>Алатки</Link> / <span>{g.label}</span>
-          </nav>
-          <header className={styles.head}>
-            <h1 className={styles.h1}>{g.h1}</h1>
-            <p className={styles.lead}>{g.lead}</p>
-            {g.id !== 'kalkulatori' && (
-              <p className={styles.gate}>Погледнете што содржи секоја алатка. За да ја користите — бесплатна регистрација.</p>
-            )}
-          </header>
+          <ToolHero
+            crumbs={[['Nexa', '/'], ['Алатки', HUB.path], [g.label]]}
+            eyebrow="Алатки"
+            title={g.h1}
+            lead={g.lead}
+            note={g.id !== 'kalkulatori' ? 'Погледнете што содржи секоја алатка. За да ја користите — бесплатна регистрација.' : null}
+            image={image}
+          />
           {sections.map(([h, list]) => (
             <section key={h || 'all'} className={styles.prose}>
               {h && <h2>{h}</h2>}

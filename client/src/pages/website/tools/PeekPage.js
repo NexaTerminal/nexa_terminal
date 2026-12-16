@@ -9,6 +9,8 @@ import { GROUPS, PEEKS, findPeek, peekPath, LHC_DEFAULT_GETS } from '../../../da
 import { PEEK_SAMPLES } from '../../../data/peekSamples';
 import { PEEK_CONTENT, GROUP_HOW } from '../../../data/toolContent';
 import { trackTool } from '../../../lib/toolEvents';
+import { toolImage, CONTENT_UPDATED } from '../../../data/toolImages';
+import ToolHero, { Steps, Checks, Faq } from './ToolHero';
 import styles from './PublicTools.module.css';
 
 const PART = { video: 'видео', reading: 'материјал', quiz: 'тест', infographic: 'инфографик', download: 'преземање' };
@@ -35,6 +37,7 @@ export default function PeekPage() {
   const title = `${p.title} — ${g.label} · Nexa`;
   const description = `${p.line} ${s ? `${s.count} прашања. ` : ''}Погледнете што содржи; користењето е бесплатно по регистрација.`;
   const siblings = PEEKS.filter((x) => x.group === p.group && x !== p).slice(0, 8);
+  const image = toolImage(`peek:${p.group}/${p.slug}`, `group:${p.group}`);
   const start = (
     <Link to={startHref} className={styles.cta} onClick={() => trackTool(p.group, 'gate', { once: false })}>
       {currentUser ? 'Отвори во Терминалот' : (course ? 'Започни го курсот — бесплатна регистрација' : 'Започни — бесплатна регистрација')}
@@ -48,6 +51,7 @@ export default function PeekPage() {
         description={description}
         canonical={peekPath(p)}
         locale="mk_MK"
+        {...(image ? { ogImage: image.og, ogImageAlt: image.alt, ogImageWidth: image.ogW, ogImageHeight: image.ogH } : {})}
         jsonLd={[
           webPage({ url: `https://nexa.mk${peekPath(p)}`, name: title, description }),
           breadcrumbList([['Nexa', '/'], ['Алатки', HUB.path], [g.label, g.path], [p.title, peekPath(p)]]),
@@ -56,24 +60,23 @@ export default function PeekPage() {
       />
       <section className={styles.wrap}>
         <div className={styles.container}>
-          <nav className={styles.crumbs} aria-label="Патека">
-            <Link to="/">Nexa</Link> / <Link to={HUB.path}>Алатки</Link> / <Link to={g.path}>{g.label}</Link> / <span>{p.title}</span>
-          </nav>
-          <header className={styles.head}>
-            <h1 className={styles.h1}>{p.title}</h1>
-            <p className={styles.lead}>{p.line}</p>
-            <p className={styles.gate}>
-              {[p.subtitle, s && `${s.count} прашања`, s?.poolCount && `од база од ${s.poolCount}`, course && `${course.modules.length} модули`].filter(Boolean).join(' · ')}
-              {' · '}Ова е преглед — за да ја користите алатката, потребна е бесплатна регистрација.
-            </p>
-          </header>
-          {start}
+          <ToolHero
+            crumbs={[['Nexa', '/'], ['Алатки', HUB.path], [g.label, g.path], [p.title]]}
+            eyebrow={g.label}
+            title={p.title}
+            lead={p.line}
+            meta={[p.subtitle, s && !String(p.subtitle).includes(`${s.count} прашања`) && `${s.count} прашања`, s?.poolCount && `од база од ${s.poolCount}`, course && `${course.modules.length} модули`]}
+            note="Ова е преглед — за да ја користите алатката, потребна е бесплатна регистрација."
+            actions={start}
+            image={image}
+          />
 
           {c.about?.length > 0 && (
             <section className={styles.prose}>
               <h2>За што служи</h2>
               {c.about.map((x) => <p key={x.slice(0, 40)}>{x}</p>)}
               {c.who && <p><strong>Наменета за:</strong> {c.who}</p>}
+              {p.group === 'usoglasenost' && <p className={styles.updated}>Ажурирано: {CONTENT_UPDATED}</p>}
             </section>
           )}
 
@@ -109,14 +112,14 @@ export default function PeekPage() {
           {how.length > 0 && (
             <section className={styles.prose}>
               <h2>Како функционира</h2>
-              <ol>{how.map((x) => <li key={x}>{x}</li>)}</ol>
+              <Steps items={how} />
             </section>
           )}
 
           {gets.length > 0 && (
             <section className={styles.prose}>
               <h2>Што добивате</h2>
-              <ul>{gets.map((x) => <li key={x}>{x}</li>)}</ul>
+              <Checks items={gets} />
               {start}
             </section>
           )}
@@ -124,12 +127,7 @@ export default function PeekPage() {
           {c.faq?.length > 0 && (
             <section className={styles.prose}>
               <h2>Најчести прашања</h2>
-              {c.faq.map((f) => (
-                <details key={f.q} className={styles.faq}>
-                  <summary>{f.q}</summary>
-                  <p>{f.a}</p>
-                </details>
-              ))}
+              <Faq items={c.faq} />
             </section>
           )}
 

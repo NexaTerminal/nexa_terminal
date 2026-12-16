@@ -1,3 +1,38 @@
+# Public /alatki pages: ~200 words + photo + better visual (2026-12-16)
+
+Goal: every public tool page on nexa.mk (/alatki/...) gets ~200 words of its own description
+(newsletter-ready legal explainer for documents), a stock photo, and a more polished layout.
+
+## Status
+- [x] Copy: 43 document pages (DOC_LEGAL in data/toolContent.js; dogovor-za-vrabotuvanje keeps its DOC_CONTENT),
+      29 peeks (PEEK_CONTENT), 3 calculators (CALC_ABOUT) — 203–311 own words each; articles checked
+      against consolidated law texts (server/legal sources, server/accounting sources, 0.Services to Nexa/memory)
+- [x] Layout: ToolHero (photo slot, chips, eyebrow), numbered steps, check cards, FAQ accordion,
+      boxed „Правен водич" (#pravno) with „Ажурирано: декември 2026", /alatki/dokumenti category sections + cards
+- [x] Prerender: own copy + og:image/figure per page (when a photo exists); FAQ de-duplicated
+- [x] Fixed: personal exemption is published by the minister of finance (not УЈП); brz-pregled does not cover taxes;
+      exit interview is not anonymous; marketing check questions are the same for all industries; course has a certificate
+- [x] `npm run build` passes; prerender 105 pages; every /alatki page ≥ 209 words of static HTML (avg 611)
+- [x] PHOTOS — the 11 photos added to client/public/images (documents1-5, employment1-4, business1-2) mapped per
+      section/topic in data/toolImages.js; every page has a hero photo + og:image (local 640×427)
+- [ ] Optional: unique photo per page via Unsplash (keys in samo-da-prasham/.env are empty/invalid) — same map, `src` entries
+- [ ] Commit + push after photos (user rule: push when all done)
+
+## Follow-ups found while writing (NOT fixed — generated .docx / question banks)
+- Templates citing wrong ЗРО articles: terminationPersonalReasons.js (77→76 ст.1 т.1), terminationWarning.js (77/75→73, 80),
+  warningLetter.js + disciplinaryAction.js (180→84), terminationDueToAgeLimit.js („работен"→„пензиски" стаж),
+  capitalReduction.js (263 ст.3→ст.2 т.3), loanAgreement.js (551→553)
+- terminationAgreement.js prints names/date, but ЗРО чл. 69 ст. 2 requires them handwritten
+- dividendPaymentDecision: ЗТД чл. 490 requires record date + payment day; template has „во текот на годината"; typos
+- consent template uses consent as basis for „законски обврски"
+- LHC banks (employmentPart*.js): notice period 1/2/3 by seniority (wrong), „Член 9-в" (doesn't exist), insurance
+  registration timing (чл. 13 ст. 3: day before), чл. 83/175 mis-cited
+- Public preview shows raw placeholders ([warningDate], [employeeWrongDoing]…) e.g. opomena-do-vraboten
+- Catalogue: „Одлука за бонус" description overstates; bonus decision vs bonus payment templates near-duplicate
+- Mobile: /alatki pages overflow at 390px (also on live site — pre-existing; verify on a real phone)
+
+---
+
 # Profile personalization („Мој профил") — 2026-11-20 — DONE
 
 Goal: every company gets a social profile — the identity layer of the

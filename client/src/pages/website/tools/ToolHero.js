@@ -90,3 +90,63 @@ export function Faq({ items }) {
     </div>
   );
 }
+
+/**
+ * Two-column body under the hero: content on the left, a sticky „Накратко" box on the right
+ * (key facts, the main action, related pages with thumbnails). Stacks on narrow screens.
+ */
+export function ToolBody({ aside, children }) {
+  return (
+    <div className={styles.body}>
+      <div className={styles.bodyMain}>{children}</div>
+      {aside && <aside className={styles.aside}>{aside}</aside>}
+    </div>
+  );
+}
+
+/** Side box. facts: [[label, value], …]; related: [{ to, title, img }]. */
+export function AsideCard({ title = 'Накратко', facts = [], children, related = [], relatedTitle, more }) {
+  const rows = facts.filter(([, v]) => v);
+  return (
+    <>
+      <div className={styles.asideCard}>
+        <p className={styles.asideTitle}>{title}</p>
+        {rows.length > 0 && (
+          <dl className={styles.facts}>
+            {rows.map(([k, v]) => (
+              <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
+        )}
+        {children}
+      </div>
+      {related.length > 0 && (
+        <div className={styles.asideRelated}>
+          {relatedTitle && <p className={styles.asideTitle}>{relatedTitle}</p>}
+          <ul>
+            {related.map((r) => (
+              <li key={r.to}>
+                <Link to={r.to}>
+                  {r.img ? <img src={r.img} alt="" loading="lazy" width="56" height="42" /> : <span className={styles.relDot} aria-hidden="true" />}
+                  <span>{r.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {more && <Link to={more[1]} className={styles.relMore}>{more[0]}</Link>}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Numbered cards for the areas a check covers. */
+export function AreaGrid({ items }) {
+  return (
+    <ol className={styles.areaGrid}>
+      {items.map((a, i) => (
+        <li key={a}><span className={styles.areaNo} aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{a}</li>
+      ))}
+    </ol>
+  );
+}

@@ -10,7 +10,7 @@ import { PEEK_SAMPLES } from '../../../data/peekSamples';
 import { PEEK_CONTENT, GROUP_HOW } from '../../../data/toolContent';
 import { trackTool } from '../../../lib/toolEvents';
 import { toolImage, CONTENT_UPDATED } from '../../../data/toolImages';
-import ToolHero, { Steps, Checks, Faq } from './ToolHero';
+import ToolHero, { Steps, Checks, Faq, ToolBody, AsideCard, AreaGrid } from './ToolHero';
 import styles from './PublicTools.module.css';
 
 const PART = { video: 'видео', reading: 'материјал', quiz: 'тест', infographic: 'инфографик', download: 'преземање' };
@@ -71,6 +71,23 @@ export default function PeekPage() {
             image={image}
           />
 
+          <ToolBody aside={
+            <AsideCard
+              facts={[
+                ['Област', g.label],
+                ['Прашања', s && (s.poolCount ? `${s.count} од ${s.poolCount}` : s.count)],
+                ['Модули', course && course.modules.length],
+                ['Области', s?.areas?.length],
+                ['Пристап', 'Бесплатна регистрација'],
+                ['Ажурирано', p.group === 'usoglasenost' && CONTENT_UPDATED],
+              ]}
+              related={siblings.map((x) => ({ to: peekPath(x), title: x.title, img: toolImage(`peek:${x.group}/${x.slug}`, `group:${x.group}`)?.thumb }))}
+              relatedTitle={`Други: ${g.label}`}
+              more={[`Сите: ${g.label} →`, g.path]}
+            >
+              {start}
+            </AsideCard>
+          }>
           {c.about?.length > 0 && (
             <section className={styles.prose}>
               <h2>За што служи</h2>
@@ -83,7 +100,7 @@ export default function PeekPage() {
           {s?.areas?.length > 0 && (
             <section className={styles.prose}>
               <h2>Што проверува</h2>
-              <ul className={styles.docList}>{s.areas.map((a) => <li key={a}>{a}</li>)}</ul>
+              <AreaGrid items={s.areas} />
             </section>
           )}
 
@@ -131,12 +148,7 @@ export default function PeekPage() {
             </section>
           )}
 
-          {siblings.length > 0 && (
-            <section className={styles.prose}>
-              <h2>Други: {g.label}</h2>
-              <ul className={styles.docList}>{siblings.map((x) => <li key={peekPath(x)}><Link to={peekPath(x)}>{x.title}</Link></li>)}</ul>
-            </section>
-          )}
+          </ToolBody>
 
           <p className={styles.note}>Алатките се информативни и не се правен, даночен или стручен совет за Вашиот конкретен случај.</p>
         </div>

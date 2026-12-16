@@ -12,7 +12,7 @@ import { sweepPending } from '../../../lib/pendingTool';
 import { DOCUMENT_PAGES } from './documentPages';
 import { docGroupContent, DOC_COMMON_FAQ, DOC_GUIDES, DOC_LEGAL } from '../../../data/toolContent';
 import { toolImage, CONTENT_UPDATED } from '../../../data/toolImages';
-import ToolHero, { Steps, Faq } from './ToolHero';
+import ToolHero, { Steps, Faq, ToolBody, AsideCard } from './ToolHero';
 import styles from './PublicTools.module.css';
 
 const DOCS = listPublicDocs(documentCategories);
@@ -97,6 +97,25 @@ export default function PublicDocumentPreview() {
         )}
 
         <div className={styles.container}>
+          <ToolBody aside={
+            <AsideCard
+              facts={[
+                ['Категорија', String(doc.categoryTitle || '').trim()],
+                ['Подгрупа', doc.subTitle],
+                ['Формат', 'Word (.docx)'],
+                ['Преглед', Page ? 'Бесплатно, без регистрација' : 'Во Терминалот'],
+                ['Преземање', 'Бесплатна регистрација'],
+                ['Ажурирано', hasLegal && CONTENT_UPDATED],
+              ]}
+              related={siblings.slice(0, 8).map((d) => ({ to: d.path, title: d.name, img: toolImage(`doc:${d.slug}`, `doccat:${String(d.categoryId).trim()}`)?.thumb }))}
+              relatedTitle={`Други: ${String(doc.categoryTitle || '').trim()}`}
+              more={['Сите документи →', DOCS_TOOL.path]}
+            >
+              <Link to={signupHref} className={styles.cta} onClick={() => trackTool('documents', 'gate', { once: false })}>
+                {currentUser ? 'Отвори во Терминалот' : 'Бесплатна регистрација'}
+              </Link>
+            </AsideCard>
+          }>
           {hasLegal && (
             <div className={styles.legal} id="pravno">
               <p className={styles.sectionLabel}>Правен водич</p>
@@ -136,15 +155,7 @@ export default function PublicDocumentPreview() {
             </section>
           )}
 
-          {siblings.length > 0 && (
-            <section className={styles.prose}>
-              <h2>Други документи: {doc.categoryTitle}</h2>
-              <ul className={styles.docList}>
-                {siblings.map((d) => <li key={d.slug}><Link to={d.path}>{d.name}</Link></li>)}
-              </ul>
-              <p><Link to={DOCS_TOOL.path}>Сите документи →</Link></p>
-            </section>
-          )}
+          </ToolBody>
 
           <p className={styles.note}>
             Образците се општи и не се правен совет за Вашиот конкретен случај. Пред потпишување проверете дали

@@ -1,16 +1,16 @@
-# Public pages beyond /alatki — content + photo (Dec 16 2026)
+# Public pages beyond /alatki — content + photo (Dec 16 2026) — SHIPPED bea3c95, db0372f, 3ef9111
 
 Survey (rendered words / photos): / 568, /uslugi 518 + 5 service pages 1,650–1,900 (fine, skip).
 Thin: /proverka 222, /proverka-rabotodavac 237, /procenka-biznis 260, /test-biznis 383, /contact 261,
 /smetkovoditeli 401, /blog index 163; none has a photo. Legacy /topics 71, /residence 112, /employment 203,
 /trademark 294, /corporate 348: old design, lowercase „ви", unverified law claims; linked only from each other + sitemap.
 
-- [ ] A. Tool funnels (/proverka, /proverka-rabotodavac, /procenka-biznis, /test-biznis): full-width frosted photo hero
+- [x] A. Tool funnels (/proverka, /proverka-rabotodavac, /procenka-biznis, /test-biznis): full-width frosted photo hero
       (reuse ToolHero styles) + ~250 words below the tool: what it checks, legal basis, how the result is used, FAQ
-- [ ] B. /contact, /smetkovoditeli, /blog index: photo hero + short intro
-- [ ] C. Legacy topic pages: decision pending (rebuild vs redirect)
-- [ ] Prerender: new text + og:image for these routes; build; screenshots desktop + mobile
-- [ ] Formal Вие fix („вашиот" on /proverka H1)
+- [x] B. /contact, /smetkovoditeli, /blog index: photo hero + short intro
+- [x] C. Legacy topic pages rebuilt on TopicLanding (user chose rebuild)
+- [x] Prerender: new text + og:image for these routes; build; screenshots desktop + mobile
+- [x] Formal Вие fix („вашиот" on /proverka H1)
 
 # Public /alatki pages: ~200 words + photo + better visual (2026-12-16)
 

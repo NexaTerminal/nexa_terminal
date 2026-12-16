@@ -168,7 +168,7 @@ function simpleRoutes(mk) {
     ['/proverka', 'Бесплатна проверка на усогласеност · Nexa', 'Одговорете 15 прашања и дознајте колку Вашата фирма е усогласена со работните односи, личните податоци, безбедноста при работа и повеќе — бесплатно, за 3 минути.', 'Бесплатна проверка на усогласеноста', '0.8'],
     ['/test-biznis', 'Каков бизнис ми одговара? Бесплатен тест · Nexa', 'Бесплатен тест за идни сопственици: дали Ви одговара свој бизнис или работа, кои 3 типа бизнис Ви одговараат, Вашите силни и слаби страни и однос кон ризик — прилагодено за Македонија.', 'Каков бизнис ми одговара?', '0.7'],
     ['/procenka-biznis', 'Колку вреди мојот бизнис? Бесплатна проценка · Nexa', 'Бесплатна индикативна проценка на вредноста на Вашиот бизнис — опсег од X до Y €, според мултипликатори, идни парични текови и средства, прилагодено за Македонија.', 'Колку вреди мојот бизнис?', '0.7'],
-    ['/proverka-rabotodavac', 'Станете „Проверен работодавач“ · Nexa', 'Одговорете на околу 18 прашања и добијте значка „Проверен работодавач“ што ја покажува Вашата посветеност на работничките права.', 'Проверен работодавач', '0.6'],
+    ['/proverka-rabotodavac', 'Станете „Проверен работодавач“ · Nexa', 'Одговорете на 19 прашања и добијте значка „Проверен работодавач“ што ја покажува Вашата посветеност на работничките права.', 'Проверен работодавач', '0.6'],
     ['/smetkovoditeli', 'Nexa за сметководители — управувајте ги сите клиенти од едно место', 'Сметководителите ги водат документите, усогласеноста и роковите на сите свои клиенти преку една сметка на Nexa — до 25 клиентски фирми.', 'Nexa за сметководители', '0.6'],
     ['/blog', 'Блог — деловни совети и правни насоки за фирми · Nexa', 'Совети за правни прашања, работни односи, маркетинг и водење бизнис во Македонија.', 'Блог', '0.7'],
     ['/topics', 'Теми — правни прашања и одговори · Nexa', 'Најчести правни прашања и одговори за македонски фирми: работно право, договори, лични податоци, корпоративно право.', 'Правни теми и прашања', '0.5'],
@@ -337,6 +337,35 @@ ${pc.faq ? `<section><h2>Најчести прашања</h2>${pc.faq.map((f) =>
   return all;
 }
 
+// Pages outside /alatki with copy in src/data/pageContent.js (free tools, topic pages,
+// contact, accountants, blog): full text, FAQ, og:image and a figure from toolImages.js.
+// Topic pages (TopicLanding) also take their title/description/h1 from there.
+async function enrichPages(routes) {
+  const { PAGE_CONTENT } = await import(dataUrl(await fs.readFile(path.join(SRC, 'data/pageContent.js'), 'utf8')));
+  const IMG = await import(dataUrl(await fs.readFile(path.join(SRC, 'data/toolImages.js'), 'utf8')));
+  const TOPIC = new Set(['/topics', '/employment', '/corporate', '/trademark', '/residence']);
+  for (const r of routes) {
+    const c = PAGE_CONTENT[r.path];
+    if (!c) continue;
+    if (TOPIC.has(r.path)) {
+      if (c.title) r.title = c.title;
+      if (c.description) r.description = c.description;
+    }
+    const h1 = c.h1 || (r.body.match(/<h1>(.*?)<\/h1>/) || [])[1] || '';
+    const lead = c.lead || r.description;
+    const im = IMG.toolImage(`page:${r.path}`);
+    const abs = (u) => (u.startsWith('/') ? `${SITE}${u}` : u);
+    if (im) r.og = { url: abs(im.og), w: im.ogW, h: im.ogH, alt: im.alt };
+    const fig = im ? `\n<figure><img src="${im.hero}" alt="${esc(im.alt)}" width="640" height="427"></figure>` : '';
+    const link = (l) => `<li><a href="${l.to}">${esc(l.label)}</a></li>`;
+    r.body = `<header><h1>${TOPIC.has(r.path) ? esc(h1) : h1}</h1><p>${esc(lead)}</p></header>${fig}
+${(c.sections || []).map((sec) => `<section><h2>${esc(sec.h)}</h2>${sec.p.map((x) => `<p>${esc(x)}</p>`).join('')}</section>`).join('\n')}
+${c.links?.length ? `<section><h2>Поврзано</h2><ul>${c.links.map(link).join('')}</ul></section>` : ''}
+${c.faq?.length ? `<section><h2>Најчести прашања</h2>${c.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>` : ''}`;
+    if (c.faq?.length) r.jsonLd = [...(r.jsonLd || []), faqLd(c.faq)];
+  }
+}
+
 // ── HTML assembly ──────────────────────────────────────────────────────
 const SITE_NAV = `<nav aria-label="Nexa"><a href="/">Nexa</a> · <a href="/uslugi">Услуги</a> · <a href="/alatki">Алатки</a> · <a href="/#paketi">Пакети</a> · <a href="/blog">Блог</a> · <a href="/contact">Контакт</a> · <a href="/login?mode=register">Регистрација</a></nav>`;
 const SITE_FOOT = `<footer><p>NEKSA AMD DOOEL — Бул. Партизански Одреди 102/2-14, Скопје – Карпош · +389 78 534 258 · <a href="mailto:info@nexa.mk">info@nexa.mk</a></p><p><a href="/privacy-policy">Политика за приватност</a> · <a href="/terms-conditions">Услови за користење</a></p></footer>`;
@@ -437,6 +466,7 @@ async function main() {
     ...simpleRoutes(mk),
     ...(await toolRoutes()),
   ];
+  await enrichPages(routes);
 
   for (const r of routes) {
     const out = r.path === '/' ? path.join(BUILD, 'index.html') : path.join(BUILD, r.path.slice(1), 'index.html');

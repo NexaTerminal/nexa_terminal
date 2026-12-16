@@ -15,7 +15,7 @@ const IMAGE = toolImage('page:/proverka-rabotodavac');
 
 /**
  * „Проверен работодавач" — public employer-compliance check (no login). The
- * acquisition funnel: ~18 employee-facing questions → rating (A/A+/A++) teaser →
+ * acquisition funnel: 19 employee-facing questions → rating (A/A+/A++) teaser →
  * sign up with Google to CLAIM the shareable badge. Evaluated server-side
  * (/api/public/employer-badge).
  */
@@ -83,7 +83,7 @@ export default function EmployerBadgeCheck() {
     <PublicLayout>
       <SEOHelmet
         title="Станете „Проверен работодавач“ · Nexa"
-        description="Одговорете на околу 18 прашања и добијте значка „Проверен работодавач“ што ја покажува Вашата посветеност на работничките права."
+        description="Одговорете на 19 прашања и добијте значка „Проверен работодавач“ што ја покажува Вашата посветеност на работничките права."
         canonical="/proverka-rabotodavac"
         locale="mk_MK"
       />
@@ -94,7 +94,7 @@ export default function EmployerBadgeCheck() {
               crumbs={[['Nexa', '/'], ['Алатки', '/alatki'], ['Проверен работодавач']]}
               eyebrow={PC?.eyebrow || 'Работни односи'}
               title="Станете „Проверен работодавач“"
-              lead="Покажете им на кандидатите дека кај Вас работничките права се почитуваат. Одговорете на околу 18 прашања за договори, плати, одмори, безбедност и фер однос и добијте значка со рејтинг (A / A+ / A++) за огласите за работа и Вашата страница."
+              lead="Покажете им на кандидатите дека кај Вас работничките права се почитуваат. Одговорете на 19 прашања за договори, плати, одмори, безбедност и фер однос и добијте значка со рејтинг (A / A+ / A++) за огласите за работа и Вашата страница."
               meta={['Бесплатно', 'Без најава', '3 минути']}
               actions={
                 <div className={s.companyField}>

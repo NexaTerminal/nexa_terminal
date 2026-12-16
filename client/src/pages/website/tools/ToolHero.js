@@ -2,17 +2,16 @@ import { Link } from 'react-router-dom';
 import styles from './PublicTools.module.css';
 
 /**
- * Hero for every public /alatki page: breadcrumbs, eyebrow, H1, lead, meta chips and
- * actions on the left; the page's photo (with Unsplash credit) on the right.
- * Without a photo it stays a single column, as before.
+ * Hero for every public /alatki page: the page's photo runs full width behind a
+ * frosted-glass panel with breadcrumbs, eyebrow, H1, lead, meta chips and actions.
+ * Without a photo it stays a plain single column, as before.
  *
  * crumbs: [[label, to], …] — the last one is the current page (no link).
  * image: result of toolImage() or null.
  */
 export default function ToolHero({ crumbs = [], eyebrow, title, lead, meta = [], note, actions, image }) {
   const chips = meta.filter(Boolean);
-  return (
-    <header className={image ? styles.hero : styles.heroPlain}>
+  const text = (
       <div className={styles.heroText}>
         {crumbs.length > 0 && (
           <nav className={styles.crumbs} aria-label="Патека">
@@ -33,11 +32,14 @@ export default function ToolHero({ crumbs = [], eyebrow, title, lead, meta = [],
         {note && <p className={styles.gate}>{note}</p>}
         {actions && <div className={styles.heroActions}>{actions}</div>}
       </div>
-      {image && (
+  );
+  if (!image) return <header className={styles.heroPlain}>{text}</header>;
+  return (
+    <header className={styles.hero}>
         <figure className={styles.heroFig}>
           <img
             src={image.hero}
-            {...(image.heroSet ? { srcSet: image.heroSet, sizes: '(max-width: 860px) 100vw, 420px' } : {})}
+            {...(image.heroSet ? { srcSet: image.heroSet, sizes: '100vw' } : {})}
             alt={image.alt}
             width={image.local ? 640 : 960}
             height={image.local ? 427 : 720}
@@ -54,7 +56,7 @@ export default function ToolHero({ crumbs = [], eyebrow, title, lead, meta = [],
             </figcaption>
           )}
         </figure>
-      )}
+      <div className={styles.heroInner}>{text}</div>
     </header>
   );
 }

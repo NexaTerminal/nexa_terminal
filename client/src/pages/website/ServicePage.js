@@ -39,7 +39,7 @@ export default function ServicePage() {
   if (!service) {
     return (
       <PublicLayout>
-        <SEOHelmet title={c.notFound} canonical="/uslugi" noIndex />
+        <SEOHelmet title={c.notFound} noIndex />
         <div className={`nexa-container ${styles.notFound}`}>
           <p>{c.notFound}</p>
           <Link to="/uslugi">{c.allServices}</Link>
@@ -54,7 +54,7 @@ export default function ServicePage() {
   const jsonLd = [
     NEXA_ORG,
     webPage({ url, name: s.title, description: s.short, language: lang }),
-    breadcrumbList([['Nexa', '/'], [c.navLabel, '/uslugi'], [s.title, `/uslugi/${service.slug}`]]),
+    breadcrumbList([['Nexa', '/'], [s.title, `/uslugi/${service.slug}`]]),
     { '@context': 'https://schema.org', '@type': 'Service', '@id': `${url}#service`, name: s.title, serviceType: s.title, description: s.short, url, image: `https://nexa.mk/images/services/${service.slug}.jpg`, areaServed: { '@type': 'Country', name: 'North Macedonia' }, availableLanguage: ['mk', 'en'], provider: { '@id': 'https://nexa.mk/#organization' } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   ];
@@ -79,7 +79,7 @@ export default function ServicePage() {
         <span className="nx-orb nx-orb-1" aria-hidden></span>
         <span className="nx-orb nx-orb-2" aria-hidden></span>
         <div className={`nexa-container ${styles.heroInner}`}>
-          <Link to="/uslugi" className={styles.back}>{c.allServices}</Link>
+          {others.length > 0 && <Link to="/uslugi" className={styles.back}>{c.allServices}</Link>}
           <span className="nx-pill nx-fade-in-up"><Icon name={service.icon} size={14} />{s.title}</span>
           <h1 className="nx-fade-in-up nx-d-100">{s.heroTitle}</h1>
           <p className={`${styles.heroLead} nx-fade-in-up nx-d-200`}>{s.heroLead}</p>
@@ -114,6 +114,12 @@ export default function ServicePage() {
           <div className={styles.prose}>
             {s.intro.map((p, i) => <p key={i} className="nx-reveal">{p}</p>)}
           </div>
+          {s.scopeNote && (
+            <aside className={`${styles.scopeNote} nx-reveal`}>
+              <h3>{s.scopeNote.t}</h3>
+              <p>{s.scopeNote.d}</p>
+            </aside>
+          )}
         </div>
       </section>
 
@@ -252,6 +258,7 @@ export default function ServicePage() {
       {/* Other services */}
       <section className="nx-section">
         <div className="nexa-container">
+          {others.length > 0 && <>
           <SectionHead title={c.otherServices} />
           <div className={styles.otherGrid}>
             {others.map(o => (
@@ -261,6 +268,7 @@ export default function ServicePage() {
               </Link>
             ))}
           </div>
+          </>}
           <p className={styles.disclaimer}>{c.disclaimer}</p>
         </div>
       </section>

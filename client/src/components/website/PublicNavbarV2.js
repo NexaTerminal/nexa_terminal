@@ -23,7 +23,7 @@ export default function PublicNavbarV2() {
   // Plans live on the homepage (#paketi); /pricing redirects there.
   // „Услуги" (consulting) is a nexa.mk offer — not shown on leads.nexa.mk.
   const links = [
-    ...(isLeadsStorefront() ? [] : [{ to: '/uslugi', label: isMk ? 'Услуги' : 'Services' }]),
+    ...(isLeadsStorefront() ? [] : [{ to: '/uslugi/organizaciski-razvoj', label: isMk ? 'Услуги' : 'Services' }]),
     { to: '/blog', label: t('nav.blog') },
     { to: '/contact', label: t('nav.contact') }
   ];

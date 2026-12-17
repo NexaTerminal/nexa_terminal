@@ -31,7 +31,7 @@ const SITE = 'https://nexa.mk';
 const TODAY = new Date().toISOString().slice(0, 10);
 // Routes that exist in both languages (?lang=en). Others are Macedonian-only
 // and get no hreflang alternates.
-const BILINGUAL = new Set(['/', '/uslugi', '/contact', '/privacy-policy', '/terms-conditions', '/smetkovoditeli']);
+const BILINGUAL = new Set(['/', '/contact', '/privacy-policy', '/terms-conditions', '/smetkovoditeli']);
 const isBilingual = (p) => BILINGUAL.has(p) || p.startsWith('/uslugi/');
 const DEFAULT_OG = { url: `${SITE}/nexa-blog-share-v2.png`, w: 1200, h: 630 };
 
@@ -79,7 +79,7 @@ ${features.map(([t, d]) => `<h3>${esc(t)}</h3><p>${esc(d)}</p>`).join('\n')}</se
 <section id="paketi"><h2>Пакети за Nexa Terminal</h2>
 <h3>Основен — бесплатно засекогаш за фирми</h3>${ul(['Автоматизирани документи (над 45 шаблони) и сопствени шаблони', 'AI-асистенти и анализа на договори', 'Проверки на усогласеноста: правна, заштита на лични податоци, даноци, работни односи, сајбер-безбедност', 'Кадровски алатки: евиденција на вработени, проценка на кандидати, интервјуа', 'Деловна социјална мрежа: профил на фирмата, објави и разговори', 'До 3 корисници во фирмата'])}
 <h3>Про — по покана, за адвокати</h3><p>Барања од клиенти преку мрежата Nexa, до 25 сметки за клиенти, стручни одговори и блог, професионален профил.</p>
-<p>Советувањето и водењето проекти не се дел од пакетите — види <a href="/uslugi">Услуги</a>.</p></section>`;
+<p>Советувањето и водењето проекти не се дел од пакетите — види <a href="/uslugi/organizaciski-razvoj">Организациски развој</a>.</p></section>`;
   return {
     path: '/', title: h.seoTitle, description: h.seoDesc, priority: '1.0', changefreq: 'weekly', body,
     jsonLd: [ORG, WEBSITE, webPage(`${SITE}/`, 'Nexa', h.seoDesc), {
@@ -93,27 +93,6 @@ ${features.map(([t, d]) => `<h3>${esc(t)}</h3><p>${esc(d)}</p>`).join('\n')}</se
   };
 }
 
-function hubRoute({ SERVICES, SERVICES_COMMON }) {
-  const c = SERVICES_COMMON.mk;
-  const url = `${SITE}/uslugi`;
-  const body = `
-<header><h1>${esc(c.heroTitle)}</h1><p>${esc(c.heroLead)}</p><p><a href="/uslugi#kontakt">${esc(c.heroCta)}</a></p></header>
-<section><h2>${esc(c.servicesHeading)}</h2>
-${SERVICES.map(s => `<article><h3><a href="/uslugi/${s.slug}">${esc(s.mk.title)}</a></h3><p>${esc(s.mk.short)}</p></article>`).join('\n')}</section>
-<section><h2>${esc(c.processHeading)}</h2><ol>${c.process.map(p => `<li><strong>${esc(p.t)}</strong> — ${esc(p.d)}</li>`).join('')}</ol><p>${esc(c.partnersNote)}</p></section>
-<section><h2>${esc(c.experienceHeading)}</h2>${c.experience.map(x => `<h3>${esc(x.t)}</h3><p>${esc(x.d)}</p>`).join('')}</section>`;
-  return {
-    path: '/uslugi', title: c.seoTitle, description: c.seoDesc, priority: '0.9', changefreq: 'monthly', body,
-    og: { url: `${SITE}/images/services/hub.jpg`, w: 1600, h: 900, alt: c.navLabel },
-    jsonLd: [ORG, webPage(url, c.seoTitle, c.seoDesc), breadcrumb([['Nexa', '/'], [c.navLabel, '/uslugi']]), {
-      '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': `${url}#service`, name: `Nexa — ${c.navLabel}`, url,
-      description: c.seoDesc, areaServed: { '@type': 'Country', name: 'North Macedonia' }, availableLanguage: ['mk', 'en'],
-      provider: { '@id': `${SITE}/#organization` }, image: `${SITE}/images/services/hub.jpg`,
-      hasOfferCatalog: { '@type': 'OfferCatalog', name: c.navLabel, itemListElement: SERVICES.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.mk.title, description: s.mk.short, url: `${url}/${s.slug}` } })) },
-    }],
-    md: `# ${c.heroTitle}\n\n${c.heroLead}\n\n${SERVICES.map(s => `- [${s.mk.title}](${url}/${s.slug}) — ${s.mk.short}`).join('\n')}\n\n## ${c.processHeading}\n\n${c.process.map((p, i) => `${i + 1}. **${p.t}** — ${p.d}`).join('\n')}\n\n${c.partnersNote}\n`,
-  };
-}
 
 function serviceRoute(service, { SERVICES, SERVICES_COMMON }) {
   const c = SERVICES_COMMON.mk;
@@ -123,9 +102,9 @@ function serviceRoute(service, { SERVICES, SERVICES_COMMON }) {
   const img = `${SITE}/images/services/${service.slug}.jpg`;
   const others = SERVICES.filter(x => x.slug !== service.slug);
   const body = `
-<nav aria-label="breadcrumb"><a href="/">Nexa</a> › <a href="/uslugi">${esc(c.navLabel)}</a> › ${esc(s.title)}</nav>
+<nav aria-label="breadcrumb"><a href="/">Nexa</a> › ${esc(s.title)}</nav>
 <header><h1>${esc(s.heroTitle)}</h1><p>${esc(s.heroLead)}</p><p><strong>${esc(s.title)}</strong> — ${esc(s.short)}</p></header>
-<section><h2>${esc(c.introHeading)}</h2>${s.intro.map(x => `<p>${esc(x)}</p>`).join('')}</section>
+<section><h2>${esc(c.introHeading)}</h2>${s.intro.map(x => `<p>${esc(x)}</p>`).join('')}${s.scopeNote ? `<h3>${esc(s.scopeNote.t)}</h3><p>${esc(s.scopeNote.d)}</p>` : ''}</section>
 ${s.example ? `<section><h2>${esc(c.exampleHeading)}</h2><blockquote>${esc(s.example)}</blockquote><p><em>${esc(c.exampleNote)}</em></p></section>` : ''}
 <section><h2>${esc(c.signalsHeading)}</h2>${ul(s.signals)}<h2>${esc(c.forWhomHeading)}</h2>${ul(s.forWhom)}</section>
 <section><h2>${esc(c.roadmapHeading)}</h2><p>${esc(c.roadmapNote)}</p><ol>${s.roadmap.map(ph => `<li><h3>${esc(ph.phase)} <small>(${esc(ph.duration)})</small></h3><p>${esc(ph.text)}</p>${ul(ph.activities)}<p><strong>${esc(c.outputLabel)}</strong> ${esc(ph.output)}</p></li>`).join('')}</ol></section>
@@ -135,10 +114,10 @@ ${s.example ? `<section><h2>${esc(c.exampleHeading)}</h2><blockquote>${esc(s.exa
 <section><h2>${esc(c.rolesHeading)}</h2><p>${esc(c.partnersNote)}</p><h3>${esc(c.rolesWe)}</h3>${ul(s.roles.we)}<h3>${esc(c.rolesPartners)}</h3>${ul(s.roles.partners)}<h3>${esc(c.rolesYou)}</h3>${ul(s.roles.you)}</section>
 <section><h2>${esc(c.processHeading)}</h2><ol>${c.process.map(x => `<li><strong>${esc(x.t)}</strong> — ${esc(x.d)}</li>`).join('')}</ol></section>
 <section><h2>${esc(c.faqHeading)}</h2>${s.faq.map(f => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>
-<section><h2>${esc(c.otherServices)}</h2><ul>${others.map(o => `<li><a href="/uslugi/${o.slug}">${esc(o.mk.title)}</a> — ${esc(o.mk.short)}</li>`).join('')}</ul><p><small>${esc(c.disclaimer)}</small></p></section>`;
+<section>${others.length ? `<h2>${esc(c.otherServices)}</h2><ul>${others.map(o => `<li><a href="/uslugi/${o.slug}">${esc(o.mk.title)}</a> — ${esc(o.mk.short)}</li>`).join('')}</ul>` : ''}<p><small>${esc(c.disclaimer)}</small></p></section>`;
   const md = [
     `# ${s.title}`, '', `${s.heroTitle} ${s.heroLead}`, '', `URL: ${url}`, '',
-    `## ${c.introHeading}`, '', s.intro.join('\n\n'), '',
+    `## ${c.introHeading}`, '', s.intro.join('\n\n'), '', s.scopeNote ? `**${s.scopeNote.t}.** ${s.scopeNote.d}\n` : '',
     s.example ? `## ${c.exampleHeading}\n\n> ${s.example}\n\n_${c.exampleNote}_\n` : '',
     `## ${c.signalsHeading}`, '', s.signals.map(x => `- ${x}`).join('\n'), '',
     `## ${c.forWhomHeading}`, '', s.forWhom.map(x => `- ${x}`).join('\n'), '',
@@ -153,7 +132,7 @@ ${s.example ? `<section><h2>${esc(c.exampleHeading)}</h2><blockquote>${esc(s.exa
     path: p, title: `${s.title} · Nexa`, description: s.short, priority: '0.8', changefreq: 'monthly', body, md,
     og: { url: img, w: 1600, h: 900, alt: s.title },
     jsonLd: [ORG, webPage(url, s.title, s.short),
-      breadcrumb([['Nexa', '/'], [c.navLabel, '/uslugi'], [s.title, p]]),
+      breadcrumb([['Nexa', '/'], [s.title, p]]),
       { '@context': 'https://schema.org', '@type': 'Service', '@id': `${url}#service`, name: s.title, serviceType: s.title, description: s.short, url, image: img,
         areaServed: { '@type': 'Country', name: 'North Macedonia' }, availableLanguage: ['mk', 'en'], provider: { '@id': `${SITE}/#organization` } },
       faqLd(s.faq)],
@@ -367,7 +346,7 @@ ${c.faq?.length ? `<section><h2>Најчести прашања</h2>${c.faq.map(
 }
 
 // ── HTML assembly ──────────────────────────────────────────────────────
-const SITE_NAV = `<nav aria-label="Nexa"><a href="/">Nexa</a> · <a href="/uslugi">Услуги</a> · <a href="/alatki">Алатки</a> · <a href="/#paketi">Пакети</a> · <a href="/blog">Блог</a> · <a href="/contact">Контакт</a> · <a href="/login?mode=register">Регистрација</a></nav>`;
+const SITE_NAV = `<nav aria-label="Nexa"><a href="/">Nexa</a> · <a href="/uslugi/organizaciski-razvoj">Услуги</a> · <a href="/alatki">Алатки</a> · <a href="/#paketi">Пакети</a> · <a href="/blog">Блог</a> · <a href="/contact">Контакт</a> · <a href="/login?mode=register">Регистрација</a></nav>`;
 const SITE_FOOT = `<footer><p>NEKSA AMD DOOEL — Бул. Партизански Одреди 102/2-14, Скопје – Карпош · +389 78 534 258 · <a href="mailto:info@nexa.mk">info@nexa.mk</a></p><p><a href="/privacy-policy">Политика за приватност</a> · <a href="/terms-conditions">Услови за користење</a></p></footer>`;
 
 function headTags(r) {
@@ -461,7 +440,6 @@ async function main() {
 
   const routes = [
     homeRoute(mk),
-    hubRoute(services),
     ...services.SERVICES.map(s => serviceRoute(s, services)),
     ...simpleRoutes(mk),
     ...(await toolRoutes()),

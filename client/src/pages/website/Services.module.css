@@ -242,3 +242,14 @@
 :global(.nexa-public) .sectionHead .sectionLead { margin-top: 16px; }
 :global(.nexa-public) .disclaimer { margin: 44px auto 0; }
 :global(.nexa-public) .process + .sectionLead { margin-top: 36px; }
+
+/* "What this service does not cover" callout under the intro */
+.scopeNote {
+  margin: 28px 0 0;
+  padding: 18px 22px;
+  border-left: 4px solid var(--nx-accent, #2563eb);
+  background: var(--nx-surface-soft, #f5f7fb);
+  border-radius: 10px;
+}
+.scopeNote h3 { margin: 0 0 6px; font-size: 1.02rem; }
+.scopeNote p { margin: 0; line-height: 1.6; }

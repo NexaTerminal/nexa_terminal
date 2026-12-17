@@ -1,18 +1,14 @@
 /**
- * „Услуги" — manual consulting & project-management services (nexa.mk/uslugi).
- * One file per service (MK + EN); this index wires them up with the shared copy.
+ * „Услуги" — the one consulting service left: organisational development.
+ * /uslugi redirects to /uslugi/organizaciski-razvoj (App.js + vercel.json).
  *
  * Positioning rule: we LEAD and COORDINATE projects. Legal opinions, notarial
  * acts, tax advice and valuations come from licensed partner professionals we
  * engage and coordinate. No prices, no invented clients or deal counts.
  */
-import dueDiligence from './dueDiligence';
-import mergersAcquisitions from './mergersAcquisitions';
-import startup from './startup';
 import orgDevelopment from './orgDevelopment';
-import marketEntry from './marketEntry';
 
-export const SERVICES = [dueDiligence, mergersAcquisitions, startup, orgDevelopment, marketEntry];
+export const SERVICES = [orgDevelopment];
 
 export const getService = (slug) => SERVICES.find(s => s.slug === slug);
 
@@ -20,20 +16,7 @@ export const getService = (slug) => SERVICES.find(s => s.slug === slug);
 export const SERVICES_COMMON = {
   mk: {
     navLabel: 'Услуги',
-    seoTitle: 'Услуги — водење проекти, M&A и советување · Nexa',
-    seoDesc: 'Водиме сложени деловни проекти: due diligence на недвижности, M&A трансакции, советување за стартапи, организациски развој и влез на македонскиот пазар.',
-    pill: 'Советување и водење проекти',
-    heroTitle: 'Сложени деловни проекти, водени од почеток до крај.',
-    heroLead: 'Купување недвижност, продажба на фирма, влез на нов пазар или реорганизација — проекти со многу учесници и тесни рокови. Ние го водиме проектот, ги координираме сите вклучени и се грижиме да заврши навреме.',
     heroCta: 'Закажете разговор',
-    servicesHeading: 'Што правиме',
-    photoQuote: 'Еден тим што го води целиот проект — од првиот разговор до потпишувањето.',
-    experienceHeading: 'Искуство што стои зад проектите',
-    experience: [
-      { icon: 'briefcase', t: 'Корпоративно право', d: 'Повеќе од 10 години искуство во корпоративното право, трансакциите и деловните договори.' },
-      { icon: 'trending', t: 'Оперативно раководење', d: 'Искуство во оперативно раководење на производствена фирма — од процесите до луѓето.' },
-      { icon: 'network', t: 'Трансакции и инвестиции', d: 'Учество во M&A и инвестициски трансакции и мрежа од професионалци што ја заокружува секоја задача.' },
-    ],
     processHeading: 'Како работиме',
     process: [
       { t: 'Разговор', d: 'Бесплатен прв разговор за Вашата ситуација, целите и роковите.' },
@@ -64,7 +47,6 @@ export const SERVICES_COMMON = {
     faqHeading: 'Чести прашања',
     otherServices: 'Други услуги',
     allServices: '← Сите услуги',
-    more: 'Дознајте повеќе',
     formHeading: 'Закажете разговор',
     formLead: 'Опишете го накратко проектот. Ќе Ви одговориме во рок од два работни дена.',
     fName: 'Име и презиме',
@@ -83,20 +65,7 @@ export const SERVICES_COMMON = {
   },
   en: {
     navLabel: 'Services',
-    seoTitle: 'Services — project management, M&A and advisory · Nexa',
-    seoDesc: 'We run complex business projects: real estate due diligence, M&A transactions, startup advisory, organisational development and market entry into North Macedonia.',
-    pill: 'Advisory and project management',
-    heroTitle: 'Complex business projects, run from start to finish.',
-    heroLead: 'Buying property, selling a company, entering a new market or reorganising — projects with many parties and tight deadlines. We run the project, coordinate everyone involved and make sure it finishes on time.',
     heroCta: 'Book a call',
-    servicesHeading: 'What we do',
-    photoQuote: 'One team running the whole project — from the first call to signing.',
-    experienceHeading: 'The experience behind our projects',
-    experience: [
-      { icon: 'briefcase', t: 'Corporate law', d: 'More than 10 years of experience in corporate law, transactions and commercial contracts.' },
-      { icon: 'trending', t: 'Operations leadership', d: 'Experience running operations at a manufacturing company — from processes to people.' },
-      { icon: 'network', t: 'Transactions and investment', d: 'Involvement in M&A and investment deals, and a network of professionals to complete every task.' },
-    ],
     processHeading: 'How we work',
     process: [
       { t: 'Conversation', d: 'A free first call about your situation, goals and timeline.' },
@@ -127,7 +96,6 @@ export const SERVICES_COMMON = {
     faqHeading: 'Frequently asked questions',
     otherServices: 'Other services',
     allServices: '← All services',
-    more: 'Learn more',
     formHeading: 'Book a call',
     formLead: 'Briefly describe the project. We reply within two business days.',
     fName: 'Full name',

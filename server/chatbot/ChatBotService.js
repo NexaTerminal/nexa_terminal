@@ -99,6 +99,9 @@ function isCitableSource(meta) {
  * - Legal disclaimers and safety guardrails
  * - Weekly usage limits (4 questions per user per week)
  */
+// Applies to EVERY AI character (prepended in _buildPrefix): Nexa gives no investment advice.
+const NO_INVESTMENT_ADVICE = `ГРАНИЦА (важи секогаш, за сите советници): Nexa НЕ дава инвестициски совет. Не препорачувај и не оценувај купување, продавање или чување акции, обврзници, удели во инвестициски фондови, криптовалути или други финансиски инструменти; не давај прогнози за цени, курсеви или приноси; не предлагај распределба на портфолио или штедење; не советувај дали да се вложи во конкретна фирма, стартап или недвижност како инвестиција, ниту како да се структурира капиталот. Ако корисникот бара такво нешто, кажи во една реченица дека тоа е инвестициски совет што не го даваш и упати го на лиценциран инвестициски советник или брокерска куќа. Смееш да објаснуваш правни, даночни и сметководствени правила (на пр. постапка за исплата на дивиденда, оданочување, пренос на удел) — без препорака дали да се вложи.\n\n`;
+
 class ChatBotService {
   constructor() {
     // Initialize OpenAI chat model (main answers). Model + reasoning params come
@@ -713,7 +716,7 @@ ${insuranceResourcesBlock()}## ФОРМАТ
       this._getMemoryPrefix(userId),
       this._getAgentMemoryPrefix(userId, agent),
     ]);
-    return getAgentFlavor(agent) + getHandoffNote(fromAgent, agent) + memory + agentMemory;
+    return NO_INVESTMENT_ADVICE + getAgentFlavor(agent) + getHandoffNote(fromAgent, agent) + memory + agentMemory;
   }
 
   /**
@@ -796,15 +799,15 @@ ${insuranceResourcesBlock()}## ФОРМАТ
    * character invents articles. Never throws — on failure the answer passes as is.
    */
   /**
-   * Борис: for big projects (company sale/purchase/valuation, market entry,
-   * business property purchase, reorganisation, investor-backed startup) make
-   * sure the one-line „Услуги" pointer is there — once per conversation.
+   * Борис: when the user plans a reorganisation (structure, roles, processes),
+   * add the one-line pointer to the only Nexa service, organisational development
+   * — once per conversation. Never for sales, purchases, valuations or investors.
    */
   _ensureServicesMention(question, answer, agent, history = '') {
     if (agent !== 'business' || /nexa\.mk\/uslugi/i.test(answer) || /nexa\.mk\/uslugi/i.test(history || '')) return answer;
-    const big = /(прода(дам|деме|жба|ва|де)|куп(ам|име|и|увам|уваме|ување|увања)|преземање|спојување|проценка на вредност|вредност на (фирма|компанија|бизнис))[^.?!]{0,60}(фирм|компаниј|бизнис|удел|друштв)|(фирм|компаниј|бизнис|удел|друштв)[^.?!]{0,40}(прода|куп(ам|и|ув)|преземање|спојување|вредност)|странска (фирма|компанија)|влез на (македонскиот )?пазар|деловн(а|и) (недвижност|простор)[^.?!]{0,40}(куп|инвест)|реорганизациј|инвеститор/i;
-    if (!big.test(question)) return answer;
-    return `${answer.trim()}\n\nЗа ваков проект, тимот на Nexa може да го води процесот од почеток до крај — повеќе на [nexa.mk/uslugi](https://nexa.mk/uslugi).`;
+    const reorg = /реорганизациј|организациск(а|ата) структур|систематизациј|нејасни улоги|организацијата на (фирмата|компанијата)/i;
+    if (!reorg.test(question)) return answer;
+    return `${answer.trim()}\n\nЗа реорганизација на структурата, улогите и процесите, тимот на Nexa може да го води проектот — повеќе на [nexa.mk/uslugi/organizaciski-razvoj](https://nexa.mk/uslugi/organizaciski-razvoj).`;
   }
 
   /** Борис: recompute written equations and correct wrong results (see chatbot/mathCheck.js). */

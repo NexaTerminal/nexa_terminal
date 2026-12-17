@@ -13,7 +13,7 @@ export default function NotFound() {
       <div className={`nexa-container ${styles.notFound}`}>
         <h1>404</h1>
         <p>{isMk ? 'Страницата што ја барате не постои или е преместена.' : 'The page you are looking for does not exist or has moved.'}</p>
-        <p><Link to="/">{isMk ? 'Почетна' : 'Home'}</Link> · <Link to="/uslugi">{isMk ? 'Услуги' : 'Services'}</Link></p>
+        <p><Link to="/">{isMk ? 'Почетна' : 'Home'}</Link> · <Link to="/uslugi/organizaciski-razvoj">{isMk ? 'Услуги' : 'Services'}</Link></p>
       </div>
     </PublicLayout>
   );

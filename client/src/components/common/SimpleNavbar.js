@@ -9,7 +9,6 @@ const BLOG_CATEGORIES = [
   { label: 'Усогласеност', value: 'LEGAL' },
   { label: 'Претприемништво', value: 'BUSINESS' },
   { label: 'Маркетинг', value: 'MARKETING' },
-  { label: 'Инвестиции', value: 'INVESTMENT' },
 ];
 
 export default function SimpleNavbar() {

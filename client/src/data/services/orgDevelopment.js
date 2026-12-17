@@ -13,13 +13,14 @@ const service = {
       'Нашиот пристап е практичен и заснован на искуство од оперативно раководење, особено во производство и дистрибуција. Не испорачуваме теоретски модели, туку структура, акти и процеси прилагодени на Вашата фирма — и остануваме вклучени додека промената не се примени во секојдневната работа.',
       'Организацискиот развој е и правна работа: систематизацијата на работните места, договорите за вработување, овластувањата и интерните акти мора да бидат усогласени со Законот за работните односи. Затоа секоја промена ја проверуваме и од тој аспект, со адвокат-партнер кога е потребно.',
     ],
+    scopeNote: { t: 'Што не опфаќа оваа услуга', d: 'Организацискиот развој се однесува на структурата, улогите, процесите и интерните акти во фирмата. Услугата не е поврзана со структурирање на капиталот ниту со вложување капитал: не опфаќа промени во сопственичката структура, зголемување на капиталот, барање инвеститори ниту инвестициско советување.' },
     example: 'Дистрибутивна фирма со 85 вработени расте секоја година, но сопственикот одобрува секоја набавка над мал износ и секој попуст за клиент. Нарачките доцнат, а раководителите на продажба и магацин се обвинуваат меѓусебно. Дијагнозата покажува дека не постои јасна сопственост над процесот од нарачка до испорака. Новата структура воведува одговорен за целиот процес, јасни овластувања за попусти и набавки и неделен состанок со пет показатели. По четири месеци сопственикот ги одобрува само исклучоците, а времето на испорака е пократко.',
     signals: [
       'Сопственикот е вклучен во секоја поголема одлука и нема време за стратегија',
       'Раководителите имаат титули, но немаат јасни овластувања и цели',
       'Истите грешки се повторуваат при предавање меѓу одделите',
       'Добри вработени заминуваат поради нејасни улоги и можности',
-      'Фирмата се подготвува за наследување, продажба или инвеститор',
+      'Фирмата се подготвува за наследување или за предавање на раководењето',
       'По преземање или спојување треба да се усогласат два различни тима',
       'Актите за систематизација и интерните правилници се застарени',
     ],
@@ -27,7 +28,7 @@ const service = {
       'Семејни и сопственички фирми во фаза на раст',
       'Производствени и дистрибутивни фирми со повеќе оддели и смени',
       'Фирми по преземање или спојување',
-      'Фирми што се подготвуваат за наследување или продажба',
+      'Фирми што се подготвуваат за наследување',
     ],
     roadmap: [
       {
@@ -115,7 +116,8 @@ const service = {
       { q: 'Како го мерите успехот?', a: 'Со показателите договорени на почетокот — на пример време на испорака, грешки, флуктуација на вработени и време што сопственикот го троши на оперативни одлуки.' },
       { q: 'Што ако раководителите не ја прифатат промената?', a: 'Отпорот е нормален дел од секоја промена. Затоа раководителите ги вклучуваме уште во дијагнозата, а предлогот го градиме заедно со нив. Ако некој и покрај тоа не може да ја преземе новата улога, тоа е отворено прашање што го решаваме со сопственикот.' },
       { q: 'Може ли проектот да се направи во фази?', a: 'Да. Многу фирми почнуваат со дијагноза и еден приоритетен оддел, на пример производство или продажба, а потоа продолжуваат со останатите.' },
-      { q: 'Дали ова помага при продажба или наследување на фирмата?', a: 'Да. Купувачите и наследниците бараат фирма што не зависи од едно лице. Јасната организација, документираните процеси и уредните акти ја зголемуваат вредноста и ја олеснуваат предавањето.' },
+      { q: 'Дали ова помага при наследување на фирмата?', a: 'Да. Наследниците полесно преземаат фирма што не зависи од едно лице. Јасната организација, документираните процеси и уредните акти го олеснуваат предавањето.' },
+      { q: 'Дали советувате и за капиталот или за инвестиции во фирмата?', a: 'Не. Услугата се однесува само на организацијата, улогите, процесите и интерните акти. Не е поврзана со структурирање на капиталот ниту со вложување капитал.' },
     ],
   },
   en: {
@@ -129,13 +131,14 @@ const service = {
       'Our approach is practical and grounded in experience running operations, particularly in manufacturing and distribution. We do not deliver theoretical models, but a structure, internal acts and processes tailored to your company — and we stay involved until the change is part of everyday work.',
       'Organisational development is also legal work: job systematisation, employment contracts, authorities and internal acts must comply with the Law on Labour Relations. We check every change from that angle too, with a partner attorney where needed.',
     ],
+    scopeNote: { t: 'What this service does not cover', d: 'Organisational development deals with the structure, roles, processes and internal acts of a company. The service is not related to capital structuring or capital investment: it does not cover changes in ownership, capital increases, finding investors or investment advice.' },
     example: 'A distribution company with 85 employees grows every year, but the owner approves every purchase above a small amount and every customer discount. Orders are late, and the sales and warehouse managers blame each other. The diagnosis shows that nobody owns the process from order to delivery. The new structure introduces one owner for the whole process, clear authority for discounts and purchases, and a weekly meeting on five indicators. After four months the owner approves only exceptions, and delivery times are shorter.',
     signals: [
       'The owner is involved in every major decision and has no time for strategy',
       'Managers have titles but no clear authority or goals',
       'The same mistakes repeat in handovers between departments',
       'Good employees leave because of unclear roles and prospects',
-      'The company is preparing for succession, a sale or an investor',
+      'The company is preparing for succession or a handover of management',
       'Two different teams need to be aligned after an acquisition or merger',
       'Job systematisation acts and internal rules are out of date',
     ],
@@ -143,7 +146,7 @@ const service = {
       'Family and owner-managed companies in a growth phase',
       'Manufacturing and distribution companies with several departments and shifts',
       'Companies after an acquisition or merger',
-      'Companies preparing for succession or a sale',
+      'Companies preparing for succession',
     ],
     roadmap: [
       {
@@ -231,7 +234,8 @@ const service = {
       { q: 'How do you measure success?', a: 'With the indicators agreed at the start — for example delivery time, errors, staff turnover and the time the owner spends on operational decisions.' },
       { q: 'What if managers do not accept the change?', a: 'Resistance is a normal part of any change. That is why we involve managers from the diagnosis onwards and build the proposal together with them. If someone still cannot take on the new role, it becomes an open question we resolve with the owner.' },
       { q: 'Can the project be done in phases?', a: 'Yes. Many companies start with the diagnosis and one priority department, such as production or sales, and then continue with the rest.' },
-      { q: 'Does this help with selling or passing on the company?', a: 'Yes. Buyers and successors look for a company that does not depend on one person. A clear organisation, documented processes and proper internal acts increase value and make the handover easier.' },
+      { q: 'Does this help with passing on the company?', a: 'Yes. Successors take over more easily when the company does not depend on one person. A clear organisation, documented processes and proper internal acts make the handover easier.' },
+      { q: 'Do you also advise on capital or investment in the company?', a: 'No. The service covers only the organisation, roles, processes and internal acts. It is not related to capital structuring or capital investment.' },
     ],
   },
 };

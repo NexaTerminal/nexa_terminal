@@ -97,12 +97,12 @@ export default function PlansSection() {
           <span className={styles.separateIcon}><Icon name="briefcase" size={20} /></span>
           <p>
             {isMk ? (
-              <><strong>Советувањето и водењето проекти не се дел од пакетите.</strong> Due diligence, M&amp;A, стартапи и другите услуги се договараат посебно, со писмена понуда за секој проект.</>
+              <><strong>Советувањето и водењето проекти не се дел од пакетите.</strong> Организацискиот развој се договара посебно, со писмена понуда за секој проект.</>
             ) : (
-              <><strong>Consulting and project management are not part of these plans.</strong> Due diligence, M&amp;A, startup and our other services are agreed separately, with a written proposal for each project.</>
+              <><strong>Consulting and project management are not part of these plans.</strong> Organisational development is agreed separately, with a written proposal for each project.</>
             )}
           </p>
-          <Link to="/uslugi" className={styles.separateLink}>{T('Услуги →', 'Services →')}</Link>
+          <Link to="/uslugi/organizaciski-razvoj" className={styles.separateLink}>{T('Организациски развој →', 'Organisational development →')}</Link>
         </div>
       </div>
     </section>

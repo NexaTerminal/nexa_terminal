@@ -16,7 +16,6 @@ import BusinessValuation from './pages/website/BusinessValuation';
 import BusinessTestShared from './pages/website/BusinessTestShared';
 import BadgeVerify from './pages/website/BadgeVerify';
 import PublicProfile from './pages/website/PublicProfile';
-import Services from './pages/website/Services';
 import ServicePage from './pages/website/ServicePage';
 import NotFound from './pages/website/NotFound';
 import MyProfile from './pages/terminal/MyProfile';
@@ -317,7 +316,7 @@ function App() {
       <Route path="/interview/:token" element={<InterviewForm />} />
       <Route path="/smetkovoditeli" element={<Accountants />} />
       <Route path="/pricing" element={<Navigate to="/#paketi" replace />} />
-      <Route path="/uslugi" element={<Services />} />
+      <Route path="/uslugi" element={<Navigate to="/uslugi/organizaciski-razvoj" replace />} />
       <Route path="/uslugi/:slug" element={<ServicePage />} />
       <Route path="/contact" element={<ContactPublic />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />

@@ -1,6 +1,6 @@
 # Nexa
 
-> Nexa (NEKSA AMD DOOEL, Skopje, North Macedonia) builds Nexa Terminal — legal, HR and compliance tools plus a business social network for small and medium-sized companies, free forever for SMEs — and provides consulting and project management for complex business projects (real estate due diligence, M&A, startups, organisational development, market entry). Content is general information, not legal advice; legal opinions are issued by licensed partner lawyers.
+> Nexa (NEKSA AMD DOOEL, Skopje, North Macedonia) builds Nexa Terminal — legal, HR and compliance tools plus a business social network for small and medium-sized companies, free forever for SMEs — and provides organisational-development consulting (structure, roles, processes and internal acts; not capital structuring or capital investment). Content is general information, not legal advice; legal opinions are issued by licensed partner lawyers.
 
 Primary language is Macedonian; every page also has an English version at the same URL with `?lang=en`. Full text of the key pages: https://nexa.mk/llms-full.txt
 
@@ -12,13 +12,8 @@ Primary language is Macedonian; every page also has an English version at the sa
 - [“Verified employer” badge](https://nexa.mk/proverka-rabotodavac)
 - [For accountants](https://nexa.mk/smetkovoditeli)
 
-## Consulting & project management (services, quoted per project)
-- [All services](https://nexa.mk/uslugi)
-- [Real estate due diligence](https://nexa.mk/uslugi/due-diligence-nedviznosti)
-- [M&A project management and consulting](https://nexa.mk/uslugi/m-and-a)
-- [Startup consulting](https://nexa.mk/uslugi/startap-sovetuvanje)
-- [Organisational development](https://nexa.mk/uslugi/organizaciski-razvoj)
-- [Market entry into North Macedonia](https://nexa.mk/uslugi/vlez-na-pazar)
+## Consulting (quoted per project)
+- [Organisational development](https://nexa.mk/uslugi/organizaciski-razvoj) — structure, roles, processes and internal acts; not related to capital structuring or capital investment
 
 ## Guides & articles
 - [Blog](https://nexa.mk/blog)

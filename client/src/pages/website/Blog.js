@@ -65,7 +65,6 @@ const CATEGORY_GROUPS = {
   'LEGAL': ['LEGAL', 'COMPLIANCE', 'CONTRACTS', 'CORPORATE', 'TRADEMARK'],
   'BUSINESS': ['BUSINESS', 'ENTREPRENEURSHIP', 'STARTUP', 'MANAGEMENT'],
   'MARKETING': ['MARKETING', 'SALES', 'ADVERTISING', 'DIGITAL MARKETING'],
-  'INVESTMENT': ['FINANCE', 'INVESTMENT', 'INVESTMENTS', 'TAX', 'ACCOUNTING'],
 };
 
 // Category tabs for filtering
@@ -74,7 +73,6 @@ const CATEGORY_TABS = [
   { label: 'Усогласеност', value: 'LEGAL' },
   { label: 'Претприемништво', value: 'BUSINESS' },
   { label: 'Маркетинг', value: 'MARKETING' },
-  { label: 'Инвестиции', value: 'INVESTMENT' },
 ];
 
 // Get Macedonian category name
@@ -169,8 +167,8 @@ export default function Blog() {
     <>
       <SEOHelmet
         title="Блог — деловни совети и правни насоки за фирми · Nexa"
-        description="Совети за правни прашања, работни односи, маркетинг и инвестиции — за полесно водење на Вашата фирма во Македонија."
-        keywords="бизнис совети, правни насоки, претприемништво, маркетинг стратегии, инвестиции македонија"
+        description="Совети за правни прашања, работни односи, маркетинг и водење бизнис — за полесно водење на Вашата фирма во Македонија."
+        keywords="бизнис совети, правни насоки, претприемништво, маркетинг стратегии"
         canonical="/blog"
       />
       <OrganizationSchema />

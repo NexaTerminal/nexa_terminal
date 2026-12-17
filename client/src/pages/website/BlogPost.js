@@ -255,10 +255,7 @@ export default function BlogPost() {
       'entrepreneurship': 'business',
       'ENTREPRENEURSHIP': 'business',
       'marketing': 'marketing',
-      'MARKETING': 'marketing',
-      'investments': 'investments',
-      'INVESTMENTS': 'investments',
-      'investment': 'investments'
+      'MARKETING': 'marketing'
     };
 
     const factCategory = categoryMap[post.category] || 'general';

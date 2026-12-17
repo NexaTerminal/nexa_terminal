@@ -96,7 +96,7 @@ const AddBlog = () => {
   // Set category from URL parameter
   useEffect(() => {
     const categoryParam = searchParams.get('category');
-    if (categoryParam && ['legal', 'entrepreneurship', 'investments', 'marketing'].includes(categoryParam)) {
+    if (categoryParam && ['legal', 'entrepreneurship', 'marketing'].includes(categoryParam)) {
       setFormData(prev => ({ ...prev, category: categoryParam }));
     }
   }, [searchParams]);
@@ -199,7 +199,6 @@ const AddBlog = () => {
   const categories = [
     { value: 'legal', label: 'Усогласеност' },
     { value: 'entrepreneurship', label: 'Претприемништво' },
-    { value: 'investments', label: 'Инвестиции' },
     { value: 'marketing', label: 'Маркетинг' }
   ];
 

@@ -1,6 +1,33 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "build",
+  "redirects": [
+    {
+      "source": "/uslugi",
+      "destination": "/uslugi/organizaciski-razvoj",
+      "permanent": true
+    },
+    {
+      "source": "/uslugi/m-and-a",
+      "destination": "/uslugi/organizaciski-razvoj",
+      "permanent": true
+    },
+    {
+      "source": "/uslugi/due-diligence-nedviznosti",
+      "destination": "/uslugi/organizaciski-razvoj",
+      "permanent": true
+    },
+    {
+      "source": "/uslugi/startap-sovetuvanje",
+      "destination": "/uslugi/organizaciski-razvoj",
+      "permanent": true
+    },
+    {
+      "source": "/uslugi/vlez-na-pazar",
+      "destination": "/uslugi/organizaciski-razvoj",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/blog/:id",

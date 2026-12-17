@@ -11,7 +11,6 @@ const RightSidebar = () => {
       ...didYouKnowFacts.legal,
       ...didYouKnowFacts.business,
       ...didYouKnowFacts.marketing,
-      ...didYouKnowFacts.investments,
       ...didYouKnowFacts.general
     ];
     const shuffled = [...allFacts].sort(() => 0.5 - Math.random());

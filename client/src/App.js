@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigationType, Navigate } from 'react-router-dom';
 import { trackPageView } from './utils/analytics';
 
 // Public pages
@@ -276,6 +276,15 @@ function App() {
   useEffect(() => {
     trackPageView(location.pathname + location.search);
   }, [location]);
+
+  // New page → start at the top. Without this the SPA keeps the previous page's
+  // scroll position, so a link clicked near the footer opened the next page at
+  // its footer. Back/forward (POP) and #anchor links keep their own position.
+  const navType = useNavigationType();
+  useEffect(() => {
+    if (navType === 'POP' || location.hash) return;
+    window.scrollTo(0, 0);
+  }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // SITE MODE: nexa.mk (main storefront) under construction — hides everything
   // incl. login/signup. leads.nexa.mk (Pro) is unaffected. Flip the flag in

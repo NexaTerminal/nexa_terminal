@@ -22,14 +22,14 @@ const ROLE_OPTIONS = [
 ];
 
 // ── Talents (18) in five domains ────────────────────────────────────────────
-// Our own model, inspired by the strengths-based approach (paired statements, top talents,
-// domains). Names and statements are original — never Gallup's.
+// Nexa's own model for future founders (paired statements, top talents, five areas).
+// All area names, talent names and statements are original Nexa wording.
 const DOMAINS = {
-  executing:   { label: 'Извршување',              desc: 'Како ги завршувате работите.' },
-  influencing: { label: 'Влијание',                desc: 'Како ги придобивате другите и ја преземате иницијативата.' },
-  relating:    { label: 'Односи',                  desc: 'Како градите доверба и тим.' },
-  strategic:   { label: 'Стратешко размислување', desc: 'Како размислувате, анализирате и одлучувате.' },
-  uncertainty: { label: 'Однос кон неизвесност',   desc: 'Колку Ви прија ризикот и колку Ви треба сигурност.' },
+  executing:   { label: 'Дисциплина и резултат',   desc: 'Како ги завршувате работите.' },
+  influencing: { label: 'Продажба и иницијатива',  desc: 'Како ги придобивате другите и ја преземате иницијативата.' },
+  relating:    { label: 'Луѓе и доверба',          desc: 'Како градите доверба и тим.' },
+  strategic:   { label: 'Идеи и бројки',           desc: 'Како размислувате, анализирате и одлучувате.' },
+  uncertainty: { label: 'Ризик и сигурност',       desc: 'Колку Ви прија ризикот и колку Ви треба сигурност.' },
 };
 
 const TALENTS = {

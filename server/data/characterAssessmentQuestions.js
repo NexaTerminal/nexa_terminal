@@ -1,4 +1,4 @@
-// „Проценка на карактер" — Big Five (OCEAN) personality assessment.
+// „Проценка на карактер" — Nexa профил на личноста (five work-related traits).
 //
 // Bipolar, one trait per item: each question shows two OPPOSING statements of the
 // SAME trait on a 5-point scale (1 = left statement … 3 = neutral … 5 = right
@@ -110,7 +110,7 @@ const INTERPRETATION = {
 };
 
 // Second-person "how it shows up" narrative per dimension × band — the friendly,
-// CliftonStrengths-style copy used in the ranked results list + the employee email.
+// Second-person copy used in the ranked results list + the employee email.
 const NARRATIVE = {
   O: {
     high: 'Ве привлекуваат нови идеи и можности. Лесно учите, експериментирате и гледате поинакви решенија таму каде што другите гледаат рутина.',
@@ -217,7 +217,7 @@ function score(answers = {}) {
     };
   });
 
-  // Ranked strongest → weakest, for the CliftonStrengths-style results list.
+  // Ranked strongest → weakest, for the ranked results list.
   const ranked = report.filter((r) => r.score != null).sort((a, b) => b.score - a.score);
   return { scores, report, ranked, overall: buildOverall(report) };
 }

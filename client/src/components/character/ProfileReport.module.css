@@ -1,4 +1,4 @@
-/* Big Five profile report — radar + bars + interpretation cards. Print-friendly. */
+/* Nexa personality profile report — radar + bars + interpretation cards. Print-friendly. */
 
 .report { color: #0B1220; }
 
@@ -61,7 +61,7 @@
 .barTrack { height: 10px; border-radius: 999px; background: #eef1f7; overflow: hidden; }
 .barFill { height: 100%; border-radius: 999px; transition: width 400ms ease; }
 
-/* ── Ranked, second-person "how it shows up" list (CliftonStrengths-style) ── */
+/* ── Ranked, second-person "how it shows up" list ── */
 .rankedTitle { margin: 26px 0 12px; font-size: 16px; font-weight: 700; color: #0B1220; }
 .ranked { list-style: none; margin: 0; padding: 0; }
 .rankRow {

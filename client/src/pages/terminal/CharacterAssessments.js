@@ -8,7 +8,7 @@ import s from './CharacterAssessments.module.css';
 
 /**
  * „Проценка на карактер" — owner cockpit. Create a named assessment, share/email the
- * link, and read the Big Five profile once the candidate answers. SMB (Basic) HR tool.
+ * link, and read the personality profile once the candidate answers. SMB (Basic) HR tool.
  */
 
 const fmt = (d) => (d ? new Date(d).toLocaleDateString('mk-MK', { year: 'numeric', month: 'short', day: 'numeric' }) : '—');

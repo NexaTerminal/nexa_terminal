@@ -1,5 +1,5 @@
 // Results email for „Проценка на карактер" — sent to the employee/candidate after
-// they finish. Renders the ranked, CliftonStrengths-style profile with email-safe
+// they finish. Renders the ranked, ranked profile with email-safe
 // inline styles + table layout (no <style>, no SVG — survives Gmail/Outlook).
 const { DISCLAIMER } = require('../data/characterAssessmentQuestions');
 

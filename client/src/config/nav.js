@@ -97,7 +97,7 @@ const screening = {
   ]
 };
 
-// „Проценка на карактер" — Big Five personality assessment the employer sends to a
+// „Проценка на карактер" — Nexa personality profile the employer sends to a
 // candidate/employee; the profile report comes back to the owner. SMB HR tool.
 const characterCheck = { key: 'character-check', icon: 'people', label: 'Проценка на карактер', path: '/terminal/karakter' };
 

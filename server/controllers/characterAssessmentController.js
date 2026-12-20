@@ -2,7 +2,7 @@
  * „Проценка на карактер" — owner side (authenticated).
  *
  * An employer creates a named assessment (candidate + optional role/email), gets a
- * shareable public link, and — once the candidate answers — sees a full Big Five
+ * shareable public link, and — once the candidate answers — sees a full personality
  * profile report. All ops are scoped to req.user._id. Feature access is enforced by
  * the route-level subscriptionGuard; both Basic (A) and Pro (B) owners may use it.
  *
@@ -59,7 +59,7 @@ function inviteEmailHtml({ companyName, candidateName, link }) {
     <p style="font-size:15px;line-height:1.6;color:#334155;">
       Здраво${candidateName ? ' ' + candidateName : ''},<br/><br/>
       <strong>${who}</strong> Ве покани да пополните кратка проценка на личноста (Nexa профил на личноста).
-      Прашалникот има 25 кратки прашања и трае околу 5 минути. Нема точни или погрешни одговори —
+      Прашалникот има 33 кратки прашања и трае околу 5 минути. Нема точни или погрешни одговори —
       одговарајте искрено.
     </p>
     <p style="text-align:center;margin:26px 0;">

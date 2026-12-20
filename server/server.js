@@ -1285,7 +1285,7 @@ function registerRoutes() {
     console.error('❌ /api/pro-requests route error:', error.message);
   }
 
-  // „Проценка на карактер" — Big Five candidate/employee assessment (owner side).
+  // „Проценка на карактер" — Nexa personality profile (owner side).
   // Behind subscriptionGuard: Basic + Pro owners with active access. The public
   // respondent funnel is mounted separately, before CSRF (see above).
   try {

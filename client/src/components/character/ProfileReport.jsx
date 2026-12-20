@@ -1,9 +1,9 @@
 import s from './ProfileReport.module.css';
 
 /**
- * Big Five profile report — the "full visual graphic" the inviting owner sees.
+ * Nexa personality profile report — the "full visual graphic" the inviting owner sees.
  * Compact radar + trait bars for the at-a-glance, then a ranked, second-person
- * "how it shows up" list (CliftonStrengths-style) strongest → weakest.
+ * "how it shows up" list strongest → weakest.
  * `report`/`ranked`/`overall` come from server data/characterAssessmentQuestions.score().
  */
 

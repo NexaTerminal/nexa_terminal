@@ -9,6 +9,10 @@ import { LanguageProvider } from './contexts/LanguageContext';
 import { CreditProvider } from './contexts/CreditContext';
 import { HelmetProvider } from 'react-helmet-async';
 import './i18n/i18n';
+import { captureFirstTouch } from './utils/attribution';
+
+// Remember where this visitor first came from (stored on the account at sign-up).
+captureFirstTouch();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

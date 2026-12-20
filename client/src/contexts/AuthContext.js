@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import ApiService from '../services/api';
 import { clearCSRFTokenCache } from '../services/csrfService';
 import { trackLogin, trackSignup } from '../utils/analytics';
+import { sendSignupAttribution } from '../utils/attribution';
 
 // ---------------------------------------------------------------------------
 // Global axios 402 interceptor — fires a custom DOM event whenever any
@@ -270,7 +271,8 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', data.token);
       setToken(data.token);
       setCurrentUser(data.user);
-      trackSignup('username');
+      // Email sign-up is complete once the code is verified.
+      sendSignupAttribution().then(ft => trackSignup('email', ft));
       return { success: true, user: data.user };
     } catch (e) {
       return { success: false, error: e.message };
@@ -345,7 +347,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Login with token (for OAuth callbacks)
-  const loginWithToken = async (newToken) => {
+  const loginWithToken = async (newToken, { isNew = false } = {}) => {
     try {
       // Validate the token
       const response = await fetch(`${API_BASE_URL}/auth/validate`, {
@@ -363,8 +365,12 @@ export const AuthProvider = ({ children }) => {
       setToken(newToken);
       setCurrentUser(data.user);
 
-      // Track successful OAuth login
-      trackLogin('oauth');
+      // Brand-new Google account → sign_up (+ first-touch source); else login.
+      if (isNew) {
+        sendSignupAttribution().then(ft => trackSignup('google', ft));
+      } else {
+        trackLogin('google');
+      }
 
       return data.user;
     } catch (error) {

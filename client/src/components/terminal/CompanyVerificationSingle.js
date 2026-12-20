@@ -6,6 +6,7 @@ import Header from '../common/Header';
 import Sidebar from './Sidebar';
 import RightSidebar from './RightSidebar';
 import TermsAcceptanceModal from './TermsAcceptanceModal';
+import { trackProfileCreated } from '../../utils/analytics';
 import styles from '../../styles/terminal/CompanyVerification.module.css';
 import dashboardStyles from '../../styles/terminal/Dashboard.module.css';
 import ApiService from '../../services/api';
@@ -173,6 +174,7 @@ const CompanyVerificationSingle = () => {
     setSuccess('');
 
     try {
+      const firstProfile = !user?.profileComplete;
       const response = await ApiService.request('/users/profile', {
         method: 'PUT',
         body: JSON.stringify({
@@ -206,6 +208,7 @@ const CompanyVerificationSingle = () => {
         })
       });
 
+      if (firstProfile) trackProfileCreated();
       await refreshUser(); // Refresh user data after update
 
       // Show success message with auto-verification info

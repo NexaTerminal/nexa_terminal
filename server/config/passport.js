@@ -173,6 +173,7 @@ module.exports = (db) => {
             profileComplete: false,
             isVerified: false,
             emailVerified: true, // Google has verified the email
+            signup: { method: 'google', at: new Date() },
             role: 'user',
             // Plan is decided by the storefront / invite in the OAuth callback —
             // never by a first-login modal (the TierOnboardingModal was removed).
@@ -195,6 +196,7 @@ module.exports = (db) => {
           };
 
           const newUser = await userService.createUser(userData);
+          newUser._justCreated = true; // callback adds new=1 so the client fires GA sign_up
           return done(null, newUser);
         } catch (error) {
           return done(error, false);
@@ -240,6 +242,7 @@ module.exports = (db) => {
           };
 
           const newUser = await userService.createUser(userData);
+          newUser._justCreated = true; // callback adds new=1 so the client fires GA sign_up
           return done(null, newUser);
         } catch (error) {
           return done(error, false);

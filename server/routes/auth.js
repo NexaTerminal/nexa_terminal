@@ -5,6 +5,7 @@ const { authenticateJWT } = require('../middleware/auth');
 const authController = require('../controllers/authController');
 const RateLimitingService = require('../middleware/rateLimiting');
 const { isValidFounderInvite } = require('../utils/founderInvite');
+const UserService = require('../services/userService');
 
 // Hosts the OAuth round-trip may return to (guards against open redirects).
 const ALLOWED_OAUTH_HOSTS = new Set(['localhost', 'leads.localhost', 'nexa.mk', 'www.nexa.mk', 'leads.nexa.mk']);
@@ -64,6 +65,19 @@ router.put('/update-profile', authenticateJWT, authController.updateProfile);
 // signup-form chooser, so we ask once on first terminal entry. Runs only while
 // needsTierOnboarding is true (not a general account-type switcher).
 router.post('/choose-account-type', authenticateJWT, authController.chooseAccountType);
+
+// Store the first-touch source (utm / referrer) captured in the browser on a
+// freshly created account. Set-once, and only within 24h of sign-up.
+router.post('/signup-attribution', authenticateJWT, async (req, res) => {
+  try {
+    const { saveSignupAttribution } = require('../utils/signupAttribution');
+    const saved = await saveSignupAttribution(req.app.locals.db, req.user._id || req.user.id, req.body);
+    res.json({ saved });
+  } catch (e) {
+    console.error('signup-attribution error:', e.message);
+    res.status(500).json({ saved: false });
+  }
+});
 
 // Password Reset Routes
 router.post('/forgot-password', RateLimitingService.createPasswordResetLimiter(), authController.forgotPassword);
@@ -143,6 +157,7 @@ router.get('/google/callback',
       //    (the strategy already rejected leads signups without one). The locked
       //    path is only a defensive fallback and is effectively unreachable now.
       let user = req.user;
+      const isNewSignup = req.user?._justCreated === true;
       try {
         const sub = req.app.locals.subscriptionService;
         const st = user.subscription?.status;
@@ -201,9 +216,10 @@ router.get('/google/callback',
       const token = authController.generateToken(user);
       try { await new UserService(req.app.locals.db).updateLastLogin(user._id); } catch (e) { /* best-effort */ }
       authController.recordAuthEvent(req, user._id, 'login', { method: 'google' });
+      const newFlag = isNewSignup ? '&new=1' : '';
       const redirectUrl = redirect
-        ? `${clientURL}/auth/callback?token=${token}&redirect=${encodeURIComponent(redirect)}`
-        : `${clientURL}/auth/callback?token=${token}`;
+        ? `${clientURL}/auth/callback?token=${token}${newFlag}&redirect=${encodeURIComponent(redirect)}`
+        : `${clientURL}/auth/callback?token=${token}${newFlag}`;
 
       res.redirect(redirectUrl);
     } catch (error) {

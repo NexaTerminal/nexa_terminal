@@ -37,7 +37,7 @@ function resultsEmailHtml({ ranked = [], overall, candidateName, companyName, se
     <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #e5e7eb;">
       <div style="background:linear-gradient(135deg,#12213f,#1e4db7);padding:22px 26px;">
         <h1 style="margin:0;color:#fff;font-size:19px;font-weight:800;">Вашите резултати · Проценка на карактер</h1>
-        <p style="margin:6px 0 0;color:#c7d6f5;font-size:13px;">Модел „Големите пет“ (Big Five)</p>
+        <p style="margin:6px 0 0;color:#c7d6f5;font-size:13px;">Nexa профил на личноста</p>
       </div>
 
       <div style="padding:24px 26px;">

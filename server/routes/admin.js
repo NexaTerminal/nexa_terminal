@@ -100,6 +100,20 @@ router.get('/all-users/:id/activity',           (req, res) => getAdminUsersContr
 
 // Platform Analytics
 router.get('/analytics', adminController.getPlatformAnalytics);
+
+// Sign-up funnel: weekly sign-ups by source/method + company profiles created.
+// ?weeks=12&excludeTest=1 (test accounts + platform admins excluded by default)
+router.get('/signup-stats', async (req, res) => {
+  try {
+    const { getSignupStats } = require('../utils/signupAttribution');
+    const weeks = Math.min(Math.max(parseInt(req.query.weeks, 10) || 12, 1), 104);
+    const excludeTest = req.query.excludeTest !== '0';
+    res.json(await getSignupStats(req.app.locals.db, { weeks, excludeTest }));
+  } catch (e) {
+    console.error('signup-stats error:', e.message);
+    res.status(500).json({ message: 'Failed to load sign-up stats' });
+  }
+});
 router.get('/dashboard', adminController.getAdminDashboard);
 
 // Data Export

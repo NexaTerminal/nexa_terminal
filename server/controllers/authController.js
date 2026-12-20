@@ -308,6 +308,7 @@ class AuthController {
         // TierOnboardingModal has been removed; no account should be flagged for it.
         needsTierOnboarding: false,
         referredBy: referredByCode,
+        signup: { method: 'email', at: new Date() },
         companyInfo: {
           companyName: '',
           companyAddress: '',

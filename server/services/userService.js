@@ -102,6 +102,9 @@ class UserService {
     // Google ID, when present (set by Google OAuth strategy).
     if (userData.googleId) user.googleId = userData.googleId;
 
+    // Sign-up method + first-touch source (see utils/signupAttribution.js).
+    if (userData.signup) user.signup = userData.signup;
+
     // Onboarding / plan-intent fields — persist when provided. Without these the
     // first-login tier prompt never fires (needsTierOnboarding), the trial tier
     // resolver loses its hint (intendedPlan), the lawyer licence is dropped
@@ -250,6 +253,15 @@ class UserService {
         updateDoc[key] = updateData[key];
       }
     });
+
+    // First time the company profile is completed → stamp profileCompletedAt
+    // (set-once; used by the admin sign-up funnel).
+    if (updateData.profileComplete === true) {
+      await this.collection.updateOne(
+        { _id: new ObjectId(id), profileComplete: { $ne: true }, profileCompletedAt: { $exists: false } },
+        { $set: { profileCompletedAt: new Date() } }
+      );
+    }
 
     const result = await this.collection.findOneAndUpdate(
       { _id: new ObjectId(id) },

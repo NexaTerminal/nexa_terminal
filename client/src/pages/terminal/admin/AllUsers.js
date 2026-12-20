@@ -4,6 +4,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import TerminalShell from '../../../components/terminal/TerminalShell';
 import styles from './AllUsers.module.css';
 import UserActivityLog from '../../../components/admin/UserActivityLog';
+import SignupStats from '../../../components/admin/SignupStats';
 
 // A user is either Basic or Pro (plus the non-customer account types). This
 // derives the ONE tier badge from the same precedence the gating engine uses
@@ -179,6 +180,8 @@ export default function AllUsers() {
             <StatBox label="Под-сметки" value={summary.subSeats} />
           </div>
         )}
+
+        <SignupStats token={token} />
 
         <div className={styles.toolbar}>
           <input

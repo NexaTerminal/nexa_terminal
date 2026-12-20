@@ -109,7 +109,7 @@ export default function CharacterAssessments() {
           <span className={s.eyebrow}>HR алатки</span>
           <h1 className={s.title}>Проценка на карактер</h1>
           <p className={s.lead}>
-            Испратете кратка проценка на личноста (модел „Големите пет“) до кандидат или
+            Испратете кратка проценка на личноста (Nexa профил на личноста) до кандидат или
             вработен. Штом ќе одговори, добивате визуелен профил со објаснувања — за
             подобро да ги запознаете луѓето со кои работите.
           </p>
@@ -154,7 +154,7 @@ export default function CharacterAssessments() {
             <AskAgentButton
               agentKey="hr"
               label="Што да барам? Прашај ја Вера"
-              seed={`Сакам да оценам карактер (моделот „Големите пет") за вработување${form.role ? ` на улога „${form.role.trim()}"` : ''}. Кои црти се најважни за оваа улога и на што да внимавам?`}
+              seed={`Сакам да оценам карактер за вработување${form.role ? ` на улога „${form.role.trim()}"` : ''}. Кои црти се најважни за оваа улога и на што да внимавам?`}
               context={{ kind: 'подготовка за проценка на карактер', label: form.role ? form.role.trim() : 'ново вработување', data: { улога: form.role } }}
             />
           </div>
@@ -221,7 +221,7 @@ export default function CharacterAssessments() {
                               label="Разговарај со Вера за резултатите"
                               seed={`Еве ја проценката на карактер за вработениот/кандидатот ${detail.candidateName}${detail.role ? ` за улогата „${detail.role}"` : ''}. Како да го толкувам овој профил и на што да внимавам кога работам со него (онбординг, стил на менаџирање, можни ризици)?`}
                               context={{
-                                kind: 'проценка на карактер (Големите пет)',
+                                kind: 'Nexa проценка на карактер (пет особини)',
                                 label: `${detail.candidateName}${detail.role ? ` · ${detail.role}` : ''}`,
                                 data: JSON.stringify({ overall: detail.overall, ranked: detail.ranked }),
                               }}

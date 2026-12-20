@@ -58,7 +58,7 @@ function inviteEmailHtml({ companyName, candidateName, link }) {
     <h2 style="color:#1e4db7;margin:0 0 12px;">Покана за проценка на карактер</h2>
     <p style="font-size:15px;line-height:1.6;color:#334155;">
       Здраво${candidateName ? ' ' + candidateName : ''},<br/><br/>
-      <strong>${who}</strong> Ве покани да пополните кратка проценка на личноста (модел „Големите пет“).
+      <strong>${who}</strong> Ве покани да пополните кратка проценка на личноста (Nexa профил на личноста).
       Прашалникот има 25 кратки прашања и трае околу 5 минути. Нема точни или погрешни одговори —
       одговарајте искрено.
     </p>

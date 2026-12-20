@@ -45,10 +45,21 @@ export const trackLogin = (method = 'email') => {
  * Track user registration
  * @param {string} method - The registration method used
  */
-export const trackSignup = (method = 'email') => {
+export const trackSignup = (method = 'email', firstTouch = null) => {
   trackEvent('sign_up', {
-    method: method
+    method: method,
+    ...(firstTouch ? {
+      signup_source: firstTouch.source,
+      signup_medium: firstTouch.medium,
+    } : {})
   });
+};
+
+/**
+ * Track the first time a user completes their company profile
+ */
+export const trackProfileCreated = () => {
+  trackEvent('profile_created');
 };
 
 /**

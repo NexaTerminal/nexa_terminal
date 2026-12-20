@@ -106,7 +106,7 @@ export default function CharacterAssessment() {
     <PublicLayout>
       <SEOHelmet
         title="Проценка на карактер · Nexa"
-        description="Кратка проценка на личноста (модел „Големите пет“). 25 прашања, околу 5 минути."
+        description="Кратка проценка на личноста — Nexa профил на личноста. 25 прашања, околу 5 минути."
         locale="mk_MK"
         noIndex
       />
@@ -139,7 +139,7 @@ export default function CharacterAssessment() {
               <h1 className={q.title}>Проценка на карактер</h1>
               <p className={q.lead}>
                 <strong>{who}</strong> ве покани да пополните кратка проценка на личноста
-                (модел „Големите пет“). Има <strong>25 кратки прашања</strong>. Нема точни
+                (Nexa профил на личноста). Има <strong>25 кратки прашања</strong>. Нема точни
                 или погрешни одговори — за секој пар изберете колку левата или десната
                 изјава ве опишува.
               </p>

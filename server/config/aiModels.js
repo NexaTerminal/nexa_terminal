@@ -24,27 +24,36 @@
  * changing it means re-indexing Qdrant — a separate task).
  */
 
-const DEFAULT_MODEL = 'gpt-5-mini';
+// gpt-5-mini was retired by OpenAI (404 „deprecated", ~Dec 10 2026) and silently
+// broke every AI feature. gpt-5.4-mini is the drop-in successor.
+const DEFAULT_MODEL = 'gpt-5.4-mini';
 
-// --- Role models (all default to gpt-5-mini) ---
-const OPENAI_MODEL = process.env.OPENAI_MODEL || DEFAULT_MODEL;             // main answers (Лекс/Вера/Стојан, LHC narrative)
-const OPENAI_MARKETING_MODEL = process.env.OPENAI_MARKETING_MODEL || DEFAULT_MODEL; // Миа
-const OPENAI_UTILITY_MODEL = process.env.OPENAI_UTILITY_MODEL || DEFAULT_MODEL;     // condensation, decomposition, rerank, JSON extraction, summaries
+// Retired model names → successor. Lets a stale env var (e.g. OPENAI_MODEL=gpt-5-mini
+// on the host) keep working instead of 404-ing every call.
+const RETIRED_MODELS = { 'gpt-5-mini': 'gpt-5.4-mini' };
+const resolveModel = (name) => RETIRED_MODELS[name] || name;
+const envModel = (key, fallback) => resolveModel(process.env[key] || fallback);
+
+// --- Role models (all default to DEFAULT_MODEL) ---
+const OPENAI_MODEL = envModel('OPENAI_MODEL', DEFAULT_MODEL);                     // main answers (Лекс/Вера/Стојан, LHC narrative)
+const OPENAI_MARKETING_MODEL = envModel('OPENAI_MARKETING_MODEL', DEFAULT_MODEL); // Миа
+const OPENAI_UTILITY_MODEL = envModel('OPENAI_UTILITY_MODEL', DEFAULT_MODEL);     // condensation, decomposition, rerank, JSON extraction, summaries
 
 // --- Feature models: default to the ROLE they belong to ---
-const CONTRACT_ANALYSIS_MODEL = process.env.CONTRACT_ANALYSIS_MODEL || OPENAI_MODEL;      // main (deep analysis)
-const CONTRACT_PRESCAN_MODEL = process.env.CONTRACT_PRESCAN_MODEL || OPENAI_UTILITY_MODEL; // utility (fast classify)
-const CASE_BRIEF_MODEL = process.env.CASE_BRIEF_MODEL || OPENAI_UTILITY_MODEL;
-const INTERVIEW_SUMMARY_MODEL = process.env.INTERVIEW_SUMMARY_MODEL || OPENAI_UTILITY_MODEL;
-const BLOG_GUIDELINE_MODEL = process.env.BLOG_GUIDELINE_MODEL || OPENAI_UTILITY_MODEL;
-const CHATBOT_WEB_MODEL = process.env.CHATBOT_WEB_MODEL || OPENAI_MODEL;
+const CONTRACT_ANALYSIS_MODEL = envModel('CONTRACT_ANALYSIS_MODEL', OPENAI_MODEL);      // main (deep analysis)
+const CONTRACT_PRESCAN_MODEL = envModel('CONTRACT_PRESCAN_MODEL', OPENAI_UTILITY_MODEL); // utility (fast classify)
+const CASE_BRIEF_MODEL = envModel('CASE_BRIEF_MODEL', OPENAI_UTILITY_MODEL);
+const INTERVIEW_SUMMARY_MODEL = envModel('INTERVIEW_SUMMARY_MODEL', OPENAI_UTILITY_MODEL);
+const BLOG_GUIDELINE_MODEL = envModel('BLOG_GUIDELINE_MODEL', OPENAI_UTILITY_MODEL);
+const CHATBOT_WEB_MODEL = envModel('CHATBOT_WEB_MODEL', OPENAI_MODEL);
 // Борис (business consultant) writes long original analysis — optionally a
 // stronger model / higher effort for him only. Defaults keep today's cost.
-const OPENAI_BUSINESS_MODEL = process.env.OPENAI_BUSINESS_MODEL || OPENAI_MODEL;                   // web_search fallback
+const OPENAI_BUSINESS_MODEL = envModel('OPENAI_BUSINESS_MODEL', OPENAI_MODEL);                   // web_search fallback
 
 // --- Effort per role (env-overridable) ---
 const EFFORT_MAIN = process.env.AI_EFFORT_MAIN || 'low';
-const EFFORT_UTILITY = process.env.AI_EFFORT_UTILITY || 'minimal';
+// 'none' is the gpt-5.4 equivalent of gpt-5's 'minimal' (which 5.4 rejects).
+const EFFORT_UTILITY = process.env.AI_EFFORT_UTILITY || 'none';
 const EFFORT_MARKETING = process.env.AI_EFFORT_MARKETING || 'low';
 const EFFORT_BUSINESS = process.env.AI_EFFORT_BUSINESS || EFFORT_MAIN;
 
@@ -57,9 +66,18 @@ function isReasoningModel(name) {
   return /^(gpt-5|o\d)/i.test(name || '');
 }
 
+/**
+ * gpt-5.1+ dropped the 'minimal' effort (400 error) and replaced it with 'none'.
+ * Translate so a stale AI_EFFORT_*=minimal env var can't break every call.
+ */
+function effortFor(model, effort) {
+  if (effort === 'minimal' && !/^gpt-5(-|$)/i.test(model || '')) return 'none';
+  return effort;
+}
+
 /** The max_completion_tokens floor for a given effort. */
 function floorForEffort(effort) {
-  return effort === 'minimal' ? FLOOR_UTILITY : FLOOR_MAIN;
+  return (effort === 'none' || effort === 'minimal') ? FLOOR_UTILITY : FLOOR_MAIN;
 }
 
 /**
@@ -72,7 +90,7 @@ function langchainOptions({ model, temperature, maxTokens, effort } = {}) {
   const m = model || OPENAI_MODEL;
   const base = { modelName: m, openAIApiKey: process.env.OPENAI_API_KEY };
   if (isReasoningModel(m)) {
-    const eff = effort || EFFORT_MAIN;
+    const eff = effortFor(m, effort || EFFORT_MAIN);
     return {
       ...base,
       maxCompletionTokens: Math.max(maxTokens || 0, floorForEffort(eff)),
@@ -99,7 +117,7 @@ function completionParams(params = {}, { effort } = {}) {
   const m = out.model || OPENAI_MODEL;
   out.model = m;
   if (isReasoningModel(m)) {
-    const eff = effort || EFFORT_UTILITY;
+    const eff = effortFor(m, effort || EFFORT_UTILITY);
     const requested = out.max_completion_tokens || out.max_tokens || 0;
     out.max_completion_tokens = Math.max(requested, floorForEffort(eff));
     delete out.max_tokens;

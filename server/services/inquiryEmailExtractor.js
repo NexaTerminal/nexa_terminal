@@ -91,6 +91,67 @@ function coerce(raw, rawText) {
   return d;
 }
 
+// ── No-AI fallback for the satellite contact form ────────────────────────────
+// Satellite sites send a fixed „Key: value" form (Име / Email / Град / Теми /
+// Статија / Порака). If the AI step fails we still build a useful, ANONYMOUS card
+// from the public parts only — the article title and the city. The visitor's own
+// message is never copied to the board here (it may contain names/details).
+const CITY_MK = {
+  'скопје': 'Skopje', 'битола': 'Bitola', 'куманово': 'Kumanovo', 'прилеп': 'Prilep',
+  'тетово': 'Tetovo', 'велес': 'Veles', 'штип': 'Štip', 'охрид': 'Ohrid',
+  'струмица': 'Strumica', 'гостивар': 'Gostivar', 'кавадарци': 'Kavadarci', 'кочани': 'Kočani',
+};
+const CITY_LOCATIVE = {
+  Skopje: 'од Скопје', Bitola: 'од Битола', Kumanovo: 'од Куманово', Prilep: 'од Прилеп',
+  Tetovo: 'од Тетово', Veles: 'од Велес', 'Štip': 'од Штип', Ohrid: 'од Охрид',
+  Strumica: 'од Струмица', Gostivar: 'од Гостивар', Kavadarci: 'од Кавадарци', 'Kočani': 'од Кочани',
+};
+
+function formField(text, label) {
+  const m = String(text).match(new RegExp(`^\\s*${label}\\s*:\\s*(.+)$`, 'mi'));
+  return m ? m[1].trim() : '';
+}
+
+/** Draft from the satellite form fields alone (null if the text isn't that form). */
+function formFallback(rawText) {
+  const text = String(rawText || '');
+  const article = formField(text, 'Статија').replace(/\s*\(https?:\/\/[^)]*\)\s*$/, '').trim();
+  const cityRaw = formField(text, 'Град');
+  const topicRaw = formField(text, 'Теми');
+  if (!article && !cityRaw && !topicRaw) return null;
+
+  const d = emptyDraft(rawText);
+  const city = CITY_MK[cityRaw.toLowerCase()] || (cityRaw ? 'Other' : null);
+  const area = topicRaw && !/не е избрана/i.test(topicRaw) ? topicRaw : '';
+  d.city = city;
+  d.language = 'mk';
+  d.categories = ['legal_questions'];
+  d.inquirerName = clip(formField(text, 'Име'), 240);
+  d.inquirerEmail = clip(formField(text, 'Email'), 240);
+  d.inquirerPhone = clip(formField(text, 'Телефон'), 64);
+  d.topic = redactPii(clip(article ? `Прашање поврзано со: ${article}` : (area ? `Прашање: ${area}` : 'Ново правно прашање'), 240));
+  const who = ['Читател', CITY_LOCATIVE[city]].filter(Boolean).join(' ');
+  d.summary = redactPii(clip(
+    article
+      ? `${who} ја прочитал статијата „${article}“ и бара правен совет во врска со својата ситуација.${area ? ` Област: ${area}.` : ''}`
+      : `${who} бара правен совет${area ? ` од областа: ${area}` : ''}.`,
+    1200));
+  return d;
+}
+
+/** AI draft, or — when the AI gave nothing usable — the form fallback. */
+function withFallback(draft, rawText) {
+  if (draft.topic && draft.summary) return draft;
+  const fb = formFallback(rawText);
+  if (!fb) return draft;
+  return {
+    ...fb,
+    ...Object.fromEntries(Object.entries(draft).filter(([, v]) => v && (!Array.isArray(v) || v.length))),
+    topic: draft.topic || fb.topic,
+    summary: draft.summary || fb.summary,
+  };
+}
+
 const SYSTEM_PROMPT =
   'Ти си асистент што обработува е-пошти со правни барања од клиенти, пристигнати преку сателитски веб-страници на Nexa. ' +
   'Од суровиот текст на е-поштата извлечи структуриран опис за внатрешна табла со барања. Врати ИСКЛУЧИВО валиден JSON објект. ' +
@@ -119,7 +180,7 @@ async function extractFromEmail(rawText) {
   if (!text) return emptyDraft(rawText);
 
   const api = client();
-  if (!api) return emptyDraft(rawText);
+  if (!api) return withFallback(emptyDraft(rawText), rawText);
 
   try {
     const resp = await api.chat.completions.create(aiModels.completionParams({
@@ -133,14 +194,14 @@ async function extractFromEmail(rawText) {
       ],
     }, { effort: aiModels.EFFORT_UTILITY }));
     const content = resp?.choices?.[0]?.message?.content?.trim();
-    if (!content) return emptyDraft(rawText);
+    if (!content) return withFallback(emptyDraft(rawText), rawText);
     let parsed;
-    try { parsed = JSON.parse(content); } catch { return emptyDraft(rawText); }
-    return coerce(parsed || {}, rawText);
+    try { parsed = JSON.parse(content); } catch { return withFallback(emptyDraft(rawText), rawText); }
+    return withFallback(coerce(parsed || {}, rawText), rawText);
   } catch (e) {
-    console.warn('[inquiryEmailExtractor] extract failed, returning empty draft:', e.message);
-    return emptyDraft(rawText);
+    console.error('[inquiryEmailExtractor] AI extract FAILED, using form fallback:', e.message);
+    return withFallback(emptyDraft(rawText), rawText);
   }
 }
 
-module.exports = { extractFromEmail };
+module.exports = { extractFromEmail, formFallback };

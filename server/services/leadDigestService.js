@@ -103,6 +103,7 @@ class LeadDigestService {
     }
 
     let sent = 0;
+    const errors = [];
     for (const lawyer of lawyers) {
       try {
         const { subject, html } = leadDigestEmail({
@@ -111,19 +112,35 @@ class LeadDigestService {
           portalUrl: this.portalUrl,
           now
         });
-        await this.emailService.sendEmail(lawyer.email, subject, html);
+        // emailService.sendEmail does NOT throw when Resend and the Gmail
+        // fallback both fail: it resolves { success: false, error }. A mock
+        // (no API key) send is not a real send either.
+        const res = await this.emailService.sendEmail(lawyer.email, subject, html);
+        if (!res || res.success === false || res.mockSent) {
+          throw new Error((res && res.error) || (res && res.mockSent ? 'mock mode (no RESEND_API_KEY)' : 'no result'));
+        }
         sent++;
       } catch (e) {
+        errors.push(e.message);
         console.error('[LeadDigest] send failed for', String(lawyer._id), e.message);
       }
     }
 
+    if (sent === 0 && lawyers.length > 0) {
+      // Nothing went out: release the week so a re-run can send it.
+      await this.runs.deleteOne({ _id: weekKey });
+      await this.db.collection('lead_digest_failures').insertOne({
+        weekKey, at: new Date(), recipientCount: lawyers.length, errors
+      });
+      return { sent: 0, failed: errors.length, errors, recipientCount: lawyers.length, weekKey };
+    }
+
     await this.runs.updateOne(
       { _id: weekKey },
-      { $set: { sentAt: new Date(), leadCount: leads.length, recipientCount: lawyers.length, sent } }
+      { $set: { sentAt: new Date(), leadCount: leads.length, recipientCount: lawyers.length, sent, failed: errors.length, errors } }
     );
 
-    return { sent, recipientCount: lawyers.length, leadCount: leads.length, weekKey };
+    return { sent, failed: errors.length, recipientCount: lawyers.length, leadCount: leads.length, weekKey };
   }
 }
 

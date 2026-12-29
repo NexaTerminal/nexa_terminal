@@ -364,7 +364,10 @@ class AdminUsersController {
       if (resolvedPlan) {
         const sub = { ...(user.subscription || {}) };
         sub.plan = resolvedPlan;
-        if (!sub.status) sub.status = 'active';
+        // 'none' = registered but never activated (e.g. invite not redeemed). An
+        // admin-assigned package activates it; otherwise the user looks Pro but
+        // is locked out and skipped by the Monday lead digest.
+        if (!sub.status || sub.status === SUBSCRIPTION_STATUSES.NONE) sub.status = SUBSCRIPTION_STATUSES.ACTIVE;
         // Keep end dates consistent with the model: Basic is free forever (no
         // end date — otherwise the nightly job would suspend a demoted Pro on
         // the old pilot date); Pro is a 180-day pilot unless a later end date

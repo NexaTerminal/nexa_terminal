@@ -102,4 +102,4 @@ async function nbrmRatesBlock(text) {
   );
 }
 
-module.exports = { nbrmRatesBlock, detectCurrencies };
+module.exports = { nbrmRatesBlock, detectCurrencies, fetchLatestRates };

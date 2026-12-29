@@ -256,7 +256,8 @@ const Header = ({ isTerminal = false }) => {
         { key: 'calculators', label: 'Калкулатори', children: [
             { path: '/terminal/kalkulatori/plata', label: 'Бруто – нето плата' },
             { path: '/terminal/kalkulatori/kaznena-kamata', label: 'Казнена камата' },
-            { path: '/terminal/kalkulatori/danok-na-dobivka', label: 'Данок на добивка' }
+            { path: '/terminal/kalkulatori/danok-na-dobivka', label: 'Данок на добивка' },
+            { path: '/terminal/kalkulatori/dnevnici-stranstvo', label: 'Дневници за странство' }
           ]},
         { key: 'legal-ai',   label: 'AI Тим', path: '/terminal/ai-team' },
         { key: 'screening',  label: 'Проверки', children: [

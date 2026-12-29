@@ -16,7 +16,7 @@ const router = express.Router();
 const COLLECTION = 'public_tool_events';
 const TTL_DAYS = 180;
 
-const TOOLS = new Set(['neto-plata', 'kaznena-kamata', 'danok-na-dobivka', 'proverka', 'test-biznis', 'procenka-biznis', 'documents', 'ai-tim', 'usoglasenost', 'proverki', 'kursevi', 'vo-terminalot']);
+const TOOLS = new Set(['neto-plata', 'kaznena-kamata', 'danok-na-dobivka', 'dnevnici-stranstvo', 'proverka', 'test-biznis', 'procenka-biznis', 'documents', 'ai-tim', 'usoglasenost', 'proverki', 'kursevi', 'vo-terminalot']);
 const STEPS = new Set(['view', 'start', 'complete', 'gate', 'signup_click', 'signup_view']);
 const ANON_RE = /^[a-z0-9]{8,40}$/i;
 const clean = (v, max) => (typeof v === 'string' ? v.replace(/[^a-z0-9_\-/]/gi, '').slice(0, max) : '') || null;

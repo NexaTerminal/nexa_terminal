@@ -31,6 +31,7 @@
 }
 .choiceOn, .choiceOff { font-size: 13px; padding: 7px 11px; border-radius: 4px; text-align: left; }
 .choiceOn { background: #0B1220; color: #fff; border: 1px solid #0B1220; }
+.choiceOn .muted, .choiceOff .muted { margin-left: 6px; }
 .choiceOn .muted { color: #cbd5e1; }
 .choiceOff { background: #fff; color: #334155; border: 1px solid #d1d5db; }
 .choiceOn:hover, .choiceOff:hover { transform: none; box-shadow: none; }
@@ -99,6 +100,14 @@
 @media (max-width: 640px) {
   .amountRow { grid-template-columns: 1fr 1fr; }
   .amountRow > :first-child { grid-column: 1 / -1; }
+}
+
+/* ── Дневници за странство ── */
+.dateTime { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px; max-width: 420px; }
+.fixedValue { font-size: 14px; font-weight: 600; color: #0B1220; padding: 8px 0; }
+.calc td.cellWrap { white-space: normal; }
+@media (max-width: 640px) {
+  .dateTime { grid-template-columns: 1fr; }
 }
 
 /* ── Result actions, restore banner, print ── */

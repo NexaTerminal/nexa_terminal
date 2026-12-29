@@ -29,6 +29,7 @@ import Interviews from './pages/terminal/Interviews';
 import ProcurementRegister from './pages/terminal/ProcurementRegister';
 import PenaltyInterestCalculator from './pages/terminal/calculators/PenaltyInterestCalculator';
 import ProfitTaxCalculator from './pages/terminal/calculators/ProfitTaxCalculator';
+import PerDiemCalculator from './pages/terminal/calculators/PerDiemCalculator';
 import SalaryCalculator from './pages/terminal/calculators/SalaryCalculator';
 import ToolsHub from './pages/website/tools/ToolsHub';
 import DocumentsIndex from './pages/website/tools/DocumentsIndex';
@@ -318,6 +319,7 @@ function App() {
       <Route path="/alatki/neto-plata" element={<SalaryCalculator surface="public" />} />
       <Route path="/alatki/kaznena-kamata" element={<PenaltyInterestCalculator surface="public" />} />
       <Route path="/alatki/danok-na-dobivka" element={<ProfitTaxCalculator surface="public" />} />
+      <Route path="/alatki/dnevnici-stranstvo" element={<PerDiemCalculator surface="public" />} />
       <Route path="/kalkulator-plata" element={<Navigate to="/alatki/neto-plata" replace />} />
       <Route path="/badge/:token" element={<BadgeVerify />} />
       <Route path="/f/:slug" element={<PublicProfile />} />
@@ -375,6 +377,7 @@ function App() {
       <Route path="/terminal/kalkulatori/plata" element={<PrivateRoute><SalaryCalculator /></PrivateRoute>} />
       <Route path="/terminal/kalkulatori/kaznena-kamata" element={<PrivateRoute><PenaltyInterestCalculator /></PrivateRoute>} />
       <Route path="/terminal/kalkulatori/danok-na-dobivka" element={<PrivateRoute><ProfitTaxCalculator /></PrivateRoute>} />
+      <Route path="/terminal/kalkulatori/dnevnici-stranstvo" element={<PrivateRoute><PerDiemCalculator /></PrivateRoute>} />
       <Route path="/terminal/documents" element={<PrivateRoute><VerificationRequired><DocumentGen /></VerificationRequired></PrivateRoute>} />
       {/* Договори — Contract Management System (master-plan Phase 2) */}
       <Route path="/terminal/contracts" element={<PrivateRoute><VerificationRequired><Contracts /></VerificationRequired></PrivateRoute>} />

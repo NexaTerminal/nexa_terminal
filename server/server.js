@@ -218,6 +218,8 @@ app.use('/api/public/business-test', require('./routes/publicBusinessTest'));
 app.use('/api/public/valuation', require('./routes/publicValuation'));
 // Јавни алатки — anonymous funnel events for /alatki tools (no auth, before CSRF; step names only, no inputs, no IP).
 app.use('/api/public/tool-events', require('./routes/publicToolEvents'));
+// НБРМ middle rates for the дневници calculator (no auth, before CSRF; read-only, no inputs).
+app.use('/api/public/exchange-rates', require('./routes/publicExchangeRates'));
 
 // Public company profile (profiles are always public; no auth, read-only, before CSRF).
 app.use('/api/public/profile', require('./routes/publicProfile'));

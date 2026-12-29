@@ -56,6 +56,7 @@ export const TOOL_IMAGES = {
   'tool:neto-plata': IMG.calculator,
   'tool:kaznena-kamata': IMG.signing,
   'tool:danok-na-dobivka': IMG.papers,
+  'tool:dnevnici-stranstvo': IMG.walking,
   // Document categories (each document falls back to its category)
   'doccat:labourLaw': IMG.office,
   'doccat:rulebooks': IMG.binders,

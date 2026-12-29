@@ -20,7 +20,8 @@ export function parseAmount(raw) {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
-const money = new Intl.NumberFormat('mk-MK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Chrome ships no Macedonian locale and falls back to „1,234.50"; de-DE has the same format as MK.
+const money = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** 1234.5 → „1.234,50" */
 export const fmtMoney = (n) => money.format(Math.round(((Number(n) || 0) + Number.EPSILON) * 100) / 100);

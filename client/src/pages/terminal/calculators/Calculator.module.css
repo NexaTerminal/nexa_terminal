@@ -104,10 +104,24 @@
 
 /* ── Дневници за странство ── */
 .dateTime { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px; max-width: 420px; }
-.fixedValue { font-size: 14px; font-weight: 600; color: #0B1220; padding: 8px 0; }
+/* One compact panel; the global input margins and paddings would double its height. */
+.tripForm { gap: 10px; }
+.tripForm.tripForm .input { margin: 0; padding: 6px 9px; height: 36px; font-size: 14px; }
+.tripForm.tripForm .field { margin: 0; gap: 3px; }
+.tripForm.tripForm .label { margin: 0; }
+.stay { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #f1f5f9; padding-top: 10px; }
+.stayCols { display: flex; gap: 12px; align-items: flex-end; }
+.stayCols > .field { flex: 1 1 0; }
+.stayCols > .field:nth-child(3) { flex-grow: 1.4; }
+.stayCols > .remove { height: 36px; }
 .calc td.cellWrap { white-space: normal; }
 @media (max-width: 640px) {
-  .dateTime { grid-template-columns: 1fr; }
+  .dateTime { grid-template-columns: 1fr; gap: 6px; }
+  .stayCols { flex-wrap: wrap; gap: 8px; }
+  .stayCols > .field { flex: 1 1 40%; }
+  .stayCols > .field:nth-child(3) { flex: 1 1 80%; }
+  /* iOS zooms the page on focus when an input is under 16px. */
+  .tripForm.tripForm .input { font-size: 16px; }
 }
 
 /* ── Result actions, restore banner, print ── */

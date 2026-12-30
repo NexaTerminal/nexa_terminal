@@ -107,104 +107,85 @@ export default function PerDiemCalculator({ surface = 'terminal' }) {
         )}
         {ui.restored && <div className={styles.restored}>Вашата пресметка е вратена од јавната страница. Сега можете да ја испечатите или зачувате како PDF.</div>}
 
-        <section className={styles.panel}>
-          <h2 className={styles.panelHead}>Патување</h2>
+        {/* The whole form is one compact panel, so every field is visible at once. */}
+        <section className={`${styles.panel} ${styles.tripForm}`}>
+          <datalist id="perdiem-countries">
+            {COUNTRIES.map((c) => <option key={c.id} value={c.name} />)}
+          </datalist>
           <div className={styles.row2}>
             <DateTime label="Поаѓање" date={v.fromDate} time={v.fromTime} onDate={set('fromDate')} onTime={set('fromTime')} />
             <DateTime label="Враќање" date={v.toDate} time={v.toTime} onDate={set('toDate')} onTime={set('toTime')} />
           </div>
           <span className={styles.hint}>
-            По македонско време: часот кога ја минувате македонската граница, а со авион часот на полетување од Македонија и на враќање во Македонија (чл. 13).
+            Македонско време на минување на границата, а со авион на полетување од Македонија и враќање во Македонија (чл. 13).
           </span>
           {missingTime && <div className={styles.warning}>Внесете и час. Бројот на дневници зависи од часовите.</div>}
-        </section>
 
-        <datalist id="perdiem-countries">
-          {COUNTRIES.map((c) => <option key={c.id} value={c.name} />)}
-        </datalist>
-        {v.stays.map((s, i) => {
-          const country = findCountry(s.country);
-          const nth = v.stays.length > 1 ? ` ${i + 1}` : '';
-          return (
-            <section key={i} className={styles.panel}>
-              <div className={styles.panelHeadRow}>
-                <h2 className={styles.panelHead}>Држава{nth}</h2>
-                {v.stays.length > 1 && (
-                  <button type="button" className={styles.remove} aria-label={`Избриши држава${nth}`}
-                    onClick={() => setV((cur) => ({ ...cur, stays: cur.stays.filter((_, x) => x !== i) }))}>×</button>
-                )}
-              </div>
-              <div className={styles.row2}>
-                <label className={styles.field}>
-                  <span className={styles.label}>Во која држава се патува</span>
-                  <input className={styles.input} list="perdiem-countries" placeholder="на пр. Германија" autoComplete="off" value={s.country}
-                    onChange={(e) => setStay(i, { country: e.target.value, placeId: 'other' })} onFocus={(e) => e.target.select()} />
-                </label>
-                {country && country.places.length > 1 && (
+          {v.stays.map((s, i) => {
+            const country = findCountry(s.country);
+            const nth = v.stays.length > 1 ? ` ${i + 1}` : '';
+            return (
+              <div key={i} className={styles.stay}>
+                <div className={styles.stayCols}>
                   <label className={styles.field}>
-                    <span className={styles.label}>Место</span>
-                    <select className={styles.input} value={s.placeId} onChange={(e) => setStay(i, { placeId: e.target.value })}>
-                      {country.places.map((p) => <option key={p.id} value={p.id}>{p.label}: {p.amount} {country.currency}</option>)}
+                    <span className={styles.label}>Држава{nth}</span>
+                    <input className={styles.input} list="perdiem-countries" placeholder="на пр. Германија" autoComplete="off" value={s.country}
+                      onChange={(e) => setStay(i, { country: e.target.value, placeId: 'other' })} onFocus={(e) => e.target.select()} />
+                  </label>
+                  <label className={styles.field}>
+                    <span className={styles.label}>Место и дневница</span>
+                    <select className={styles.input} value={country ? s.placeId : ''} disabled={!country} onChange={(e) => setStay(i, { placeId: e.target.value })}>
+                      {country
+                        ? country.places.map((p) => <option key={p.id} value={p.id}>{p.amount} {country.currency} · {p.label}</option>)
+                        : <option value="">прво изберете држава</option>}
                     </select>
                   </label>
-                )}
-                {country && country.places.length === 1 && (
-                  <div className={styles.field}>
-                    <span className={styles.label}>Дневница</span>
-                    <span className={styles.fixedValue}>{country.places[0].amount} {country.currency}</span>
-                  </div>
-                )}
-              </div>
-              {s.country && !country && (
-                <span className={styles.hint}>Изберете држава од листата. Ако ја нема, изберете „{getCountry('OTHER').name}".</span>
-              )}
-              {i > 0 && (
-                <DateTime label="Влегување во оваа држава (по македонско време)" date={s.date} time={s.time}
-                  onDate={(e) => setStay(i, { date: e.target.value })} onTime={(e) => setStay(i, { time: e.target.value })} />
-              )}
-              <div className={styles.field}>
-                <span className={styles.label}>Сместување и храна</span>
-                <div className={styles.choice}>
-                  {ACCOMMODATION.map((a) => (
-                    <button key={a.key} type="button" aria-pressed={s.accommodation === a.key}
-                      className={s.accommodation === a.key ? styles.choiceOn : styles.choiceOff}
-                      onClick={() => setStay(i, { accommodation: a.key })}>
-                      {a.label} <span className={styles.muted}>{a.percent}%</span>
-                    </button>
-                  ))}
+                  <label className={styles.field}>
+                    <span className={styles.label}>Сместување и храна</span>
+                    <select className={styles.input} value={s.accommodation} onChange={(e) => setStay(i, { accommodation: e.target.value })}>
+                      {ACCOMMODATION.map((a) => <option key={a.key} value={a.key}>{a.percent}% · {a.label}</option>)}
+                    </select>
+                  </label>
+                  {v.stays.length > 1 && (
+                    <button type="button" className={styles.remove} aria-label={`Избриши држава${nth}`}
+                      onClick={() => setV((cur) => ({ ...cur, stays: cur.stays.filter((_, x) => x !== i) }))}>×</button>
+                  )}
                 </div>
+                {s.country && !country && (
+                  <span className={styles.hint}>Изберете држава од листата. Ако ја нема, изберете „{getCountry('OTHER').name}".</span>
+                )}
+                {i > 0 && (
+                  <DateTime label={`Влегување во држава${nth} (по македонско време)`} date={s.date} time={s.time}
+                    onDate={(e) => setStay(i, { date: e.target.value })} onTime={(e) => setStay(i, { time: e.target.value })} />
+                )}
               </div>
-            </section>
-          );
-        })}
-        <button type="button" className={`${styles.link} ${styles.noPrint}`}
-          onClick={() => setV((cur) => ({ ...cur, stays: [...cur.stays, newStay(cur.stays[cur.stays.length - 1].accommodation)] }))}>
-          + Додај држава
-        </button>
+            );
+          })}
+          <button type="button" className={`${styles.link} ${styles.noPrint}`}
+            onClick={() => setV((cur) => ({ ...cur, stays: [...cur.stays, newStay(cur.stays[cur.stays.length - 1].accommodation)] }))}>
+            + Додај држава
+          </button>
 
-        {currencies.length > 0 && (
-          <section className={styles.panel}>
-            <h2 className={styles.panelHead}>Курс и исплата</h2>
-            <div className={styles.rateGrid}>
-              {currencies.map((c) => (
-                <label key={c} className={styles.field}>
-                  <span className={styles.label}>1 {c} во денари</span>
-                  <input className={styles.input} inputMode="decimal" placeholder={nbrm.status === 'loading' ? 'се вчитува…' : 'Внесете курс'}
-                    value={v.fxTyped[c] ?? (nbrm.rates[c] ? num(nbrm.rates[c]) : '')}
-                    onChange={(e) => { const { value } = e.target; setV((cur) => ({ ...cur, fxTyped: { ...cur.fxTyped, [c]: value } })); }} />
-                </label>
-              ))}
-              <label className={styles.field}>
-                <span className={styles.label}>Колку исплаќа фирмата (ден.) <span className={styles.muted}>опционално</span></span>
-                <input className={styles.input} inputMode="decimal" placeholder="на пр. 5.000" value={v.paid} onChange={set('paid')} />
+          <div className={styles.rateGrid}>
+            {currencies.map((c) => (
+              <label key={c} className={styles.field}>
+                <span className={styles.label}>
+                  1 {c} во денари {nbrm.status === 'ok' && v.fxTyped[c] === undefined && <span className={styles.muted}>НБРМ, {fmtDate(nbrm.date)}</span>}
+                </span>
+                <input className={styles.input} inputMode="decimal" placeholder={nbrm.status === 'loading' ? 'се вчитува…' : 'Внесете курс'}
+                  value={v.fxTyped[c] ?? (nbrm.rates[c] ? num(nbrm.rates[c]) : '')}
+                  onChange={(e) => { const { value } = e.target; setV((cur) => ({ ...cur, fxTyped: { ...cur.fxTyped, [c]: value } })); }} />
               </label>
-            </div>
-            <span className={styles.hint}>
-              {nbrm.status === 'ok' && `Среден курс на НБРМ од ${fmtDate(nbrm.date)}. Може да го смените.`}
-              {nbrm.status === 'failed' && 'Курсот на НБРМ моментално не е достапен. Внесете го рачно за износ во денари.'}
-            </span>
-          </section>
-        )}
+            ))}
+            <label className={styles.field}>
+              <span className={styles.label}>Колку исплаќа фирмата (ден.) <span className={styles.muted}>опционално</span></span>
+              <input className={styles.input} inputMode="decimal" placeholder="на пр. 5.000" value={v.paid} onChange={set('paid')} />
+            </label>
+          </div>
+          {nbrm.status === 'failed' && currencies.length > 0 && (
+            <span className={styles.hint}>Курсот на НБРМ моментално не е достапен. Внесете го рачно за износ во денари.</span>
+          )}
+        </section>
 
         {r.errors.map((e) => <div key={e} className={styles.error} role="alert">{e}</div>)}
 

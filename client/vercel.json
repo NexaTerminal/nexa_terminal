@@ -60,6 +60,15 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/test-rabota/r/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }

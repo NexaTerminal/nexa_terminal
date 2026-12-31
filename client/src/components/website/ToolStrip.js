@@ -15,7 +15,7 @@ import styles from './ToolStrip.module.css';
  *
  * `variant`: 'desktop' renders inside the sticky navbar; 'mobile' below it.
  */
-const HIDDEN_PREFIXES = ['/login', '/karakter/', '/interview/', '/dokument/', '/predmet/', '/ponuda/', '/badge/', '/f/', '/test-biznis/r/', '/join'];
+const HIDDEN_PREFIXES = ['/login', '/karakter/', '/interview/', '/dokument/', '/predmet/', '/ponuda/', '/badge/', '/f/', '/test-biznis/r/', '/test-rabota/r/', '/join'];
 const inGroup = (pathname, g) => pathname === g.path || pathname.startsWith(`${g.path}/`)
   || g.items.some((i) => !i.to.includes('#') && (pathname === i.to || pathname.startsWith(`${i.to}/`)));
 

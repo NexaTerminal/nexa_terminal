@@ -22,3 +22,10 @@ Macedonian, formal „Вие", gender-neutral. No AI. No licensed professions, n
 - [ ] 5. Route `server/routes/publicCareerTests.js` (`/api/public/career-tests/:test/{questions,scenes,submit,start,event,labels}`); old route trimmed to `/labels` + `/event` with frozen labels; old engine, AI and data removed
 - [ ] 6. Client — `client/src/pages/website/careerTests/` (quiz, two landings, two results, shared page), Terminal page for the saved result, routes, nav, SEO, page copy
 - [ ] 7. Browser run desktop + phone, 25 personas, reading check
+
+## Status and rulings (Dec 31 2026)
+Built on `feat/two-business-tests`; not on main. Catalogue: 337 businesses, 26 directions.
+- Permit notes say what to check and with whom; they were NOT verified against the current laws (searches returned only drafts and old texts).
+- Answers do not carry over between the tests: only one question (time) overlaps.
+- The saved plan lives in the browser only; the pages say so.
+- Elderly care stays as companionship and practical help, with a note about home-care licensing.

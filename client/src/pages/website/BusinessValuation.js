@@ -157,7 +157,7 @@ function Result({ r, onRetake }) {
       <div className={s.footerRow}>
         <button type="button" className={s.linkBtn} onClick={onRetake}>Нова проценка</button>
         <button type="button" className={s.linkBtn} onClick={() => window.print()}>Печатете / зачувајте PDF</button>
-        <Link to="/test-biznis" className={s.linkBtn}>Каков бизнис ми одговара? →</Link>
+        <Link to="/test-biznis" className={s.linkBtn}>Кој бизнис да го отворам? →</Link>
       </div>
     </div>
   );

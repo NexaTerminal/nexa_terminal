@@ -1,0 +1,185 @@
+{
+ "archetypes": [
+  {
+   "key": "rainmaker",
+   "label": "Продавач-градител",
+   "short": "Носите клиенти и пари."
+  },
+  {
+   "key": "conductor",
+   "label": "Организатор",
+   "short": "Градите систем и тим."
+  },
+  {
+   "key": "expert",
+   "label": "Мајстор-експерт",
+   "short": "Продавате вештина што ја имаат малкумина."
+  }
+ ],
+ "spec": [
+  {
+   "key": "specialist",
+   "label": "Специјалист"
+  },
+  {
+   "key": "balanced",
+   "label": "Балансиран"
+  },
+  {
+   "key": "generalist",
+   "label": "Генералист"
+  }
+ ],
+ "verdicts": [
+  {
+   "key": "founder",
+   "label": "Основач"
+  },
+  {
+   "key": "selfEmployed",
+   "label": "Самостоен професионалец"
+  },
+  {
+   "key": "intrapreneur",
+   "label": "Претприемач во постоечка фирма"
+  },
+  {
+   "key": "employee",
+   "label": "За сега — подобро вработени"
+  }
+ ],
+ "models": [
+  {
+   "key": "time",
+   "label": "Продавање на сопствено време и знаење"
+  },
+  {
+   "key": "service",
+   "label": "Услужен бизнис со вработени"
+  },
+  {
+   "key": "trade",
+   "label": "Трговија (дуќан, онлајн продавница, увоз, дистрибуција)"
+  },
+  {
+   "key": "production",
+   "label": "Производство"
+  },
+  {
+   "key": "hospitality",
+   "label": "Угостителство и туризам"
+  },
+  {
+   "key": "export",
+   "label": "Работа за странски клиенти"
+  },
+  {
+   "key": "takeover",
+   "label": "Преземање постоечки бизнис или франшиза"
+  },
+  {
+   "key": "agro",
+   "label": "Земјоделство и преработка"
+  },
+  {
+   "key": "realestate",
+   "label": "Недвижности"
+  }
+ ],
+ "talents": [
+  {
+   "key": "grit",
+   "label": "Упорност"
+  },
+  {
+   "key": "order",
+   "label": "Ред и планирање"
+  },
+  {
+   "key": "action",
+   "label": "Акција"
+  },
+  {
+   "key": "resp",
+   "label": "Одговорност"
+  },
+  {
+   "key": "sell",
+   "label": "Продажба"
+  },
+  {
+   "key": "drive",
+   "label": "Амбиција"
+  },
+  {
+   "key": "auto",
+   "label": "Самостојност"
+  },
+  {
+   "key": "network",
+   "label": "Мрежа и односи"
+  },
+  {
+   "key": "lead",
+   "label": "Водење луѓе"
+  },
+  {
+   "key": "empathy",
+   "label": "Разбирање на луѓето"
+  },
+  {
+   "key": "team",
+   "label": "Тимски дух"
+  },
+  {
+   "key": "ideas",
+   "label": "Нови идеи"
+  },
+  {
+   "key": "money",
+   "label": "Чувство за пари"
+  },
+  {
+   "key": "analysis",
+   "label": "Анализа"
+  },
+  {
+   "key": "learning",
+   "label": "Стручност"
+  },
+  {
+   "key": "risk",
+   "label": "Храброст за ризик"
+  },
+  {
+   "key": "calm",
+   "label": "Смиреност под притисок"
+  },
+  {
+   "key": "security",
+   "label": "Потреба од сигурност"
+  }
+ ],
+ "risk": [
+  {
+   "key": "boldCovered",
+   "label": "Смел и покриен"
+  },
+  {
+   "key": "boldExposed",
+   "label": "Смел, но непокриен"
+  },
+  {
+   "key": "carefulCovered",
+   "label": "Внимателен, но покриен"
+  },
+  {
+   "key": "carefulExposed",
+   "label": "Внимателен и непокриен"
+  },
+  {
+   "key": "balanced",
+   "label": "Умерен"
+  }
+ ]
+}

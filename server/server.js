@@ -212,8 +212,8 @@ app.use('/api/public/screening', require('./routes/publicScreening'));
 // Public „Проверен работодавач" badge funnel + verify/asset endpoints (no auth;
 // same public posture as screening, before CSRF).
 app.use('/api/public/employer-badge', require('./routes/publicEmployerBadge'));
-// Public „Каков бизнис ми одговара?" founder self-assessment (/test-biznis; no auth, before CSRF).
-app.use('/api/public/business-test', require('./routes/publicBusinessTest'));
+// Public tests „Кој бизнис да го отворам?" (/test-biznis) and „Како да работам?" (/test-rabota) — no auth, before CSRF.
+app.use('/api/public/career-tests', require('./routes/publicCareerTests'));
 // Public „Колку вреди мојот бизнис?" indicative valuation (/procenka-biznis; no auth, before CSRF, nothing stored).
 app.use('/api/public/valuation', require('./routes/publicValuation'));
 // Јавни алатки — anonymous funnel events for /alatki tools (no auth, before CSRF; step names only, no inputs, no IP).

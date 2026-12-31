@@ -521,7 +521,9 @@ Bilingual MK/EN (formal Вие), language via `?lang=en` or the MK/EN switch.
 | `/proverka` | Free 15-question compliance check (Google-first, optional email, per-source admin links) |
 | `/proverka-rabotodavac`, `/badge/:token` | Verified-employer funnel and public seal |
 | `/f/:slug` | Public company profile |
-| `/test-biznis` | „Каков бизнис ми одговара?" — free founder self-assessment (answers not stored) |
+| `/test-biznis` | „Кој бизнис да го отворам?" — 33 questions → 8 concrete businesses out of 330+, by character, budget and town (answers not stored) |
+| `/test-rabota` | „Како да работам?" — 31 questions → employment, solo, team, production, trade…, and whether now is the time (answers not stored) |
+| `/terminal/plan/:test` | Printable 30/90-day plan from either test, kept in the browser only |
 | `/procenka-biznis` | „Колку вреди мојот бизнис?" — free indicative valuation as a range (nothing stored) |
 | `/alatki` | „Бесплатни алатки" hub: calculators, checks, and the whole automated-document tree (each document → free signup → straight into that document) |
 | `/alatki/neto-plata`, `/alatki/kaznena-kamata`, `/alatki/danok-na-dobivka` | Public calculators — full result free; „Печати / PDF" continues in the Terminal after free signup |

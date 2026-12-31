@@ -1,4 +1,4 @@
-/* „Каков бизнис ми одговара?" — quiz options + result. Intro/quiz shell reuses Proverka.module.css. */
+/* „Кој бизнис да го отворам?" and „Како да работам?" — quiz options + result. Intro/quiz shell reuses Proverka.module.css. */
 
 .resumeRow { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px; }
 .linkBtn {

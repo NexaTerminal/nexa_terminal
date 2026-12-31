@@ -1,22 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import PublicLayout from '../../components/website/PublicLayout';
-import SEOHelmet from '../../components/seo/SEOHelmet';
-import Icon from '../../components/website/Icon';
-import q from './Proverka.module.css';
-import s from './BusinessTest.module.css';
+import { Link } from 'react-router-dom';
+import PublicLayout from '../../../components/website/PublicLayout';
+import SEOHelmet from '../../../components/seo/SEOHelmet';
+import Icon from '../../../components/website/Icon';
+import q from '../Proverka.module.css';
+import s from '../BusinessTest.module.css';
+import { countEvent, getJson } from './api';
+import { Meter } from './ResultParts';
 
 /**
- * Shared result card (/test-biznis/r/:code) — what friends see. Nothing is stored on the server:
- * the summary lives in the link itself („1.2.0.1.61.6.99…"); only label texts are fetched.
- * Shows the summary only (no portrait, no weaknesses) and invites them to take the test.
+ * Links shared from the first version of /test-biznis (until December 2026) keep opening. The summary
+ * lives in the link itself („1.2.0.1.61.6.99…"); only the label texts are fetched.
  */
-const API = `${process.env.REACT_APP_API_URL || 'http://localhost:5002/api'}/public/business-test`;
-const SHARE_CTA = 'Nexa — бесплатни алатки за мал бизнис: страница, клиенти, понуди и деловни документи.';
-
-const event = (type) => {
-  fetch(`${API}/event`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type }) }).catch(() => {});
-};
 
 /** Decode the share code against the label lists; null if anything is out of range. */
 function decode(code, L) {
@@ -34,16 +29,15 @@ function decode(code, L) {
   return complete ? d : null;
 }
 
-export default function BusinessTestShared() {
-  const { code } = useParams();
+export default function OldShared({ code }) {
   const [d, setD] = useState(null);
   const [state, setState] = useState('loading');
 
   useEffect(() => {
-    fetch(`${API}/labels`).then((r) => r.json())
-      .then((x) => {
-        const data = x.success ? decode(code, x.data) : null;
-        if (data) { setD(data); setState('ok'); event('share_view'); } else setState('missing');
+    getJson('/old-labels')
+      .then((labels) => {
+        const data = decode(code, labels);
+        if (data) { setD(data); setState('ok'); countEvent('share_view', { test: 'biznis' }); } else setState('missing');
       })
       .catch(() => setState('missing'));
   }, [code]);
@@ -52,7 +46,7 @@ export default function BusinessTestShared() {
     <PublicLayout>
       <SEOHelmet
         title="Каков бизнис ми одговара? · Резултат · Nexa"
-        description="Погледнете го резултатот и направете го бесплатниот тест: свој бизнис или работа, три типа бизнис што Ви одговараат и Вашите силни страни."
+        description="Погледнете го резултатот и направете го бесплатниот тест."
         canonical="/test-biznis"
         noIndex
         locale="mk_MK"
@@ -72,10 +66,7 @@ export default function BusinessTestShared() {
                 <span className="nx-pill">„Каков бизнис ми одговара?" — резултат</span>
                 <h1 className={s.heroTitle}>{d.archetype.label}</h1>
                 <p className={s.heroSub}>{d.archetype.short} · {d.spec.label} · {d.verdict.label}</p>
-                <div className={s.split}>
-                  <div className={s.splitEnt} style={{ width: `${d.fit.entrepreneur}%` }} />
-                  <div className={s.splitEmp} style={{ width: `${d.fit.employee}%` }} />
-                </div>
+                <Meter value={d.fit.entrepreneur} label="Претприемач наспроти вработен" />
                 <div className={s.splitLegend}>
                   <span><strong>{d.fit.entrepreneur}%</strong> претприемач</span>
                   <span><strong>{d.fit.employee}%</strong> вработен</span>
@@ -93,18 +84,12 @@ export default function BusinessTestShared() {
               </section>
 
               <div className={`${q.ctaBlock} ${s.sharedCta}`}>
-                <h2 className={q.ctaTitle}>Каков бизнис Ви одговара Вам?</h2>
-                <p className={q.ctaLead}>Бесплатно, без регистрација, околу 14 минути. Добивате лична проценка од 200–250 зборови, три типа бизнис и однос кон ризик.</p>
-                <Link to="/test-biznis?src=test-biznis-share" className="nexa-btn nexa-btn-accent nexa-btn-lg" onClick={() => event('share_cta')}>
+                <h2 className={q.ctaTitle}>Кој бизнис да го отворите?</h2>
+                <p className={q.ctaLead}>Тестот е нов: осум конкретни идеи според Вашиот карактер, буџет и град. Бесплатно, без регистрација.</p>
+                <Link to="/test-biznis?src=test-biznis-share" className="nexa-btn nexa-btn-accent nexa-btn-lg" onClick={() => countEvent('share_cta', { test: 'biznis' })}>
                   Направете го тестот <Icon name="arrowRight" size={18} />
                 </Link>
               </div>
-
-              <aside className={s.ad}>
-                <span className={s.adTag}>Nexa</span>
-                <p>{SHARE_CTA}</p>
-                <a className={s.adBtn} href="/login?mode=register&redirect=/terminal" onClick={() => event('share_signup')}>Отворете бесплатна сметка →</a>
-              </aside>
             </div>
           )}
         </div>

@@ -11,9 +11,10 @@ import { UNDER_CONSTRUCTION } from './config/construction';
 import UnderConstruction from './pages/website/UnderConstruction';
 import Proverka from './pages/website/Proverka';
 import EmployerBadgeCheck from './pages/website/EmployerBadgeCheck';
-import BusinessTest from './pages/website/BusinessTest';
+import CareerTest from './pages/website/careerTests/CareerTest';
 import BusinessValuation from './pages/website/BusinessValuation';
-import BusinessTestShared from './pages/website/BusinessTestShared';
+import CareerShared from './pages/website/careerTests/CareerShared';
+import CareerPlan from './pages/terminal/CareerPlan';
 import BadgeVerify from './pages/website/BadgeVerify';
 import PublicProfile from './pages/website/PublicProfile';
 import ServicePage from './pages/website/ServicePage';
@@ -306,8 +307,10 @@ function App() {
       <Route path="/join" element={<Join />} />
       <Route path="/proverka" element={<Proverka />} />
       <Route path="/proverka-rabotodavac" element={<EmployerBadgeCheck />} />
-      <Route path="/test-biznis" element={<BusinessTest />} />
-      <Route path="/test-biznis/r/:code" element={<BusinessTestShared />} />
+      <Route path="/test-biznis" element={<CareerTest key="biznis" test="biznis" />} />
+      <Route path="/test-biznis/r/:code" element={<CareerShared test="biznis" />} />
+      <Route path="/test-rabota" element={<CareerTest key="rabota" test="rabota" />} />
+      <Route path="/test-rabota/r/:code" element={<CareerShared test="rabota" />} />
       <Route path="/procenka-biznis" element={<BusinessValuation />} />
       {/* Јавни алатки (tasks/public-tools-plan.md): same calculators as the Terminal, surface="public". */}
       <Route path="/alatki" element={<ToolsHub />} />
@@ -374,6 +377,7 @@ function App() {
       <Route path="/terminal/interviews/scan" element={<PrivateRoute><Interviews type="scan" /></PrivateRoute>} />
       <Route path="/terminal/interviews/exit" element={<PrivateRoute><Interviews type="exit" /></PrivateRoute>} />
       <Route path="/terminal/nabavki" element={<PrivateRoute><ProcurementRegister /></PrivateRoute>} />
+      <Route path="/terminal/plan/:test" element={<PrivateRoute><CareerPlan /></PrivateRoute>} />
       <Route path="/terminal/kalkulatori/plata" element={<PrivateRoute><SalaryCalculator /></PrivateRoute>} />
       <Route path="/terminal/kalkulatori/kaznena-kamata" element={<PrivateRoute><PenaltyInterestCalculator /></PrivateRoute>} />
       <Route path="/terminal/kalkulatori/danok-na-dobivka" element={<PrivateRoute><ProfitTaxCalculator /></PrivateRoute>} />

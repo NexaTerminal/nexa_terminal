@@ -36,6 +36,7 @@ export const TOOL_IMAGES = {
   'page:/proverka-rabotodavac': IMG.hiring,
   'page:/procenka-biznis': IMG.towers,
   'page:/test-biznis': IMG.idea,
+  'page:/test-rabota': IMG.walking,
   'page:/contact': IMG.office,
   'page:/smetkovoditeli': IMG.calculator,
   'page:/blog': IMG.reading,

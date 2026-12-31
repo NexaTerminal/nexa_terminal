@@ -72,7 +72,7 @@ function evidenceFor(path, a) {
 function score(a) {
   const { f, z, order, t } = rank(a);
   const fit = (k) => Math.round(clamp(62 + z[k] * 14, 15, 97));
-  const card = (k) => ({ key: k, ...T.PATHS[k], fit: fit(k), evidence: evidenceFor(k, a) });
+  const card = (k) => { const { fit: text, ...rest } = T.PATHS[k]; return { key: k, ...rest, text, fit: fit(k), evidence: evidenceFor(k, a) }; };
   const timing = timingOf(order[0], f);
   const byTrait = TRAITS.slice().sort((x, y) => t[y] - t[x]);
   const ownPath = order.find((k) => !['employee', 'manager'].includes(k));
